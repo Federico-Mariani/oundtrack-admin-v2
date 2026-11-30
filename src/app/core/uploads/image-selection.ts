@@ -1,8 +1,12 @@
+import { IMAGE_SELECTION_POLICY } from './image-selection-policy.token';
+import { imageAccept } from '@shared/types/uploads/image-file-policy';
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { UploadFiles } from '@app/core/uploads/upload-files';
 import { isImageFile } from './image-validation';
 @Injectable()
 export class ImageSelection {
+  private readonly policy = inject(IMAGE_SELECTION_POLICY);
+  readonly accept = imageAccept(this.policy);
   private readonly files = inject(UploadFiles);
   private readonly destroyRef = inject(DestroyRef);
   private generation = 0;
@@ -44,7 +48,7 @@ export class ImageSelection {
     this.checking.set(true);
     let preview: string | null = null;
     try {
-      if (!(await isImageFile(file))) throw new Error('Invalid image');
+      if (!(await isImageFile(file, this.policy))) throw new Error('Invalid image');
       if (!this.isCurrent(generation)) return;
       preview = URL.createObjectURL(file);
       this.pendingPreview = preview;

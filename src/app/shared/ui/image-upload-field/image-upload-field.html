@@ -24,7 +24,7 @@
     />
   } @else {
     <app-file-dropzone
-      accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+      [accept]="selection().accept ?? '.jpg,.jpeg,.png,image/jpeg,image/png'"
       [title]="t(existingImage() ? 'image.replace' : 'image.drop')"
       [description]="t('image.formats')"
       [browseLabel]="t('image.browse')"

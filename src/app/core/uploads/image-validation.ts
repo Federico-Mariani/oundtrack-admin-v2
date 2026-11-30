@@ -1,12 +1,14 @@
 import {
-  IMAGE_MAX_BYTES,
-  ImageContentType,
-  isImageContentType,
-} from '@shared/types/uploads/image-policy';
-export async function isImageFile(file: File): Promise<boolean> {
-  if (!isImageContentType(file.type) || !file.size || file.size > IMAGE_MAX_BYTES) return false;
-  if (file.type === ImageContentType.Jpeg && !/\.jpe?g$/i.test(file.name)) return false;
-  if (file.type === ImageContentType.Png && !/\.png$/i.test(file.name)) return false;
+  DEFAULT_IMAGE_POLICY,
+  ImageFormat,
+  matchesImagePolicy,
+  type ImageFilePolicy,
+} from '@shared/types/uploads/image-file-policy';
+export async function isImageFile(
+  file: File,
+  policy: ImageFilePolicy = DEFAULT_IMAGE_POLICY,
+): Promise<boolean> {
+  if (!matchesImagePolicy(file, policy)) return false;
   const bytes = await new Promise<Uint8Array>((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -16,9 +18,14 @@ export async function isImageFile(file: File): Promise<boolean> {
     reader.onerror = () => {
       reject(new Error('Unable to read image', { cause: reader.error }));
     };
-    reader.readAsArrayBuffer(file.slice(0, 8));
+    reader.readAsArrayBuffer(file.slice(0, 12));
   });
-  return file.type === ImageContentType.Jpeg
+  if (file.type === ImageFormat.Webp)
+    return (
+      String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' &&
+      String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP'
+    );
+  return file.type === ImageFormat.Jpeg
     ? bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255
     : [137, 80, 78, 71, 13, 10, 26, 10].every((byte, index) => bytes[index] === byte);
 }

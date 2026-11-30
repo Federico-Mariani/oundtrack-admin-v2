@@ -18,7 +18,7 @@ export class TextInput {
   readonly comfortable = input(false);
   readonly messages = input<ReadonlyArray<string>>([]);
   readonly placeholder = input('');
-  readonly type = input<'text' | 'search'>('text');
+  readonly type = input<'text' | 'search' | 'datetime-local'>('text');
   readonly inputMode = input<'text' | 'numeric' | 'search'>('text');
   protected readonly id = `text-input-${String(TextInput.nextId++)}`;
   protected readonly errors = computed(() => {
