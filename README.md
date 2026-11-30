@@ -256,3 +256,7 @@ La generazione della sessione cambia durante login, logout, ripristino e scadenz
 Un refresh token scaduto, un rinnovo rifiutato con 401/403 o un secondo 401 sul token aggiornato fanno scadere la sessione. Il layout protetto rimanda al login. Errori di rete e del server propagano l'errore senza cancellare la sessione; una richiesta successiva può tentare nuovamente. Al riavvio, una sessione con refresh token ancora valido viene ripristinata anche se l'access token è scaduto.
 
 I test di integrazione usano store ed effect reali con backend HTTP simulato e coprono concorrenza, rotazione, persistenza, replay, errori e logout durante il rinnovo. Il coordinamento riguarda la singola istanza dell'applicazione, non schede browser diverse.
+
+## Economia del gioco
+
+La [guida ai consumabili e alle operazioni sulle monete](docs/consumables-economy.md) descrive il catalogo, i caricamenti delle icone, i rimborsi e la riconciliazione dei portafogli.

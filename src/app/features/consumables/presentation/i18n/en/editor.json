@@ -1,0 +1,43 @@
+{
+  "identity": "Identity and effect",
+  "code": "Unique code",
+  "effect": "Effect type",
+  "effects": {
+    "audio_distortion": "Audio distortion",
+    "answer_blackout": "Hidden answers",
+    "answer_shuffle": "Shuffled answers",
+    "time_pressure": "Time pressure",
+    "shield": "Shield"
+  },
+  "codeHelp": "2–64 characters. Start with a lowercase letter; numbers and underscores are allowed.",
+  "effectMeta": "Category: {{category}} · Schema {{schema}} · Protocol {{protocol}}",
+  "choices": "Choice questions only, with at least {{count}} options.",
+  "duration": "Duration in milliseconds ({{min}}–{{max}})",
+  "offer": "Shop offer",
+  "price": "Price in coins",
+  "order": "Display order",
+  "rarity": "Rarity",
+  "status": "Status",
+  "start": "Available from",
+  "end": "Available until",
+  "windowHelp": "Local time ({{zone}}). Leave blank for no limit. The end time is exclusive.",
+  "english": "English · required",
+  "italian": "Italian · optional",
+  "italianHelp": "Fill in both fields or leave both blank to use the English fallback.",
+  "name": "Name",
+  "description": "Description",
+  "save": "Save consumable",
+  "cancel": "Cancel",
+  "validation": {
+    "code": "Use 2–64 lowercase letters, digits or underscores, starting with a letter.",
+    "effect": "Select a supported effect.",
+    "invalid": "Invalid value.",
+    "integer": "Enter a whole number from 0 to 1,000,000.",
+    "duration": "Enter a whole number within the effect limits.",
+    "required": "This field is required.",
+    "nameLength": "Use up to 100 characters.",
+    "descriptionLength": "Use up to 600 characters.",
+    "date": "Enter a valid local date and time.",
+    "window": "The end must be after the start."
+  }
+}

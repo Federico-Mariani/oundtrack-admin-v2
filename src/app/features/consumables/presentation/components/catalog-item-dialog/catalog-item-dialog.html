@@ -1,0 +1,92 @@
+<app-modal-frame
+  *transloco="let t; prefix: 'consumables.catalog'"
+  [title]="t('titles.' + params.mode)"
+  [description]="t('descriptions.' + params.mode)"
+  [closeDisabled]="busy()"
+>
+  @if (req.detail.error() || (editing ? req.definitions.error() : null); as error) {
+    <div role="alert" class="space-y-3">
+      <p>{{ error.message || (errorKey(error) | transloco) }}</p>
+      <app-button [text]="t('retry')" (click)="reload()" />
+    </div>
+  } @else if (
+    (params.mode !== modes.Create && !item()) || (editing && !req.definitions.isSuccess())
+  ) {
+    <p role="status" class="py-6 text-sm text-muted-foreground">{{ t('loading') }}</p>
+  } @else {
+    @if (item(); as current) {
+      <div class="mb-5 space-y-1 text-sm text-muted-foreground">
+        <p class="font-medium text-foreground">
+          {{ current.code }} · {{ t('revision', { version: current.version }) }}
+        </p>
+        <p class="break-all font-mono text-xs">{{ current.id }}</p>
+        <p>
+          {{ t('created') }} {{ current.createdAt | date: 'yyyy-MM-dd HH:mm' }} · {{ t('updated') }}
+          {{ current.updatedAt | date: 'yyyy-MM-dd HH:mm' }}
+        </p>
+      </div>
+    }
+    @if (failure(); as error) {
+      <div
+        role="alert"
+        class="mb-5 space-y-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive"
+      >
+        <p>{{ error.message || (errorKey(error) | transloco) }}</p>
+        @if (stale()) {
+          <p>{{ t('stale') }}</p>
+          <app-button variant="outline" [text]="t('reloadRevision')" (click)="reload()" />
+        } @else if (params.mode === modes.Create && error.code === conflict) {
+          <p>{{ t('duplicate') }}</p>
+        } @else if (error.status === 410 && error.message) {
+          <p>{{ 'consumables.errors.expired' | transloco }}</p>
+        }
+      </div>
+    }
+    @if (editing) {
+      @if (supported()) {
+        <app-offer-editor
+          [item]="item()"
+          [definitions]="facade.data.definitions()"
+          [busy]="busy()"
+          [blocked]="stale()"
+          [failure]="failure()"
+          (save)="change($event)"
+          (dismissed)="ref.close(false)"
+        />
+      } @else {
+        <p role="alert">{{ t('unsupported') }}</p>
+      }
+    } @else if (item(); as current) {
+      @if (params.mode === modes.Icon) {
+        <app-consumable-icon-editor
+          [item]="current"
+          [busy]="busy()"
+          [blocked]="stale()"
+          [progress]="facade.data.progress()"
+          [failure]="failure()"
+          (upload)="facade.actions.uploadIcon($event)"
+          (detach)="detach()"
+          (dismissed)="ref.close(false)"
+        />
+      } @else {
+        <div class="grid gap-3">
+          <p class="text-sm">{{ t('archiveWarning') }}</p>
+          <app-button
+            variant="destructive"
+            [text]="t('archive')"
+            [disabled]="stale() || current.status === statuses.Archived"
+            [loading]="busy()"
+            buttonClass="h-11 w-full"
+            (click)="archive()"
+          /><app-button
+            variant="outline"
+            [text]="t('cancel')"
+            [disabled]="busy()"
+            buttonClass="h-11 w-full"
+            (click)="ref.close(false)"
+          />
+        </div>
+      }
+    }
+  }
+</app-modal-frame>

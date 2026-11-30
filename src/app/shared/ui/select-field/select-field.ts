@@ -13,14 +13,15 @@ import { Select } from '../select/select';
 export class SelectField {
   private static nextId = 0;
   protected readonly errorId = `select-errors-${String(SelectField.nextId++)}`;
+  readonly messages = input<ReadonlyArray<string>>([]);
   readonly disabled = input(false);
   protected readonly errors = computed(() => {
     const field = this.formField()();
-    return field.dirty() ||
-      field.touched() ||
-      field.errors().some((error) => error.kind === 'server')
-      ? field.errors()
-      : [];
+    const fieldErrors =
+      field.dirty() || field.touched() || field.errors().some((error) => error.kind === 'server')
+        ? field.errors()
+        : [];
+    return [...fieldErrors, ...this.messages().map((message) => ({ kind: 'server', message }))];
   });
   readonly formField = input.required<Field<string>>();
   readonly label = input.required<string>();

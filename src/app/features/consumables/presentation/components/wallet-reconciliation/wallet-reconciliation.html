@@ -1,0 +1,51 @@
+<section
+  *transloco="let t; prefix: 'consumables.operations'"
+  class="space-y-5 rounded-lg border bg-card p-5 sm:p-6"
+>
+  <div class="space-y-1">
+    <h2 class="text-lg font-semibold">{{ t('wallet') }}</h2>
+    <p class="text-sm text-muted-foreground">{{ t('walletHelp') }}</p>
+  </div>
+  <form novalidate class="space-y-4" (submit)="verify($event)">
+    <app-text-input
+      [label]="t('userId')"
+      [formField]="fields.id"
+      [messages]="submitted() && !id() ? [t('invalidId')] : []"
+    /><app-button
+      type="submit"
+      [text]="t('verify')"
+      [loading]="request.isLoading() && requestedId() === id()"
+    />
+  </form>
+  @if (requestedId() === id()) {
+    @if (request.error(); as error) {
+      <p role="alert" class="text-sm text-destructive">
+        {{ error.message || (errorKey(error) | transloco) }}
+      </p>
+    }
+    @if (audit(); as a) {
+      <div aria-live="polite" class="space-y-3">
+        <h3 class="font-semibold" [class.text-destructive]="!a.reconciled">
+          {{ t(a.reconciled ? 'matched' : 'discrepancy') }}
+        </h3>
+        @if (!a.reconciled) {
+          <p class="text-sm">{{ t('blocked') }}</p>
+        }
+        <dl class="grid gap-3 text-sm sm:grid-cols-3">
+          <div>
+            <dt class="text-muted-foreground">{{ t('balance') }}</dt>
+            <dd>{{ a.balance }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted-foreground">{{ t('ledgerBalance') }}</dt>
+            <dd>{{ a.latestBalance }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted-foreground">{{ t('ledgerSum') }}</dt>
+            <dd>{{ a.ledgerSum }}</dd>
+          </div>
+        </dl>
+      </div>
+    }
+  }
+</section>

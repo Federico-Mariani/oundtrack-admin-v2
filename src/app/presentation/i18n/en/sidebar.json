@@ -20,5 +20,8 @@
   "logout": "Log out",
   "navigation": "Main navigation",
   "toggleSection": "Toggle {{section}} menu",
-  "avatars": "Avatars"
+  "avatars": "Avatars",
+  "economy": "Economy",
+  "consumables": "Consumables",
+  "economyOperations": "Coin operations"
 }

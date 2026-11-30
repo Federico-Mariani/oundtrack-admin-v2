@@ -16,6 +16,8 @@ import type { SelectItem } from '@shared/interfaces/select-item';
 import { IconButton } from '@shared/ui/icon-button/icon-button';
 import { provideIcons } from '@ng-icons/core';
 import {
+  lucidePackage,
+  lucideCoins,
   lucideFilm,
   lucideHome,
   lucideMoon,
@@ -40,6 +42,8 @@ import { toSidebarUser } from './mappers/sidebar-user.mapper';
       lucideSunMedium,
       lucideMoon,
       lucideHome,
+      lucidePackage,
+      lucideCoins,
       lucideFilm,
       lucideTags,
       lucideTv,

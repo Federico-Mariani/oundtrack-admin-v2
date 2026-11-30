@@ -1,0 +1,23 @@
+{
+  "name": "Name",
+  "code": "Code",
+  "price": "Coins",
+  "state": "Status",
+  "rarity": "Rarity",
+  "languages": "Languages",
+  "actions": "Actions",
+  "edit": "View and edit",
+  "icon": "Manage icon",
+  "archive": "Archive",
+  "all": "All statuses",
+  "statuses": {
+    "draft": "Draft",
+    "active": "Active",
+    "archived": "Archived"
+  },
+  "rarities": {
+    "common": "Common",
+    "rare": "Rare",
+    "epic": "Epic"
+  }
+}

@@ -1,0 +1,157 @@
+<form
+  *transloco="let t; prefix: 'consumables.editor'"
+  novalidate
+  (submit)="submit($event)"
+  class="space-y-6"
+>
+  <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-6">
+    <section class="space-y-3">
+      <h3 class="font-semibold">{{ t('identity') }}</h3>
+      @if (item(); as existing) {
+        <dl class="grid gap-3 text-sm sm:grid-cols-2">
+          <div>
+            <dt class="text-muted-foreground">{{ t('code') }}</dt>
+            <dd class="break-all font-mono">{{ existing.code }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted-foreground">{{ t('effect') }}</dt>
+            <dd>{{ effectLabel(existing.effectType) }}</dd>
+          </div>
+        </dl>
+      } @else {
+        <div class="grid gap-4 sm:grid-cols-2">
+          <app-text-input
+            [formField]="fields.code"
+            [label]="t('code')"
+            [hint]="t('codeHelp')"
+            [messages]="messages('code')"
+          />
+          <div class="space-y-1">
+            <span class="text-xs font-medium text-muted-foreground">{{ t('effect') }}</span
+            ><app-select
+              [items]="effects()"
+              [value]="draft().effectType"
+              [ariaLabel]="t('effect')"
+              [disabled]="busy() || blocked()"
+              (valueChange)="selectEffect($event)"
+            />
+          </div>
+        </div>
+      }
+      @for (message of messages('effectType'); track $index) {
+        <p role="alert" class="text-sm text-destructive">{{ message }}</p>
+      }
+      @if (definition(); as def) {
+        <p class="text-xs leading-relaxed text-muted-foreground">
+          {{
+            t('effectMeta', {
+              category: def.category,
+              schema: def.schemaVersion,
+              protocol: def.protocolVersion,
+            })
+          }}
+          · {{ def.accessiblePresentation }}
+        </p>
+        @if (def.choiceOnly) {
+          <p class="text-xs text-muted-foreground">
+            {{ t('choices', { count: def.minimumChoices }) }}
+          </p>
+        }
+        @if (def.minimumMs < def.maximumMs) {
+          <app-number-input
+            [label]="t('duration', { min: def.minimumMs, max: def.maximumMs })"
+            [formField]="fields.durationMs"
+            [min]="def.minimumMs"
+            [max]="def.maximumMs"
+            [messages]="messages('durationMs', 'effectConfig.durationMs')"
+          />
+        }
+      }
+    </section>
+    <section class="space-y-3">
+      <h3 class="font-semibold">{{ t('offer') }}</h3>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <app-number-input
+          [formField]="fields.coinPrice"
+          [label]="t('price')"
+          [min]="0"
+          [max]="limit"
+          [messages]="messages('coinPrice')"
+        /><app-number-input
+          [formField]="fields.displayOrder"
+          [label]="t('order')"
+          [min]="0"
+          [max]="limit"
+          [messages]="messages('displayOrder')"
+        />
+        <app-select-field
+          [formField]="fields.rarity"
+          [messages]="messages('rarity')"
+          [label]="t('rarity')"
+          [items]="rarities()"
+          [disabled]="busy() || blocked()"
+        /><app-select-field
+          [formField]="fields.status"
+          [messages]="messages('status')"
+          [label]="t('status')"
+          [items]="statuses()"
+          [disabled]="busy() || blocked() || statuses().length < 2"
+        />
+        <app-text-input
+          type="datetime-local"
+          [formField]="fields.startsAt"
+          [label]="t('start')"
+          [messages]="messages('startsAt')"
+        /><app-text-input
+          type="datetime-local"
+          [formField]="fields.endsAt"
+          [label]="t('end')"
+          [messages]="messages('endsAt')"
+        />
+      </div>
+      <p class="text-xs text-muted-foreground">{{ t('windowHelp', { zone: timeZone }) }}</p>
+    </section>
+    <section class="space-y-3">
+      <h3 class="font-semibold">{{ t('english') }}</h3>
+      <app-text-input
+        [formField]="fields.englishName"
+        [label]="t('name')"
+        [messages]="messages('englishName', 'translations.0.name')"
+      /><app-text-area
+        [formField]="fields.englishDescription"
+        [label]="t('description')"
+        [messages]="messages('englishDescription', 'translations.0.description')"
+      />
+    </section>
+    <section class="space-y-3">
+      <div>
+        <h3 class="font-semibold">{{ t('italian') }}</h3>
+        <p class="text-xs text-muted-foreground">{{ t('italianHelp') }}</p>
+      </div>
+      <app-text-input
+        [formField]="fields.italianName"
+        [label]="t('name')"
+        [messages]="messages('italianName', 'translations.1.name')"
+      /><app-text-area
+        [formField]="fields.italianDescription"
+        [label]="t('description')"
+        [messages]="messages('italianDescription', 'translations.1.description')"
+      />
+    </section>
+  </fieldset>
+  <div class="grid gap-3">
+    <app-button
+      type="submit"
+      [text]="t('save')"
+      [loading]="busy()"
+      [disabled]="blocked() || unchanged()"
+      buttonClass="h-11 w-full"
+    /><app-button
+      variant="outline"
+      [text]="t('cancel')"
+      [disabled]="busy()"
+      buttonClass="h-11 w-full"
+      (click)="dismissed.emit()"
+    />
+  </div>
+</form>

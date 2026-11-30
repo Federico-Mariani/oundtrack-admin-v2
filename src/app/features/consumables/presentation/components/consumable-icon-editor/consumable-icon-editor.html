@@ -1,0 +1,63 @@
+<div *transloco="let t; prefix: 'consumables.icon'" class="space-y-5">
+  <app-image-upload-field
+    translationPrefix="consumables.icon"
+    previewClass="mx-auto aspect-square size-32 rounded-md bg-muted"
+    [selection]="selection"
+    [disabled]="busy() || blocked() || removing()"
+  />
+  @if (item().iconKey; as key) {
+    <div class="space-y-1">
+      <p class="text-sm font-medium">{{ t('current') }}</p>
+      <p class="break-all font-mono text-xs text-muted-foreground">{{ key }}</p>
+    </div>
+  }
+  @if (busy() && !removing()) {
+    <app-upload-progress
+      [label]="t('phases.' + (progress()?.phase ?? preparing))"
+      [value]="progress()?.percent ?? null"
+    />
+  }
+  @if (removing()) {
+    <div class="grid gap-3">
+      <p class="text-sm">{{ t('detachPrompt') }}</p>
+      <app-button
+        variant="destructive"
+        [text]="t('confirmDetach')"
+        [loading]="busy()"
+        [disabled]="blocked()"
+        buttonClass="h-11 w-full"
+        (click)="detach.emit()"
+      /><app-button
+        variant="outline"
+        [text]="t('back')"
+        [disabled]="busy()"
+        (click)="removing.set(false)"
+      />
+    </div>
+  } @else {
+    <div class="grid gap-3">
+      <app-button
+        [text]="t('upload')"
+        [loading]="busy()"
+        [disabled]="!selection.fileKey() || selection.checking() || blocked()"
+        buttonClass="h-11 w-full"
+        (click)="submit()"
+      />
+      @if (item().iconKey) {
+        <app-button
+          [text]="t('detach')"
+          variant="outline"
+          [disabled]="busy() || blocked()"
+          buttonClass="h-11 w-full"
+          (click)="removing.set(true)"
+        />
+      }
+      <app-button
+        variant="ghost"
+        [text]="t('cancel')"
+        [disabled]="busy()"
+        (click)="dismissed.emit()"
+      />
+    </div>
+  }
+</div>

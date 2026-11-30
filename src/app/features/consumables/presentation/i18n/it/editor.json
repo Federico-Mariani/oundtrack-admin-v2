@@ -1,0 +1,43 @@
+{
+  "identity": "Identità ed effetto",
+  "code": "Codice univoco",
+  "effect": "Tipo di effetto",
+  "effects": {
+    "audio_distortion": "Distorsione audio",
+    "answer_blackout": "Risposte nascoste",
+    "answer_shuffle": "Risposte mescolate",
+    "time_pressure": "Pressione del tempo",
+    "shield": "Scudo"
+  },
+  "codeHelp": "Da 2 a 64 caratteri. Inizia con una lettera minuscola; sono ammessi numeri e trattini bassi.",
+  "effectMeta": "Categoria: {{category}} · Schema {{schema}} · Protocollo {{protocol}}",
+  "choices": "Solo domande a scelta, con almeno {{count}} opzioni.",
+  "duration": "Durata in millisecondi ({{min}}–{{max}})",
+  "offer": "Offerta nel negozio",
+  "price": "Prezzo in monete",
+  "order": "Ordine di visualizzazione",
+  "rarity": "Rarità",
+  "status": "Stato",
+  "start": "Inizio disponibilità",
+  "end": "Fine disponibilità",
+  "windowHelp": "Orari locali ({{zone}}). Lascia vuoto per non impostare un limite. La fine è esclusa.",
+  "english": "Inglese · obbligatorio",
+  "italian": "Italiano · facoltativo",
+  "italianHelp": "Compila entrambi i campi oppure lasciali entrambi vuoti per usare l’inglese.",
+  "name": "Nome",
+  "description": "Descrizione",
+  "save": "Salva consumabile",
+  "cancel": "Annulla",
+  "validation": {
+    "code": "Usa da 2 a 64 lettere minuscole, numeri o trattini bassi, iniziando con una lettera.",
+    "effect": "Seleziona un effetto supportato.",
+    "invalid": "Valore non valido.",
+    "integer": "Inserisci un intero tra 0 e 1.000.000.",
+    "duration": "Inserisci un intero entro i limiti dell’effetto.",
+    "required": "Questo campo è obbligatorio.",
+    "nameLength": "Usa al massimo 100 caratteri.",
+    "descriptionLength": "Usa al massimo 600 caratteri.",
+    "date": "Inserisci una data e un’ora locali valide.",
+    "window": "La fine deve essere successiva all’inizio."
+  }
+}

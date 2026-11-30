@@ -1,0 +1,23 @@
+{
+  "name": "Nome",
+  "code": "Codice",
+  "price": "Monete",
+  "state": "Stato",
+  "rarity": "Rarità",
+  "languages": "Lingue",
+  "actions": "Azioni",
+  "edit": "Dettagli e modifica",
+  "icon": "Gestisci icona",
+  "archive": "Archivia",
+  "all": "Tutti gli stati",
+  "statuses": {
+    "draft": "Bozza",
+    "active": "Attivo",
+    "archived": "Archiviato"
+  },
+  "rarities": {
+    "common": "Comune",
+    "rare": "Raro",
+    "epic": "Epico"
+  }
+}
