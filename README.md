@@ -175,14 +175,15 @@ infrastructure → domain / application ports
 I confini sono **vincoli**, non suggerimenti: sono verificati da ESLint (`eslint.config.mjs` + `eslint/*.mjs`). Le
 regole dettagliate e vincolanti vivono in `.junie/rules/`:
 
-| File                                 | Ambito                                                 |
-| ------------------------------------ | ------------------------------------------------------ |
-| `.junie/rules/architecture.md`       | Layer, regola delle dipendenze, public API, alias      |
-| `.junie/rules/ngrx.md`               | Convenzioni NgRx, facades, request state, concorrenza  |
-| `.junie/rules/angular-typescript.md` | API Angular moderne, TypeScript strict, organizzazione |
-| `.junie/rules/routing.md`            | Routing feature-owned: path, navigazione, guard, lazy  |
-| `.junie/rules/testing.md`            | Cosa testare, dove e come                              |
-| `.junie/rules/quality-gates.md`      | Comandi che devono passare prima di chiudere un task   |
+| File                                                       | Ambito                                                          |
+| ---------------------------------------------------------- | --------------------------------------------------------------- |
+| `.junie/rules/architecture.md`                             | Layer, regola delle dipendenze, public API, alias               |
+| `.junie/rules/ngrx.md`                                     | Convenzioni NgRx, facades, request state, concorrenza           |
+| `.junie/rules/angular-typescript.md`                       | API Angular moderne, TypeScript strict, organizzazione          |
+| `.junie/rules/routing.md`                                  | Routing feature-owned: path, navigazione, guard, lazy           |
+| `.junie/rules/testing.md`                                  | Cosa testare, dove e come                                       |
+| [Interfacce della dashboard](.junie/rules/dashboard-ui.md) | Layout, spaziature, componenti, accessibilità e verifica visiva |
+| `.junie/rules/quality-gates.md`                            | Comandi che devono passare prima di chiudere un task            |
 
 ## Struttura del progetto
 
