@@ -21,7 +21,7 @@ import { IconButton } from '../icon-button/icon-button';
       },
     }),
   ],
-  host: { class: 'block' },
+  host: { class: 'block', '(keydown.escape)': 'handleEscape($event)' },
   template: `
     <div
       *transloco="let t; prefix: 'modal'"
@@ -54,9 +54,18 @@ import { IconButton } from '../icon-button/icon-button';
 })
 export class ModalFrame {
   protected readonly ref = inject<BrnDialogRef>(BrnDialogRef);
+  readonly dismissOnEscape = input(false);
   readonly closeResult = input<unknown>(undefined);
   readonly closeDisabled = input(false);
   readonly overlayHeader = input(false);
   readonly title = input.required<string>();
   readonly description = input.required<string>();
+
+  protected handleEscape(event: Event): void {
+    if (!this.dismissOnEscape() || this.closeDisabled() || event.defaultPrevented) return;
+    if (event.target instanceof Element && event.target.closest('[aria-expanded="true"]')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.ref.close(this.closeResult());
+  }
 }

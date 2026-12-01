@@ -1,18 +1,18 @@
-<section
+<app-form-panel
   *transloco="let t; prefix: 'consumables.operations'"
-  class="space-y-5 rounded-lg border bg-card p-5 sm:p-6"
+  [title]="t('wallet')"
+  [description]="t('walletHelp')"
 >
-  <div class="space-y-1">
-    <h2 class="text-lg font-semibold">{{ t('wallet') }}</h2>
-    <p class="text-sm text-muted-foreground">{{ t('walletHelp') }}</p>
-  </div>
-  <form novalidate class="space-y-4" (submit)="verify($event)">
+  <form novalidate appFocusInvalidOnSubmit class="grid gap-5" (submit)="verify($event)">
     <app-text-input
+      [comfortable]="true"
       [label]="t('userId')"
       [formField]="fields.id"
       [messages]="submitted() && !id() ? [t('invalidId')] : []"
-    /><app-button
+    />
+    <app-button
       type="submit"
+      buttonClass="h-11 w-full"
       [text]="t('verify')"
       [loading]="request.isLoading() && requestedId() === id()"
     />
@@ -24,28 +24,21 @@
       </p>
     }
     @if (audit(); as a) {
-      <div aria-live="polite" class="space-y-3">
+      <div role="status" class="grid gap-4">
         <h3 class="font-semibold" [class.text-destructive]="!a.reconciled">
           {{ t(a.reconciled ? 'matched' : 'discrepancy') }}
         </h3>
         @if (!a.reconciled) {
           <p class="text-sm">{{ t('blocked') }}</p>
         }
-        <dl class="grid gap-3 text-sm sm:grid-cols-3">
-          <div>
-            <dt class="text-muted-foreground">{{ t('balance') }}</dt>
-            <dd>{{ a.balance }}</dd>
-          </div>
-          <div>
-            <dt class="text-muted-foreground">{{ t('ledgerBalance') }}</dt>
-            <dd>{{ a.latestBalance }}</dd>
-          </div>
-          <div>
-            <dt class="text-muted-foreground">{{ t('ledgerSum') }}</dt>
-            <dd>{{ a.ledgerSum }}</dd>
-          </div>
-        </dl>
+        <app-detail-list
+          [entries]="[
+            { label: t('balance'), value: format.integer(a.balance) },
+            { label: t('ledgerBalance'), value: format.integer(a.latestBalance) },
+            { label: t('ledgerSum'), value: format.integer(a.ledgerSum) },
+          ]"
+        />
       </div>
     }
   }
-</section>
+</app-form-panel>

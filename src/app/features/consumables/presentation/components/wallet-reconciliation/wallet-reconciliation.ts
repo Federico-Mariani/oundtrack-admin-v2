@@ -1,3 +1,7 @@
+import { DetailList } from '@shared/ui/detail-list/detail-list';
+import { FormPanel } from '@shared/ui/form-panel/form-panel';
+import { FocusInvalidOnSubmit } from '@shared/ui/form-focus/focus-invalid-on-submit';
+import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,10 +20,19 @@ import { operationErrorKey } from '../../view-models/operation-error.view-model'
 @Component({
   selector: 'app-wallet-reconciliation',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, TranslocoPipe, TextInput, Button],
+  imports: [
+    FormPanel,
+    DetailList,
+    FocusInvalidOnSubmit,
+    TranslocoDirective,
+    TranslocoPipe,
+    TextInput,
+    Button,
+  ],
   templateUrl: './wallet-reconciliation.html',
 })
 export class WalletReconciliationPanel {
+  protected readonly format = inject(LocaleFormatService);
   private readonly facade = inject(ConsumablesFacade);
   protected readonly request = this.facade.requests.reconcile;
   protected readonly audit = this.facade.data.audit;

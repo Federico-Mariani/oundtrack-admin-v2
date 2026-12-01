@@ -10,7 +10,6 @@
     "shield": "Scudo"
   },
   "codeHelp": "Da 2 a 64 caratteri. Inizia con una lettera minuscola; sono ammessi numeri e trattini bassi.",
-  "effectMeta": "Categoria: {{category}} · Schema {{schema}} · Protocollo {{protocol}}",
   "choices": "Solo domande a scelta, con almeno {{count}} opzioni.",
   "duration": "Durata in millisecondi ({{min}}–{{max}})",
   "offer": "Offerta nel negozio",
@@ -39,5 +38,18 @@
     "descriptionLength": "Usa al massimo 600 caratteri.",
     "date": "Inserisci una data e un’ora locali valide.",
     "window": "La fine deve essere successiva all’inizio."
+  },
+  "availability": "Periodo di disponibilità",
+  "effectCategory": "Categoria: {{category}}",
+  "categories": {
+    "attack": "Attacco",
+    "defense": "Difesa"
+  },
+  "presentations": {
+    "visual_filter_indicator": "Un indicatore visivo segnala il filtro audio.",
+    "announced_countdown": "Il conto alla rovescia viene annunciato.",
+    "stable_focus_order": "L’ordine di navigazione da tastiera resta stabile.",
+    "announced_deadline": "Il nuovo limite di tempo viene annunciato.",
+    "counter_announcement": "Il blocco dell’attacco viene annunciato."
   }
 }

@@ -1,9 +1,7 @@
 {
-  "eyebrow": "Economia del gioco",
   "title": "Consumabili",
   "description": "Gestisci gli articoli del negozio, i loro effetti e i periodi di disponibilità.",
   "retry": "Riprova",
-  "filter": "Stato",
   "search": "Cerca nel catalogo",
   "searchHint": "Nome, codice o ID",
   "loadFailed": "Impossibile caricare il catalogo.",
@@ -21,8 +19,8 @@
   },
   "loading": "Caricamento dei dati…",
   "revision": "Revisione {{version}}",
-  "created": "Creato:",
-  "updated": "Aggiornato:",
+  "created": "Creato il",
+  "updated": "Ultima modifica",
   "cancel": "Annulla",
   "stale": "Il server ha rifiutato la revisione. Il modulo conserva le tue modifiche. Ricaricando sostituirai la bozza con i dati più recenti.",
   "reloadRevision": "Scarta la bozza e ricarica",
@@ -36,5 +34,8 @@
     "edit": "Modifiche salvate.",
     "icon": "Icona aggiornata.",
     "archive": "Consumabile archiviato."
-  }
+  },
+  "record": "Dati del catalogo",
+  "identifier": "ID consumabile",
+  "versions": "Schema {{schema}} · Protocollo {{protocol}}"
 }

@@ -2,13 +2,15 @@
   *transloco="let t; prefix: 'consumables.operations'"
   [title]="t('confirmTitle')"
   [description]="t('refundNotice')"
+  [dismissOnEscape]="true"
   [closeDisabled]="request.isLoading()"
-  ><div class="space-y-5">
-    <div>
-      <p class="text-xs font-medium text-muted-foreground">{{ t('orderId') }}</p>
-      <p class="break-all font-mono text-sm">{{ params.orderId }}</p>
-    </div>
-    <p class="text-sm">{{ t('refundTerms') }}</p>
+>
+  <div class="space-y-6">
+    <dl class="space-y-1.5">
+      <dt class="text-sm text-muted-foreground">{{ t('orderId') }}</dt>
+      <dd class="break-all font-mono text-sm">{{ params.orderId }}</dd>
+    </dl>
+    <p class="text-sm leading-relaxed">{{ t('refundTerms') }}</p>
     @if (request.error(); as error) {
       <div role="alert" class="space-y-1 text-sm text-destructive">
         <p>
@@ -33,12 +35,14 @@
         [loading]="request.isLoading()"
         buttonClass="h-11 w-full"
         (click)="confirm()"
-      /><app-button
+      />
+      <app-button
         variant="outline"
         [text]="t('cancel')"
         [disabled]="request.isLoading()"
         buttonClass="h-11 w-full"
         (click)="ref.close(false)"
       />
-    </div></div
-></app-modal-frame>
+    </div>
+  </div>
+</app-modal-frame>

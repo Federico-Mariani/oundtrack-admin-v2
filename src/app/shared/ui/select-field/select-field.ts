@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import type { Field } from '@angular/forms/signals';
 import type { SelectItem } from '@shared/interfaces/select-item';
 import { FieldError } from '../field-error/field-error';
@@ -25,6 +25,8 @@ export class SelectField {
   });
   readonly formField = input.required<Field<string>>();
   readonly label = input.required<string>();
+  readonly comfortable = input(false);
+  readonly valueChange = output<string>();
   readonly hideLabel = input(false);
   readonly items = input.required<Array<SelectItem>>();
   protected change(value: string): void {
@@ -32,5 +34,6 @@ export class SelectField {
     field.value.set(value);
     field.markAsDirty();
     field.markAsTouched();
+    this.valueChange.emit(value);
   }
 }

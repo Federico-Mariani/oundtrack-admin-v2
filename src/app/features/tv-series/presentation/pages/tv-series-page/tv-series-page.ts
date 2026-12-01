@@ -1,3 +1,4 @@
+import { PageHeader } from '@shared/ui/page-header/page-header';
 import { CreateTvSeriesModal } from '../../components/create-tv-series-modal/create-tv-series-modal';
 import { CatalogCreationDialog } from '@app/core/catalog/presentation/catalog-creation-dialog';
 import { Button } from '@shared/ui/button/button';
@@ -20,8 +21,8 @@ import {
   inject,
   untracked,
 } from '@angular/core';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucidePlus } from '@ng-icons/lucide';
+import { provideIcons } from '@ng-icons/core';
+import { lucideTv, lucidePlus } from '@ng-icons/lucide';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { LanguageService } from '@app/core/i18n/language/language.service';
 import { Clipboard } from '@angular/cdk/clipboard';
@@ -44,8 +45,8 @@ import { TvSeriesDetailModal } from '../../components/tv-series-detail-modal/tv-
   selector: 'app-tv-series-page',
   templateUrl: './tv-series-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Button, NgIcon, TranslocoDirective, TvSeriesFilters, TvSeriesTable],
-  providers: [provideIcons({ lucidePlus })],
+  imports: [PageHeader, Button, TranslocoDirective, TvSeriesFilters, TvSeriesTable],
+  providers: [provideIcons({ lucideTv, lucidePlus })],
 })
 export class TvSeriesPage {
   private readonly creationDialog = new CatalogCreationDialog();

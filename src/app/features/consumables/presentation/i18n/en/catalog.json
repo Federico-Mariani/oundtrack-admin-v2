@@ -1,9 +1,7 @@
 {
-  "eyebrow": "Game economy",
   "title": "Consumables",
   "description": "Manage shop items, their effects and offer windows.",
   "retry": "Try again",
-  "filter": "Status",
   "search": "Search catalog",
   "searchHint": "Name, code or ID",
   "loadFailed": "Could not load the catalog.",
@@ -21,8 +19,8 @@
   },
   "loading": "Loading details…",
   "revision": "Revision {{version}}",
-  "created": "Created:",
-  "updated": "Updated:",
+  "created": "Created",
+  "updated": "Last updated",
   "cancel": "Cancel",
   "stale": "The server rejected this revision. Your draft is still here. Reloading will replace it with the latest saved data.",
   "reloadRevision": "Discard draft and reload",
@@ -36,5 +34,8 @@
     "edit": "Changes saved.",
     "icon": "Icon updated.",
     "archive": "Consumable archived."
-  }
+  },
+  "record": "Catalog record",
+  "identifier": "Consumable ID",
+  "versions": "Schema {{schema}} · Protocol {{protocol}}"
 }

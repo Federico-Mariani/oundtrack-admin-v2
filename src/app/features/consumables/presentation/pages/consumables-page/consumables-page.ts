@@ -1,3 +1,4 @@
+import { PageHeader } from '@shared/ui/page-header/page-header';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,7 +8,7 @@ import {
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { provideIcons } from '@ng-icons/core';
-import { lucidePlus } from '@ng-icons/lucide';
+import { lucidePackage, lucidePlus } from '@ng-icons/lucide';
 import { Button } from '@shared/ui/button/button';
 import { ModalService } from '@shared/ui/modal/modal.service';
 import { ConsumablesFacade } from '../../../application/state/facades/consumables.facade';
@@ -20,8 +21,8 @@ import { ConsumablesTable } from '../../components/consumables-table/consumables
 @Component({
   selector: 'app-consumables-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, Button, ConsumablesTable],
-  providers: [provideIcons({ lucidePlus })],
+  imports: [PageHeader, TranslocoDirective, Button, ConsumablesTable],
+  providers: [provideIcons({ lucidePackage, lucidePlus })],
   templateUrl: './consumables-page.html',
 })
 export class ConsumablesPage {
@@ -48,7 +49,7 @@ export class ConsumablesPage {
       .open(CatalogItemDialog, params, {
         viewContainerRef: this.view,
         disableClose: true,
-        contentClass: 'w-[min(42rem,calc(100vw-2rem))] max-w-none p-6 sm:p-8',
+        contentClass: 'w-[min(42rem,calc(100vw-2rem))] max-w-none p-6 sm:max-w-none sm:p-8',
       })
       .closed$.subscribe((changed) => {
         this.opened = false;

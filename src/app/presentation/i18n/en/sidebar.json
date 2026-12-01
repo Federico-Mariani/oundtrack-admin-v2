@@ -13,7 +13,7 @@
     "createOne": "Create one"
   },
   "tvSeries": {
-    "label": "Tv series",
+    "label": "TV series",
     "all": "All",
     "createOne": "Create one"
   },
@@ -23,5 +23,9 @@
   "avatars": "Avatars",
   "economy": "Economy",
   "consumables": "Consumables",
-  "economyOperations": "Coin operations"
+  "economyOperations": "Coin operations",
+  "toggleSidebar": "Toggle navigation",
+  "language": "Dashboard language",
+  "useDarkTheme": "Use dark theme",
+  "useLightTheme": "Use light theme"
 }

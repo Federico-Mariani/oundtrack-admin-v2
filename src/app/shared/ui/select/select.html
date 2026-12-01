@@ -1,5 +1,15 @@
 @if (ariaLabel()) {
-  <label class="sr-only" [for]="triggerId">{{ ariaLabel() }}</label>
+  <label
+    [class]="
+      showLabel()
+        ? comfortable()
+          ? 'mb-2.5 block text-sm font-medium'
+          : 'mb-1 block text-xs font-medium text-muted-foreground'
+        : 'sr-only'
+    "
+    [for]="triggerId"
+    >{{ ariaLabel() }}</label
+  >
 }
 <hlm-select
   [disabled]="disabled()"
@@ -8,7 +18,7 @@
   (valueChange)="onValueChange($event)"
 >
   <hlm-select-trigger
-    class="h-9 w-full min-w-0"
+    [class]="comfortable() ? 'w-full min-w-0 data-[size=default]:h-11' : 'w-full min-w-0'"
     [buttonId]="triggerId"
     [aria-invalid]="invalid()"
     [forceInvalid]="invalid()"

@@ -1,5 +1,4 @@
 {
-  "eyebrow": "Economia del gioco",
   "title": "Operazioni monete",
   "description": "Verifica i saldi dei giocatori e gestisci i rimborsi a partire dalla ricevuta originale.",
   "wallet": "Riconciliazione portafoglio",
@@ -16,7 +15,7 @@
   "refund": "Rimborso acquisto",
   "refundHelp": "Inserisci l’ID ordine riportato sulla ricevuta originale.",
   "orderId": "ID ordine originale",
-  "review": "Verifica e rimborsa…",
+  "review": "Rivedi rimborso",
   "identity": "Per rimborsare serve il profilo amministratore.",
   "reloadIdentity": "Ricarica il profilo",
   "confirmTitle": "Conferma rimborso integrale",
@@ -35,5 +34,6 @@
   "units": "Quantità",
   "unitPrice": "Prezzo unitario originale",
   "refundedTotal": "Monete rimborsate",
-  "newBalance": "Saldo dopo il rimborso"
+  "newBalance": "Saldo dopo il rimborso",
+  "refundedAt": "Data del rimborso"
 }

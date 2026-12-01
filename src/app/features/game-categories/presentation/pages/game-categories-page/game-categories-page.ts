@@ -1,11 +1,12 @@
+import { PageHeader } from '@shared/ui/page-header/page-header';
 import { CategoryEditor } from '../../components/category-editor/category-editor';
 import { ModalService } from '@shared/ui/modal/modal.service';
 import { Button } from '@shared/ui/button/button';
 import type { GameCategoryModel } from '../../../domain/models/game-category.model';
 import { ChangeDetectionStrategy, Component, inject, ViewContainerRef } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideFilm, lucideTags, lucidePlus } from '@ng-icons/lucide';
+import { provideIcons } from '@ng-icons/core';
+import { lucideTags, lucidePlus } from '@ng-icons/lucide';
 import { GameCategoriesFacade } from '../../../application/state/facades/game-categories.facade';
 import { GameCategoriesTable } from '../../components/game-categories-table/game-categories-table';
 
@@ -13,8 +14,8 @@ import { GameCategoriesTable } from '../../components/game-categories-table/game
   selector: 'app-game-categories-page',
   templateUrl: './game-categories-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, NgIcon, GameCategoriesTable, Button],
-  providers: [provideIcons({ lucideFilm, lucideTags, lucidePlus })],
+  imports: [PageHeader, TranslocoDirective, GameCategoriesTable, Button],
+  providers: [provideIcons({ lucideTags, lucidePlus })],
 })
 export class GameCategoriesPage {
   private readonly gameCategoriesFacade = inject(GameCategoriesFacade);

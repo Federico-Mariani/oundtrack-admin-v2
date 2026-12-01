@@ -2,34 +2,51 @@
   *transloco="let t; prefix: 'consumables.catalog'"
   [title]="t('titles.' + params.mode)"
   [description]="t('descriptions.' + params.mode)"
+  [dismissOnEscape]="true"
   [closeDisabled]="busy()"
 >
-  @if (req.detail.error() || (editing ? req.definitions.error() : null); as error) {
-    <div role="alert" class="space-y-3">
-      <p>{{ error.message || (errorKey(error) | transloco) }}</p>
-      <app-button [text]="t('retry')" (click)="reload()" />
+  @if (loadError(); as error) {
+    <div role="alert" class="grid gap-4 py-2">
+      <p class="text-sm text-destructive">{{ error.message || (errorKey(error) | transloco) }}</p>
+      <app-button
+        variant="outline"
+        buttonClass="h-11 w-full"
+        [text]="t('retry')"
+        (click)="reload()"
+      />
     </div>
-  } @else if (
-    (params.mode !== modes.Create && !item()) || (editing && !req.definitions.isSuccess())
-  ) {
-    <p role="status" class="py-6 text-sm text-muted-foreground">{{ t('loading') }}</p>
+  } @else if (loading()) {
+    <div [class]="editing ? 'min-h-64' : 'min-h-32'">
+      <span class="sr-only" role="status">{{ t('loading') }}</span>
+      @if (showSkeleton()) {
+        <div class="space-y-5" aria-hidden="true">
+          <app-shimmer class="h-5 w-2/5" />
+          <div class="grid gap-4 sm:grid-cols-2">
+            <app-shimmer class="h-11" /> <app-shimmer class="h-11" />
+          </div>
+          @if (editing) {
+            <app-shimmer class="h-4 w-3/5" /> <app-shimmer class="h-11 w-full" />
+          }
+        </div>
+      }
+    </div>
   } @else {
     @if (item(); as current) {
-      <div class="mb-5 space-y-1 text-sm text-muted-foreground">
-        <p class="font-medium text-foreground">
-          {{ current.code }} · {{ t('revision', { version: current.version }) }}
-        </p>
-        <p class="break-all font-mono text-xs">{{ current.id }}</p>
-        <p>
-          {{ t('created') }} {{ current.createdAt | date: 'yyyy-MM-dd HH:mm' }} · {{ t('updated') }}
-          {{ current.updatedAt | date: 'yyyy-MM-dd HH:mm' }}
+      <div class="mb-6 min-w-0 space-y-1">
+        <h3 class="font-semibold [overflow-wrap:anywhere]">{{ name() }}</h3>
+        <p class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+          <span class="font-mono [overflow-wrap:anywhere]">{{ current.code }}</span>
+          <span>{{ t('revision', { version: current.version }) }}</span>
+          <span>{{ 'consumables.table.statuses.' + current.status | transloco }}</span>
         </p>
       </div>
     }
     @if (failure(); as error) {
       <div
+        #failureSummary
+        tabindex="-1"
         role="alert"
-        class="mb-5 space-y-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive"
+        class="mb-6 space-y-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive"
       >
         <p>{{ error.message || (errorKey(error) | transloco) }}</p>
         @if (stale()) {
@@ -54,7 +71,7 @@
           (dismissed)="ref.close(false)"
         />
       } @else {
-        <p role="alert">{{ t('unsupported') }}</p>
+        <p role="alert" class="text-sm text-destructive">{{ t('unsupported') }}</p>
       }
     } @else if (item(); as current) {
       @if (params.mode === modes.Icon) {
@@ -70,7 +87,7 @@
         />
       } @else {
         <div class="grid gap-3">
-          <p class="text-sm">{{ t('archiveWarning') }}</p>
+          <p class="mb-2 text-sm leading-relaxed">{{ t('archiveWarning') }}</p>
           <app-button
             variant="destructive"
             [text]="t('archive')"
@@ -78,7 +95,8 @@
             [loading]="busy()"
             buttonClass="h-11 w-full"
             (click)="archive()"
-          /><app-button
+          />
+          <app-button
             variant="outline"
             [text]="t('cancel')"
             [disabled]="busy()"

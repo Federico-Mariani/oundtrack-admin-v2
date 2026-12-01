@@ -14,6 +14,7 @@ export class TextInput {
   private static nextId = 0;
   readonly formField = input.required<Field<string>>();
   readonly label = input<string>();
+  readonly ariaLabel = input<string>();
   readonly hint = input('');
   readonly comfortable = input(false);
   readonly messages = input<ReadonlyArray<string>>([]);

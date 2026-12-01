@@ -1,4 +1,7 @@
 import {
+  afterRenderEffect,
+  type ElementRef,
+  viewChild,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -7,7 +10,10 @@ import {
   inject,
   untracked,
 } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { delayedLoading } from '@shared/ui/shimmer/delayed-loading';
+import { Shimmer } from '@shared/ui/shimmer/shimmer';
+import { LanguageService } from '@app/core/i18n/language/language.service';
+import { consumableName } from '../../view-models/consumable-name.view-model';
 import { BrnDialogRef, injectBrnDialogContext } from '@spartan-ng/brain/dialog';
 import { TranslocoDirective, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ModalFrame } from '@shared/ui/modal/modal-frame';
@@ -35,7 +41,7 @@ import { ConsumableIconEditor } from '../consumable-icon-editor/consumable-icon-
   imports: [
     TranslocoDirective,
     TranslocoPipe,
-    DatePipe,
+    Shimmer,
     ModalFrame,
     Button,
     OfferEditor,
@@ -54,9 +60,25 @@ export class CatalogItemDialog implements ModalContent<CatalogDialogParams, bool
   protected readonly errorKey = operationErrorKey;
   protected readonly conflict = RequestErrorCode.Conflict;
   protected readonly item = this.facade.data.item;
+  private readonly language = inject(LanguageService);
+  private readonly failureSummary = viewChild<ElementRef<HTMLElement>>('failureSummary');
+  protected readonly name = computed(() => {
+    const item = this.item();
+    return item ? consumableName(item, this.language.activeLocale()) : '';
+  });
   protected readonly req = this.facade.requests;
   protected readonly editing =
     this.params.mode === CatalogDialogMode.Create || this.params.mode === CatalogDialogMode.Edit;
+  protected readonly loadError = computed(
+    () => this.req.detail.error() ?? (this.editing ? this.req.definitions.error() : null),
+  );
+  protected readonly loading = computed(
+    () =>
+      !this.loadError() &&
+      ((this.params.mode !== CatalogDialogMode.Create && !this.item()) ||
+        (this.editing && !this.req.definitions.isSuccess())),
+  );
+  protected readonly showSkeleton = delayedLoading(this.loading);
   protected readonly busy = computed(
     () => this.req.change.isLoading() || this.req.icon.isLoading(),
   );
@@ -81,6 +103,7 @@ export class CatalogItemDialog implements ModalContent<CatalogDialogParams, bool
   });
   constructor() {
     this.reload();
+    afterRenderEffect(() => this.failureSummary()?.nativeElement.focus());
     inject(DestroyRef).onDestroy(() => {
       this.facade.actions.resetDialog();
     });

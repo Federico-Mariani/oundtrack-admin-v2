@@ -1,0 +1,26 @@
+<header
+  *transloco="let t; prefix: 'sidebar.menu'"
+  class="flex shrink-0 items-center justify-between p-2 px-4"
+>
+  <button
+    type="button"
+    hlmSidebarTrigger
+    size="lg"
+    [attr.aria-label]="t('toggleSidebar')"
+    [srOnlyText]="t('toggleSidebar')"
+  ></button>
+  <div class="flex gap-2">
+    <app-icon-button
+      [icon]="theme.isDark() ? 'lucideSunMedium' : 'lucideMoon'"
+      [ariaLabel]="t(theme.isDark() ? 'useLightTheme' : 'useDarkTheme')"
+      [title]="t(theme.isDark() ? 'useLightTheme' : 'useDarkTheme')"
+      (click)="theme.toggle()"
+    />
+    <app-select
+      [ariaLabel]="t('language')"
+      [items]="languagesAvailable"
+      [value]="language.activeLanguage()"
+      (valueChange)="changeLanguage($event)"
+    />
+  </div>
+</header>

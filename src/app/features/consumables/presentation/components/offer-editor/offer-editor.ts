@@ -9,12 +9,15 @@ import {
   type OnInit,
 } from '@angular/core';
 import { form } from '@angular/forms/signals';
-import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { Button } from '@shared/ui/button/button';
 import { TextInput } from '@shared/ui/text-input/text-input';
-import { TextArea } from '@shared/ui/text-area/text-area';
+import { Textarea } from '@shared/ui/textarea/textarea';
+import { FormSection } from '@shared/ui/form-section/form-section';
+import { FocusInvalidOnSubmit } from '@shared/ui/form-focus/focus-invalid-on-submit';
+import { DetailList } from '@shared/ui/detail-list/detail-list';
+import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import { NumberInput } from '@shared/ui/number-input/number-input';
-import { Select } from '@shared/ui/select/select';
 import { SelectField } from '@shared/ui/select-field/select-field';
 import type { RequestError } from '@shared/state/request/request-error';
 import type { SelectItem } from '@shared/interfaces/select-item';
@@ -32,10 +35,22 @@ import { assessOffer, CATALOG_NUMBER_LIMIT } from '../../forms/offer-validation.
 @Component({
   selector: 'app-offer-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, Button, TextInput, TextArea, NumberInput, Select, SelectField],
+  imports: [
+    TranslocoDirective,
+    TranslocoPipe,
+    Button,
+    TextInput,
+    Textarea,
+    NumberInput,
+    SelectField,
+    DetailList,
+    FormSection,
+    FocusInvalidOnSubmit,
+  ],
   templateUrl: './offer-editor.html',
 })
 export class OfferEditor implements OnInit {
+  protected readonly format = inject(LocaleFormatService);
   private readonly i18n = inject(TranslocoService);
   private readonly language = inject(LanguageService);
   readonly item = input.required<Consumable | null>();
@@ -53,7 +68,7 @@ export class OfferEditor implements OnInit {
   protected readonly effects = computed(() =>
     this.definitions()
       .filter((d) => d.schemaVersion === SUPPORTED_EFFECT_SCHEMA)
-      .map((d) => ({ value: d.effectType, label: this.effectLabel(d.effectType) })),
+      .map((d) => ({ value: d.effectType, label: this.registryLabel('effects', d.effectType) })),
   );
   protected readonly definition = computed(() =>
     this.definitions().find((d) => d.effectType === this.draft().effectType),
@@ -85,12 +100,12 @@ export class OfferEditor implements OnInit {
     );
   }
   protected selectEffect(type: string): void {
-    const d = this.definitions().find((def) => def.effectType === type);
-    if (d)
+    const definition = this.definitions().find((entry) => entry.effectType === type);
+    if (definition)
       this.draft.update((draft) => ({
         ...draft,
         effectType: type,
-        durationMs: String(d.defaultMs),
+        durationMs: String(definition.defaultMs),
       }));
   }
   protected messages(field: keyof OfferDraft, serverField: string = field): Array<string> {
@@ -108,10 +123,13 @@ export class OfferEditor implements OnInit {
     const command = this.assessment().command;
     if (command && !this.busy() && !this.blocked()) this.save.emit(command);
   }
-  protected effectLabel(type: string): string {
+  protected registryLabel(
+    group: 'effects' | 'categories' | 'presentations',
+    value: string,
+  ): string {
     this.language.activeLanguage();
-    const labels = this.i18n.translateObject<Record<string, string>>('consumables.editor.effects');
-    return labels[type] ?? type.replaceAll('_', ' ');
+    const labels = this.i18n.translateObject<Record<string, string>>('consumables.editor.' + group);
+    return labels[value] ?? value.replaceAll('_', ' ');
   }
   private options(group: string, values: ReadonlyArray<string>): Array<SelectItem> {
     this.language.activeLanguage();

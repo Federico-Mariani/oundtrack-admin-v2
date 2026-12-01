@@ -1,4 +1,11 @@
+import { DetailList } from '@shared/ui/detail-list/detail-list';
+import { FormPanel } from '@shared/ui/form-panel/form-panel';
+import { FocusInvalidOnSubmit } from '@shared/ui/form-focus/focus-invalid-on-submit';
+import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import {
+  afterRenderEffect,
+  type ElementRef,
+  viewChild,
   ChangeDetectionStrategy,
   Component,
   computed,
@@ -19,10 +26,11 @@ import { RefundConfirmation } from '../refund-confirmation/refund-confirmation';
 @Component({
   selector: 'app-purchase-refund',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, TextInput, Button],
+  imports: [FormPanel, DetailList, FocusInvalidOnSubmit, TranslocoDirective, TextInput, Button],
   templateUrl: './purchase-refund.html',
 })
 export class PurchaseRefund {
+  protected readonly format = inject(LocaleFormatService);
   private readonly facade = inject(ConsumablesFacade);
   protected readonly auth = inject(AuthFacade);
   private readonly view = inject(ViewContainerRef);
@@ -32,11 +40,15 @@ export class PurchaseRefund {
   protected readonly id = computed(() => economyIdentifier(this.draft().id));
   protected readonly submitted = signal(false);
   protected readonly open = signal(false);
+  private readonly receiptHeading = viewChild<ElementRef<HTMLElement>>('receiptHeading');
   protected readonly receipt = computed(() => {
     const receipt = this.facade.data.receipt();
     return receipt?.originalOrderId === this.id() ? receipt : null;
   });
   constructor() {
+    afterRenderEffect(() => {
+      if (!this.open()) this.receiptHeading()?.nativeElement.focus();
+    });
     this.facade.actions.resetRefund();
     inject(DestroyRef).onDestroy(() => {
       this.facade.actions.resetRefund();
@@ -57,7 +69,7 @@ export class PurchaseRefund {
         {
           viewContainerRef: this.view,
           disableClose: true,
-          contentClass: 'w-[min(32rem,calc(100vw-2rem))] max-w-none p-6 sm:p-8',
+          contentClass: 'w-[min(32rem,calc(100vw-2rem))] max-w-none p-6 sm:max-w-none sm:p-8',
         },
       )
       .closed$.subscribe(() => {

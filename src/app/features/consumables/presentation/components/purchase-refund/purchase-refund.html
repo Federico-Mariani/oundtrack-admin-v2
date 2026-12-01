@@ -1,13 +1,11 @@
-<section
+<app-form-panel
   *transloco="let t; prefix: 'consumables.operations'"
-  class="space-y-5 rounded-lg border bg-card p-5 sm:p-6"
+  [title]="t('refund')"
+  [description]="t('refundHelp')"
 >
-  <div class="space-y-1">
-    <h2 class="text-lg font-semibold">{{ t('refund') }}</h2>
-    <p class="text-sm text-muted-foreground">{{ t('refundHelp') }}</p>
-  </div>
-  <form novalidate class="space-y-4" (submit)="review($event)">
+  <form novalidate appFocusInvalidOnSubmit class="grid gap-5" (submit)="review($event)">
     <app-text-input
+      [comfortable]="true"
       [label]="t('orderId')"
       [formField]="fields.id"
       [messages]="submitted() && !id() ? [t('invalidId')] : []"
@@ -22,40 +20,26 @@
     }
     <app-button
       type="submit"
+      buttonClass="h-11 w-full"
       [text]="t('review')"
       variant="outline"
-      [disabled]="open() || !auth.data.user() || !!receipt()"
+      [disabled]="!auth.data.user() || !!receipt()"
     />
   </form>
   @if (receipt(); as r) {
     <div role="status" class="space-y-3">
-      <h3 class="font-medium">{{ t('receipt') }}</h3>
-      <dl class="grid grid-cols-2 gap-3 text-sm">
-        <div class="col-span-2">
-          <dt class="text-muted-foreground">{{ t('refundId') }}</dt>
-          <dd class="break-all font-mono">{{ r.orderId }}</dd>
-        </div>
-        <div>
-          <dt class="text-muted-foreground">{{ t('item') }}</dt>
-          <dd>{{ r.item.code }} · v{{ r.item.version }}</dd>
-        </div>
-        <div>
-          <dt class="text-muted-foreground">{{ t('units') }}</dt>
-          <dd>{{ r.quantity }}</dd>
-        </div>
-        <div>
-          <dt class="text-muted-foreground">{{ t('unitPrice') }}</dt>
-          <dd>{{ r.unitPrice }}</dd>
-        </div>
-        <div>
-          <dt class="text-muted-foreground">{{ t('refundedTotal') }}</dt>
-          <dd>{{ r.total }}</dd>
-        </div>
-        <div>
-          <dt class="text-muted-foreground">{{ t('newBalance') }}</dt>
-          <dd>{{ r.balanceAfter }}</dd>
-        </div>
-      </dl>
+      <h3 #receiptHeading tabindex="-1" class="font-semibold">{{ t('receipt') }}</h3>
+      <app-detail-list
+        [entries]="[
+          { label: t('refundedTotal'), value: format.integer(r.total) },
+          { label: t('newBalance'), value: format.integer(r.balanceAfter) },
+          { label: t('item'), value: r.item.code + ' · v' + r.item.version },
+          { label: t('units'), value: format.integer(r.quantity) },
+          { label: t('unitPrice'), value: format.integer(r.unitPrice) },
+          { label: t('refundedAt'), value: format.timestamp(r.createdAt) },
+          { label: t('refundId'), value: r.orderId, identifier: true, wide: true },
+        ]"
+      />
     </div>
   }
-</section>
+</app-form-panel>

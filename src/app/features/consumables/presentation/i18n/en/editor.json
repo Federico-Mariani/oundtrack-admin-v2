@@ -10,7 +10,6 @@
     "shield": "Shield"
   },
   "codeHelp": "2–64 characters. Start with a lowercase letter; numbers and underscores are allowed.",
-  "effectMeta": "Category: {{category}} · Schema {{schema}} · Protocol {{protocol}}",
   "choices": "Choice questions only, with at least {{count}} options.",
   "duration": "Duration in milliseconds ({{min}}–{{max}})",
   "offer": "Shop offer",
@@ -39,5 +38,18 @@
     "descriptionLength": "Use up to 600 characters.",
     "date": "Enter a valid local date and time.",
     "window": "The end must be after the start."
+  },
+  "availability": "Availability window",
+  "effectCategory": "Category: {{category}}",
+  "categories": {
+    "attack": "Attack",
+    "defense": "Defense"
+  },
+  "presentations": {
+    "visual_filter_indicator": "A visual indicator signals the audio filter.",
+    "announced_countdown": "The countdown is announced.",
+    "stable_focus_order": "Keyboard focus order stays the same.",
+    "announced_deadline": "The new time limit is announced.",
+    "counter_announcement": "A blocked attack is announced."
   }
 }

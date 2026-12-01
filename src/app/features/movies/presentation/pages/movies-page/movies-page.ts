@@ -1,3 +1,4 @@
+import { PageHeader } from '@shared/ui/page-header/page-header';
 import { CreateMovieModal } from '../../components/create-movie-modal/create-movie-modal';
 import { CatalogCreationDialog } from '@app/core/catalog/presentation/catalog-creation-dialog';
 import { Button } from '@shared/ui/button/button';
@@ -34,7 +35,7 @@ import {
   untracked,
 } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { NgIcon, provideIcons } from '@ng-icons/core';
+import { provideIcons } from '@ng-icons/core';
 import { lucideFilm, lucidePlus } from '@ng-icons/lucide';
 import { NotificationService } from '@app/core/notifications/notification.service';
 import { MoviesFacade } from '../../../application/state/facades/movies.facade';
@@ -44,7 +45,7 @@ import { MoviesTable } from '../../components/movies-table/movies-table';
   selector: 'app-movies-page',
   templateUrl: './movies-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Button, MoviesFilters, MoviesTable, TranslocoDirective, NgIcon],
+  imports: [PageHeader, Button, MoviesFilters, MoviesTable, TranslocoDirective],
   providers: [provideIcons({ lucideFilm, lucidePlus })],
 })
 export class MoviesPage {

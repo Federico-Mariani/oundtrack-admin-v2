@@ -1,4 +1,4 @@
-<div *transloco="let t; prefix: 'consumables.icon'" class="space-y-5">
+<div *transloco="let t; prefix: 'consumables.icon'" class="space-y-6">
   <app-image-upload-field
     translationPrefix="consumables.icon"
     previewClass="mx-auto aspect-square size-32 rounded-md bg-muted"
@@ -27,9 +27,11 @@
         [disabled]="blocked()"
         buttonClass="h-11 w-full"
         (click)="detach.emit()"
-      /><app-button
+      />
+      <app-button
         variant="outline"
         [text]="t('back')"
+        buttonClass="h-11 w-full"
         [disabled]="busy()"
         (click)="removing.set(false)"
       />
@@ -46,14 +48,15 @@
       @if (item().iconKey) {
         <app-button
           [text]="t('detach')"
-          variant="outline"
+          variant="ghost"
           [disabled]="busy() || blocked()"
-          buttonClass="h-11 w-full"
+          buttonClass="h-11 w-full text-destructive hover:text-destructive"
           (click)="removing.set(true)"
         />
       }
       <app-button
-        variant="ghost"
+        variant="outline"
+        buttonClass="h-11 w-full"
         [text]="t('cancel')"
         [disabled]="busy()"
         (click)="dismissed.emit()"

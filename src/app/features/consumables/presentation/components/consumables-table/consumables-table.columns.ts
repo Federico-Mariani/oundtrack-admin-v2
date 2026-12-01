@@ -1,6 +1,8 @@
 import { createColumnHelper, flexRenderComponent, type ColumnDef } from '@tanstack/angular-table';
-import { SupportedLocale } from '@shared/localization/supported-locale';
-import { RowActions, type RowAction } from '@shared/ui/row-actions/row-actions';
+import type { SupportedLocale } from '@shared/localization/supported-locale';
+import { ActionMenuButton } from '@shared/ui/action-menu/action-menu-button';
+import type { ActionMenuItem } from '@shared/ui/action-menu/action-menu-item';
+import { consumableName } from '../../view-models/consumable-name.view-model';
 import { LanguageTags } from '@shared/ui/language-tags/language-tags';
 import type { DataTableFeatures } from '@shared/ui/data-table/data-table-features';
 import type { Consumable } from '../../../domain/models/consumable.model';
@@ -24,6 +26,8 @@ export interface CatalogTableLabels {
   readonly statuses: Record<CatalogStatus, string>;
   readonly rarities: Record<Consumable['rarity'], string>;
 }
+type RowActionMode = Exclude<CatalogDialogMode, typeof CatalogDialogMode.Create>;
+
 const column = createColumnHelper<DataTableFeatures, Consumable>();
 export function catalogColumns(
   labels: CatalogTableLabels,
@@ -37,10 +41,7 @@ export function catalogColumns(
       header: labels.name,
       minSize: 165,
       enableHiding: false,
-      cell: ({ row: { original } }) =>
-        original.translations.find((t) => t.locale === locale)?.name ??
-        original.translations.find((t) => t.locale === SupportedLocale.English)?.name ??
-        original.code,
+      cell: ({ row: { original } }) => consumableName(original, locale),
     }),
     column.accessor('code', { header: labels.code, minSize: 140 }),
     column.accessor('coinPrice', {
@@ -76,30 +77,25 @@ export function catalogColumns(
       enableResizing: false,
       enableHiding: false,
       cell: ({ row: { original } }) => {
-        const id = original.id;
-        const actions: Array<RowAction> = [
-          {
-            label: labels.edit,
-            run: () => {
-              open({ mode: CatalogDialogMode.Edit, id });
-            },
-          },
-          {
-            label: labels.icon,
-            run: () => {
-              open({ mode: CatalogDialogMode.Icon, id });
-            },
-          },
+        const items: Array<ActionMenuItem<RowActionMode>> = [
+          { value: CatalogDialogMode.Edit, label: labels.edit, icon: 'lucidePencil' },
+          { value: CatalogDialogMode.Icon, label: labels.icon, icon: 'lucideImage' },
         ];
-        if (original.status !== CatalogStatus.Archived)
-          actions.push({
+        if (original.status !== CatalogStatus.Archived) {
+          items.push({
+            value: CatalogDialogMode.Archive,
             label: labels.archive,
-            run: () => {
-              open({ mode: CatalogDialogMode.Archive, id });
-            },
+            icon: 'lucideArchive',
+            destructive: true,
           });
-        return flexRenderComponent(RowActions, {
-          inputs: { label: labels.actions + ' · ' + original.code, actions },
+        }
+        return flexRenderComponent(ActionMenuButton<RowActionMode>, {
+          inputs: { label: labels.actions + ': ' + consumableName(original, locale), items },
+          outputs: {
+            selected: (mode) => {
+              open({ mode, id: original.id });
+            },
+          },
         });
       },
     }),

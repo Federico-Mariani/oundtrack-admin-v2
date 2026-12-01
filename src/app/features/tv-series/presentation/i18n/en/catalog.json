@@ -1,8 +1,8 @@
 {
-  "title": "Tv series",
-  "description": "Browse and search your tv series catalog.",
+  "title": "TV series",
+  "description": "Browse and search your TV series catalog.",
   "refresh": "Refresh",
-  "loadFailed": "Could not load tv series. Please try again.",
+  "loadFailed": "Could not load TV series. Please try again.",
   "copied": "Identifier copied.",
   "copyFailed": "Could not copy the identifier.",
   "create": "New TV series"

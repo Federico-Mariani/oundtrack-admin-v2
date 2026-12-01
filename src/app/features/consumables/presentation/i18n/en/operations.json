@@ -1,5 +1,4 @@
 {
-  "eyebrow": "Game economy",
   "title": "Coin operations",
   "description": "Verify player balances and process refunds using the original receipt.",
   "wallet": "Wallet reconciliation",
@@ -16,7 +15,7 @@
   "refund": "Purchase refund",
   "refundHelp": "Enter the order ID from the original purchase receipt.",
   "orderId": "Original order ID",
-  "review": "Review refund…",
+  "review": "Review refund",
   "identity": "The administrator profile must be loaded to issue a refund.",
   "reloadIdentity": "Reload profile",
   "confirmTitle": "Confirm full refund",
@@ -35,5 +34,6 @@
   "units": "Quantity",
   "unitPrice": "Original unit price",
   "refundedTotal": "Coins refunded",
-  "newBalance": "Balance after refund"
+  "newBalance": "Balance after refund",
+  "refundedAt": "Refunded on"
 }

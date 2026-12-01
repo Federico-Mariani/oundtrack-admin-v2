@@ -13,6 +13,7 @@ import { FieldError } from '../field-error/field-error';
 export class NumberInput {
   private static nextId = 0;
   readonly formField = input.required<Field<string>>();
+  readonly comfortable = input(false);
   readonly label = input.required<string>();
   readonly messages = input<ReadonlyArray<string>>([]);
   readonly min = input<number>();
