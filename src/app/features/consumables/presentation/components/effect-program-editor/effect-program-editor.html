@@ -27,9 +27,27 @@
     />
   </div>
 
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
+    <div>
+      <p class="text-sm font-semibold">{{ t('workspace.title') }}</p>
+      <p class="text-xs text-muted-foreground">
+        {{ t('workspace.count', { count: program().cues.length }) }}
+      </p>
+    </div>
+    <app-button
+      variant="outline"
+      type="button"
+      [text]="t('addCue')"
+      [disabled]="disabled() || program().cues.length >= 1024"
+      (click)="addCue()"
+    />
+  </div>
   @for (cue of program().cues; track $index; let index = $index) {
     @let trigger = value(cue['trigger']);
-    <section class="min-w-0 space-y-4 rounded-md border p-4">
+    <section
+      [attr.data-timeline-cue]="index"
+      class="min-w-0 space-y-4 rounded-lg border p-4 motion-safe:transition-opacity motion-safe:duration-200 motion-safe:starting:opacity-0"
+    >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <h4 class="text-sm font-semibold">{{ t('cue', { number: index + 1 }) }}</h4>
         <div class="flex flex-wrap gap-2">
@@ -104,29 +122,43 @@
           </div>
         </details>
       }
-      <ng-container
-        *ngTemplateOutlet="
-          timeline;
-          context: {
-            entry: node(cue['timeline']),
-            trigger: trigger,
-            index: index,
-            path: [],
-            start: number(cue['atMs']),
-          }
-        "
-      />
+      <div
+        class="grid min-w-0 items-start gap-4"
+        [class.lg:grid-cols-2]="trigger !== triggers.Assignment"
+      >
+        @if (trigger !== triggers.Assignment) {
+          <app-effect-timeline-preview
+            class="min-w-0 lg:sticky lg:top-2"
+            [timeline]="node(cue['timeline'])"
+            [offset]="number(cue['atMs'])"
+            [selectedKey]="selectedClip(index)"
+            [disabled]="disabled()"
+            (clipSelected)="revealStep(index, $event)"
+          />
+        } @else {
+          <p class="rounded-md border bg-muted/30 p-3 text-xs text-muted-foreground">
+            {{ t('workspace.assignmentHelp') }}
+          </p>
+        }
+        <ng-container
+          *ngTemplateOutlet="
+            timeline;
+            context: {
+              entry: node(cue['timeline']),
+              trigger: trigger,
+              index: index,
+              path: [],
+              start: number(cue['atMs']),
+            }
+          "
+        />
+      </div>
     </section>
   } @empty {
-    <p class="text-sm text-muted-foreground">{{ t('empty') }}</p>
+    <p class="rounded-lg border border-dashed bg-muted/30 p-4 text-sm text-muted-foreground">
+      {{ t('empty') }}
+    </p>
   }
-  <app-button
-    variant="outline"
-    type="button"
-    [text]="t('addCue')"
-    [disabled]="disabled() || program().cues.length >= 1024"
-    (click)="addCue()"
-  />
 
   <ng-template
     #timeline
@@ -139,7 +171,7 @@
     @let nodeKind = kind(entry);
     @let groupKind = group(entry);
     @let entries = children(entry);
-    <div class="min-w-0 space-y-3">
+    <div [attr.data-timeline-node]="nodeKey(index, path)" class="min-w-0 space-y-3">
       <app-select
         [ariaLabel]="trigger === triggers.Assignment ? t('rule') : t('step')"
         [showLabel]="true"
@@ -152,7 +184,7 @@
         (valueChange)="replaceNode(index, path, trigger, $event)"
       />
       @if (trigger !== triggers.Assignment) {
-        <p class="text-xs text-muted-foreground">
+        <p class="font-mono text-xs tabular-nums text-muted-foreground">
           {{ t('timeRange', { start: start, end: start + length(entry) }) }}
         </p>
       }

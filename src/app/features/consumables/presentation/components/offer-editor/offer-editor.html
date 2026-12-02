@@ -6,8 +6,8 @@
   class="space-y-8"
 >
   <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-8">
-    <app-form-section [title]="t('identity')">
-      @if (!item()) {
+    @if (!item()) {
+      <app-form-section [title]="t('identity')">
         <app-text-input
           [comfortable]="true"
           [formField]="fields.code"
@@ -15,8 +15,8 @@
           [hint]="t('codeHelp')"
           [messages]="messages('code')"
         />
-      }
-    </app-form-section>
+      </app-form-section>
+    }
     <app-form-section [title]="t('timeline')" [description]="t('timelineHelp')">
       <app-effect-program-editor
         [definition]="definitions()"

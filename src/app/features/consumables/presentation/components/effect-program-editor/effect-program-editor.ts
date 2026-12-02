@@ -1,5 +1,16 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from '@shared/ui/button/button';
 import { Select } from '@shared/ui/select/select';
@@ -30,7 +41,9 @@ import {
   type TimelinePath,
   withOptionalField,
 } from '../../forms/effect-timeline.form';
+import { timelinePathKey } from '../../view-models/effect-timeline.view-model';
 import { EffectProgramField } from '../effect-program-field/effect-program-field';
+import { EffectTimelinePreview } from '../effect-timeline-preview/effect-timeline-preview';
 
 interface TimelineEditorField {
   readonly key: string;
@@ -41,7 +54,14 @@ interface TimelineEditorField {
 @Component({
   selector: 'app-effect-program-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, TranslocoDirective, Button, Select, EffectProgramField],
+  imports: [
+    NgTemplateOutlet,
+    TranslocoDirective,
+    Button,
+    Select,
+    EffectProgramField,
+    EffectTimelinePreview,
+  ],
   templateUrl: './effect-program-editor.html',
 })
 export class EffectProgramEditor {
@@ -51,6 +71,9 @@ export class EffectProgramEditor {
   readonly submitted = input(false);
   readonly messages = input<ReadonlyArray<string>>([]);
   readonly programChange = output<EffectProgram>();
+  private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  protected readonly selected = signal<string | null>(null);
   protected readonly triggers = EffectTrigger;
   protected readonly fields = computed(() => this.definition().schema.properties ?? {});
   protected readonly conditions = computed(() => {
@@ -137,10 +160,31 @@ export class EffectProgramEditor {
     this.programChange.emit({ ...this.program(), priority: next });
   }
   protected addCue(): void {
+    const index = this.program().cues.length;
     this.setCues([
       ...this.program().cues,
       { trigger: EffectTrigger.Round, timeline: { sequence: [] } },
     ]);
+    afterNextRender(
+      () => {
+        this.reveal(`[data-timeline-cue="${String(index)}"]`);
+      },
+      { injector: this.injector },
+    );
+  }
+  protected nodeKey(index: number, path: TimelinePath): string {
+    return `${String(index)}:${timelinePathKey(path)}`;
+  }
+  protected selectedClip(index: number): string | null {
+    const selection = this.selected();
+    return selection?.startsWith(`${String(index)}:`)
+      ? selection.slice(String(index).length + 1)
+      : null;
+  }
+  protected revealStep(index: number, path: TimelinePath): void {
+    const key = this.nodeKey(index, path);
+    this.selected.set(key);
+    this.reveal('[data-timeline-node="' + key + '"]');
   }
   protected changeTrigger(index: number, cue: ProgramObject, trigger: string): void {
     this.updateCue(index, () =>
@@ -160,6 +204,7 @@ export class EffectProgramEditor {
     });
   }
   protected arrangeCue(index: number, direction: number): void {
+    this.selected.set(null);
     const cues = this.program().cues;
     this.setCues(
       direction ? moveTimelineEntry(cues, index, direction) : cues.filter((_, i) => i !== index),
@@ -193,6 +238,7 @@ export class EffectProgramEditor {
     child: number,
     direction: number,
   ): void {
+    this.selected.set(null);
     this.editNode(index, path, (node) => {
       const children = timelineChildren(node);
       return {
@@ -212,6 +258,16 @@ export class EffectProgramEditor {
     return this.group(node) === TimelineKind.Sequence
       ? children.slice(0, index).reduce((time, child) => time + timelineLength(child), start)
       : start;
+  }
+  private reveal(selector: string): void {
+    const element = this.root.nativeElement.querySelector<HTMLElement>(selector);
+    const control = element?.querySelector<HTMLElement>('app-select button');
+    if (!control) return;
+    control.focus({ preventScroll: true });
+    const reducedMotion = control.ownerDocument.defaultView?.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+    control.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'instant' : 'smooth' });
   }
   private label(path: string, fallback: string, t: (key: string) => string): string {
     const translated = t(path);

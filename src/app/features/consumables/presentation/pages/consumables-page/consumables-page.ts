@@ -49,7 +49,10 @@ export class ConsumablesPage {
       .open(CatalogItemDialog, params, {
         viewContainerRef: this.view,
         disableClose: true,
-        contentClass: 'w-[min(42rem,calc(100vw-2rem))] max-w-none p-6 sm:max-w-none sm:p-8',
+        contentClass:
+          params.mode === CatalogDialogMode.Create || params.mode === CatalogDialogMode.Edit
+            ? 'w-[min(58rem,calc(100vw-2rem))] max-w-none p-6 sm:max-w-none sm:p-8'
+            : 'w-[min(42rem,calc(100vw-2rem))] max-w-none p-6 sm:max-w-none sm:p-8',
       })
       .closed$.subscribe((changed) => {
         this.opened = false;

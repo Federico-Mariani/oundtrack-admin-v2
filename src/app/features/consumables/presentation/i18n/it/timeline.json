@@ -98,5 +98,18 @@
     "poster": "Poster",
     "hints": "Indizi",
     "timer": "Timer"
+  },
+  "preview": {
+    "title": "Anteprima della timeline",
+    "help": "I passaggi sovrapposti occupano corsie diverse. Seleziona un blocco per modificarlo.",
+    "length": "Fine · {{seconds}} s",
+    "cursor": "Cursore · {{seconds}} s",
+    "scrub": "Sposta il cursore della timeline",
+    "empty": "Aggiungi un effetto o un’attesa per vederli sulla timeline."
+  },
+  "workspace": {
+    "title": "Sequenza di attivazione",
+    "count": "Eventi: {{count}} · valutati in ordine",
+    "assignmentHelp": "Questa regola si applica all’assegnazione della partita e non ha una timeline di riproduzione."
   }
 }

@@ -44,6 +44,10 @@ export class EffectProgramField {
   protected readonly numeric = computed(
     () => this.schema().type === 'number' || this.schema().type === 'integer',
   );
+  protected readonly readableRange = computed(() => {
+    const { minimum, maximum } = this.schema();
+    return Math.max(Math.abs(minimum ?? 0), Math.abs(maximum ?? 0)) <= 1_000_000;
+  });
   protected select(value: string): void {
     this.valueChange.emit(
       value === '' ? undefined : this.schema().type === 'boolean' ? value === 'true' : value,

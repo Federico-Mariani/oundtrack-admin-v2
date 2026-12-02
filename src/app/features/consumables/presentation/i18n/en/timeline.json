@@ -98,5 +98,18 @@
     "poster": "Poster",
     "hints": "Hints",
     "timer": "Timer"
+  },
+  "preview": {
+    "title": "Timing preview",
+    "help": "Overlapping steps use separate lanes. Select a clip to edit it.",
+    "length": "End · {{seconds}} s",
+    "cursor": "Cursor · {{seconds}} s",
+    "scrub": "Move the timeline cursor",
+    "empty": "Add an effect or a wait to see it on the timeline."
+  },
+  "workspace": {
+    "title": "Trigger sequence",
+    "count": "Cues: {{count}} · evaluated in order",
+    "assignmentHelp": "This rule runs when the match is assigned, so it has no playback timeline."
   }
 }

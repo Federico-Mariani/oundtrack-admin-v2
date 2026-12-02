@@ -1,0 +1,97 @@
+<div
+  *transloco="let t; prefix: 'consumables.timeline'"
+  class="min-w-0 overflow-hidden rounded-lg border bg-muted/30"
+>
+  <div class="flex flex-wrap items-start justify-between gap-2 border-b bg-background/70 p-4">
+    <div class="min-w-0">
+      <p class="text-sm font-semibold">{{ t('preview.title') }}</p>
+      <p class="text-xs text-muted-foreground">{{ t('preview.help') }}</p>
+    </div>
+    @if (view().rails.length) {
+      <div class="flex flex-wrap gap-1.5 font-mono text-xs tabular-nums">
+        <p class="rounded-md border bg-background px-2 py-1">
+          {{ t('preview.length', { seconds: (view().end / 1000 | number: '1.0-3') }) }}
+        </p>
+        <p class="rounded-md border bg-background px-2 py-1">
+          {{ t('preview.cursor', { seconds: (cursorMs() / 1000 | number: '1.0-3') }) }}
+        </p>
+      </div>
+    }
+  </div>
+  @if (view().rails.length) {
+    <div class="space-y-2 p-4">
+      <div
+        aria-hidden="true"
+        class="grid grid-cols-4 border-b font-mono text-xs tabular-nums text-muted-foreground"
+      >
+        @for (tick of view().ticks.slice(0, 4); track tick) {
+          <span class="truncate border-s pb-1 ps-1">{{ tick / 1000 | number: '1.0-2' }} s</span>
+        }
+      </div>
+      <div class="relative space-y-1">
+        @for (rail of view().rails; track $index) {
+          <div class="relative h-9 rounded-md bg-muted/60">
+            <div aria-hidden="true" class="pointer-events-none absolute inset-0 grid grid-cols-4">
+              @for (tick of view().ticks.slice(0, 4); track tick) {
+                <span class="border-s border-border/70"></span>
+              }
+            </div>
+            @for (clip of rail; track clip.key) {
+              @let label = clipLabel(clip.label, t);
+              @let range = t('timeRange', { start: clip.start, end: clip.end });
+              @let selected = selectedKey() === clip.key;
+              @let active = cursorMs() >= clip.start && cursorMs() < clip.end;
+              <button
+                type="button"
+                class="absolute top-0 h-9 min-w-0 cursor-pointer overflow-hidden whitespace-nowrap rounded-md border border-s-2 text-left text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed motion-safe:transition-[left,width,background-color,box-shadow] motion-safe:duration-200"
+                [class]="clipTone(clip.label)"
+                [class.border-dashed]="clip.kind === 'wait'"
+                [class.bg-background]="clip.kind === 'wait' && !selected"
+                [class.border-primary/40]="clip.kind !== 'wait' && !selected"
+                [class.bg-primary/15]="clip.kind !== 'wait' && !selected && !active"
+                [class.bg-primary/30]="clip.kind !== 'wait' && !selected && active"
+                [class.bg-primary]="selected"
+                [class.text-primary-foreground]="selected"
+                [class.ring-2]="selected"
+                [class.ring-primary/40]="selected"
+                [style.left.%]="clip.left"
+                [style.width.%]="clip.width"
+                [attr.aria-label]="label + ', ' + range"
+                [attr.title]="label + ' · ' + range"
+                [attr.aria-pressed]="selected"
+                [disabled]="disabled()"
+                (click)="selectClip(clip.path, clip.start)"
+              >
+                <span class="block truncate px-2" aria-hidden="true">
+                  {{ clip.kind === 'instant' ? '◆ ' : '' }}{{ label }}
+                </span>
+              </button>
+            }
+          </div>
+        }
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-y-0 z-10 w-px bg-foreground/75 motion-safe:transition-[left] motion-safe:duration-150"
+          [style.left.%]="cursor() / 10"
+        ></span>
+      </div>
+      <input
+        type="range"
+        min="0"
+        max="1000"
+        step="1"
+        [value]="cursor()"
+        [attr.aria-label]="t('preview.scrub')"
+        [attr.aria-valuetext]="
+          t('preview.cursor', { seconds: (cursorMs() / 1000 | number: '1.0-3') })
+        "
+        class="block h-6 w-full cursor-ew-resize accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+        (input)="moveCursor($event)"
+      />
+    </div>
+  } @else {
+    <p class="m-4 rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+      {{ t('preview.empty') }}
+    </p>
+  }
+</div>
