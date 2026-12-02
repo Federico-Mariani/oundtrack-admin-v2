@@ -105,7 +105,17 @@
     "length": "End · {{seconds}} s",
     "cursor": "Cursor · {{seconds}} s",
     "scrub": "Move the timeline cursor",
-    "empty": "Add an effect or a wait to see it on the timeline."
+    "empty": "Add an effect or a wait to see it on the timeline.",
+    "legend": "Effect colors",
+    "families": {
+      "audio": "Audio",
+      "poster": "Artwork",
+      "hints": "Hints",
+      "rules": "Timer and choices",
+      "defense": "Defense",
+      "wait": "Wait",
+      "other": "Other"
+    }
   },
   "workspace": {
     "title": "Trigger sequence",
@@ -123,6 +133,8 @@
     "emptyTitle": "Start your timeline",
     "eventActions": "Event actions",
     "removeConfirm": "Remove this event and all of its effects from the draft?",
-    "keepEvent": "Keep event"
+    "keepEvent": "Keep event",
+    "activeEvent": "Active event",
+    "closePanel": "Close"
   }
 }

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -19,8 +20,8 @@ import { Button } from '@shared/ui/button/button';
 import { TextInput } from '@shared/ui/text-input/text-input';
 import { Textarea } from '@shared/ui/textarea/textarea';
 import { FormSection } from '@shared/ui/form-section/form-section';
-import { Tabs } from '@shared/ui/tabs/tabs';
-import { TabContent } from '@shared/ui/tabs/tab-content';
+import { ActionMenu } from '@shared/ui/action-menu/action-menu';
+import type { ActionMenuItem } from '@shared/ui/action-menu/action-menu-item';
 import { DetailList } from '@shared/ui/detail-list/detail-list';
 import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import { NumberInput } from '@shared/ui/number-input/number-input';
@@ -45,6 +46,7 @@ import { assessOffer, CATALOG_NUMBER_LIMIT } from '../../forms/offer-validation.
   selector: 'app-offer-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgTemplateOutlet,
     TranslocoDirective,
     TranslocoPipe,
     Button,
@@ -54,8 +56,7 @@ import { assessOffer, CATALOG_NUMBER_LIMIT } from '../../forms/offer-validation.
     SelectField,
     DetailList,
     FormSection,
-    Tabs,
-    TabContent,
+    ActionMenu,
     EffectProgramEditor,
   ],
   templateUrl: './offer-editor.html',
@@ -105,9 +106,21 @@ export class OfferEditor implements OnInit {
         });
     });
   }
-  protected changeSection(section: string): void {
-    const target = Object.values(OfferEditorSection).find((entry) => entry === section);
-    if (target) this.section.set(target);
+  protected changeSection(section: OfferEditorSection): void {
+    this.section.set(section);
+    afterNextRender(
+      () => {
+        this.root.nativeElement
+          .querySelector<HTMLElement>(`[data-editor-section="${section}"] [data-section-heading]`)
+          ?.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+  protected editorMenu(t: (key: string) => string): Array<ActionMenuItem<OfferEditorSection>> {
+    return Object.values(OfferEditorSection)
+      .filter((section) => section !== this.section())
+      .map((section) => ({ value: section, label: t('sections.' + section) }));
   }
   ngOnInit(): void {
     this.draft.set(offerDraft(this.item()));

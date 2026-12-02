@@ -105,7 +105,17 @@
     "length": "Fine · {{seconds}} s",
     "cursor": "Cursore · {{seconds}} s",
     "scrub": "Sposta il cursore della timeline",
-    "empty": "Aggiungi un effetto o un’attesa per vederli sulla timeline."
+    "empty": "Aggiungi un effetto o un’attesa per vederli sulla timeline.",
+    "legend": "Colori degli effetti",
+    "families": {
+      "audio": "Audio",
+      "poster": "Poster",
+      "hints": "Indizi",
+      "rules": "Tempo e risposte",
+      "defense": "Difesa",
+      "wait": "Attesa",
+      "other": "Altro"
+    }
   },
   "workspace": {
     "title": "Sequenza di attivazione",
@@ -123,6 +133,8 @@
     "emptyTitle": "Costruisci la tua timeline",
     "eventActions": "Azioni evento",
     "removeConfirm": "Rimuovere questo evento e tutti i suoi effetti dalla bozza?",
-    "keepEvent": "Mantieni evento"
+    "keepEvent": "Mantieni evento",
+    "activeEvent": "Evento attivo",
+    "closePanel": "Chiudi"
   }
 }

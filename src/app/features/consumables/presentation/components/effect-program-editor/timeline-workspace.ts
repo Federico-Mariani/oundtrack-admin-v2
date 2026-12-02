@@ -32,7 +32,11 @@ export class TimelineWorkspace {
   }
 
   focusNavigation(index: number): void {
-    this.reveal(`[data-timeline-nav="${String(index)}"]`);
+    this.reveal(`[data-timeline-stage="${String(index)}"], [data-timeline-empty]`);
+  }
+
+  focusPanel(): void {
+    this.reveal('[data-timeline-panel]');
   }
 
   focusInvalidCue(index: number): void {
@@ -40,7 +44,8 @@ export class TimelineWorkspace {
       () => {
         const root = this.root.nativeElement;
         const cue = root.querySelector<HTMLElement>(`[data-timeline-cue="${String(index)}"]`);
-        const fields = cue?.querySelectorAll<HTMLElement>(
+        const panel = root.querySelector<HTMLElement>('[data-timeline-panel]');
+        const fields = (cue ?? panel)?.querySelectorAll<HTMLElement>(
           ':is(input, select, button, [role="combobox"]):is([aria-invalid="true"], [data-matches-spartan-invalid="true"]):not(:disabled)',
         );
         const invalid = Array.from(fields ?? []).find((field) => field.getClientRects().length > 0);
@@ -66,7 +71,9 @@ export class TimelineWorkspace {
         const element = this.root.nativeElement.querySelector<HTMLElement>(selector);
         const control = element?.matches('button')
           ? element
-          : element?.querySelector<HTMLElement>('app-select button, [data-timeline-focus]');
+          : element?.querySelector<HTMLElement>(
+              'app-select button, [data-timeline-focus], [data-timeline-empty] button',
+            );
         if (!control) return;
         control.focus({ preventScroll: true });
         const reducedMotion = control.ownerDocument.defaultView?.matchMedia(

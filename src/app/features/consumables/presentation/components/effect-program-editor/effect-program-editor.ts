@@ -43,13 +43,20 @@ import {
   type TimelinePath,
   withOptionalField,
 } from '../../forms/effect-timeline.form';
-import { firstInvalidCue } from '../../view-models/invalid-cue.view-model';
+import { firstInvalidCue, invalidTimelinePanel } from '../../view-models/invalid-cue.view-model';
 import { timelinePathKey } from '../../view-models/effect-timeline.view-model';
 import { EffectProgramField } from '../effect-program-field/effect-program-field';
 import { TimelineWorkspace } from './timeline-workspace';
 import { EffectTimelinePreview } from '../effect-timeline-preview/effect-timeline-preview';
 
-const CueAction = { Earlier: 'earlier', Later: 'later', Remove: 'remove' } as const;
+const CueAction = {
+  Trigger: 'trigger',
+  Structure: 'structure',
+  Program: 'program',
+  Earlier: 'earlier',
+  Later: 'later',
+  Remove: 'remove',
+} as const;
 type CueAction = (typeof CueAction)[keyof typeof CueAction];
 
 interface TimelineEditorField {
@@ -84,6 +91,8 @@ export class EffectProgramEditor {
   protected readonly workspace = inject(TimelineWorkspace);
   protected readonly active = computed(() => this.program().cues.at(this.workspace.activeCue()));
   protected readonly pendingRemoval = signal(false);
+  protected readonly action = CueAction;
+  protected readonly panel = signal<CueAction | null>(null);
   protected readonly triggers = EffectTrigger;
   protected readonly fields = computed(() => this.definition().schema.properties ?? {});
   protected readonly conditions = computed(() => {
@@ -117,6 +126,7 @@ export class EffectProgramEditor {
   }
   protected activateCue(index: number): void {
     this.pendingRemoval.set(false);
+    this.panel.set(null);
     this.workspace.selectCue(index);
   }
   protected triggerLabel(trigger: string, t: (key: string) => string): string {
@@ -131,8 +141,43 @@ export class EffectProgramEditor {
         return t('trigger');
     }
   }
+  protected eventOptions(
+    t: (key: string, params?: Record<string, number>) => string,
+  ): Array<SelectItem> {
+    return this.program().cues.map((cue, index) => ({
+      value: String(index),
+      label: this.eventLabel(cue, index, t),
+    }));
+  }
+  protected pickEvent(value: string): void {
+    const index = Number(value);
+    if (Number.isInteger(index) && index >= 0 && index < this.program().cues.length)
+      this.activateCue(index);
+  }
+  protected selectBlock(index: number, path: TimelinePath): void {
+    this.panel.set(null);
+    this.workspace.select(index, path);
+  }
+  protected closePanel(index: number): void {
+    this.panel.set(null);
+    this.workspace.focusNavigation(index);
+  }
+  private eventLabel(
+    cue: ProgramObject,
+    index: number,
+    t: (key: string, params?: Record<string, number>) => string,
+  ): string {
+    return (
+      t('cue', { number: index + 1 }) + ' · ' + this.triggerLabel(this.value(cue['trigger']), t)
+    );
+  }
   protected cueMenu(index: number, t: (key: string) => string): Array<ActionMenuItem<CueAction>> {
     return [
+      { value: CueAction.Trigger, label: t('workspace.cueSettings') },
+      ...(this.active()?.['trigger'] === EffectTrigger.Assignment
+        ? []
+        : [{ value: CueAction.Structure, label: t('workspace.structure') }]),
+      { value: CueAction.Program, label: t('workspace.programSettings') },
       { value: CueAction.Earlier, label: t('up'), disabled: index === 0 },
       {
         value: CueAction.Later,
@@ -143,8 +188,16 @@ export class EffectProgramEditor {
     ];
   }
   protected chooseCueAction(index: number, action: CueAction): void {
-    if (action === CueAction.Remove) this.pendingRemoval.set(true);
-    else this.arrangeCue(index, action === CueAction.Earlier ? -1 : 1);
+    if (action === CueAction.Remove) {
+      this.pendingRemoval.set(true);
+    } else if (action === CueAction.Earlier || action === CueAction.Later) {
+      this.arrangeCue(index, action === CueAction.Earlier ? -1 : 1);
+    } else {
+      this.pendingRemoval.set(false);
+      this.workspace.clear();
+      this.panel.set(action);
+      this.workspace.focusPanel();
+    }
   }
   protected confirmCueRemoval(index: number): void {
     this.pendingRemoval.set(false);
@@ -152,9 +205,14 @@ export class EffectProgramEditor {
     this.workspace.focusNavigation(this.workspace.activeCue());
   }
   private selectInvalidCue(): void {
-    const index = firstInvalidCue(this.program(), this.definition());
+    const program = this.program();
+    const definition = this.definition();
+    const index = firstInvalidCue(program, definition);
+    const panel = invalidTimelinePanel(program, definition, index);
     if (index >= 0) this.activateCue(index);
-    this.workspace.focusInvalidCue(index);
+    this.workspace.clear();
+    this.panel.set(panel);
+    this.workspace.focusInvalidCue(panel === CueAction.Program ? -1 : index);
   }
   protected group(node: ProgramObject): (typeof TimelineGroups)[number] | undefined {
     return TimelineGroups.find((group) => Object.hasOwn(node, group));
@@ -240,7 +298,7 @@ export class EffectProgramEditor {
     const step = newTimelineNode(this.definition(), trigger, operation);
     const { timeline, path } = appendTimelineStep(timelineNode(cue['timeline']), step);
     this.updateCue(index, (current) => ({ ...current, timeline }));
-    this.workspace.select(index, path);
+    this.selectBlock(index, path);
   }
   protected stepLabel(node: ProgramObject, t: (key: string) => string): string {
     const kind = this.kind(node);

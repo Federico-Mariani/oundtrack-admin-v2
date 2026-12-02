@@ -1,5 +1,9 @@
 import type { EffectDefinition } from '../../domain/models/effect-definition.model';
-import type { EffectProgram } from '../../domain/models/effect-program.model';
+import {
+  EffectTrigger,
+  isProgramObject,
+  type EffectProgram,
+} from '../../domain/models/effect-program.model';
 import { satisfiesSchema } from '../../domain/policies/effect-program-schema.policy';
 import { programIssue } from '../../domain/policies/effect-program-validation.policy';
 
@@ -12,4 +16,36 @@ export function firstInvalidCue(program: EffectProgram, definition: EffectDefini
       ? !satisfiesSchema(definition.schema, definition.schema, single)
       : issue !== null;
   });
+}
+
+export function invalidTimelinePanel(
+  program: EffectProgram,
+  definition: EffectDefinition,
+  index: number,
+): 'program' | 'trigger' | 'structure' | null {
+  const schema = definition.schema;
+  const properties = schema.properties;
+  const category = properties?.['category'];
+  const priority = properties?.['priority'];
+  if (
+    (category && !satisfiesSchema(schema, category, program.category)) ||
+    (priority && !satisfiesSchema(schema, priority, program.priority))
+  )
+    return 'program';
+  if (index < 0) return null;
+  const cue = program.cues.at(index);
+  if (!cue) return null;
+  const fields = schema.$defs?.['cue']?.properties;
+  const offset = fields?.['atMs'];
+  const conditions = fields?.['when'];
+  const when = cue['when'];
+  if (
+    (offset && Object.hasOwn(cue, 'atMs') && !satisfiesSchema(schema, offset, cue['atMs'])) ||
+    (conditions && Object.hasOwn(cue, 'when') && !satisfiesSchema(schema, conditions, when)) ||
+    (cue['trigger'] === EffectTrigger.Round &&
+      isProgramObject(when) &&
+      Object.hasOwn(when, 'hintType'))
+  )
+    return 'trigger';
+  return 'structure';
 }
