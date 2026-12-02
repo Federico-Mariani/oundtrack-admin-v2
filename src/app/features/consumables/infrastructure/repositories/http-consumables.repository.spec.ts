@@ -13,6 +13,7 @@ describe('Administrative catalog HTTP contract', () => {
   const item = consumableFixture(),
     wire = {
       ...item,
+      program: item.program,
       translations: [{ locale: 'en-EN', name: 'Filter', description: 'Filtered audio' }],
     };
   beforeEach(() => {
@@ -36,9 +37,9 @@ describe('Administrative catalog HTTP contract', () => {
     http.expectOne({ method: 'GET', url: base + '/' + item.id }).flush({ data: wire });
     repo.definitions().subscribe(received);
     http
-      .expectOne({ method: 'GET', url: base + '/effect-types' })
-      .flush({ data: [definitionFixture()] });
-    expect(received).toHaveBeenLastCalledWith([definitionFixture()]);
+      .expectOne({ method: 'GET', url: base + '/effect-program' })
+      .flush({ data: definitionFixture() });
+    expect(received).toHaveBeenLastCalledWith(definitionFixture());
   });
   it('encodes the legacy English locale and sends only observed changes with the current version', () => {
     repo
@@ -46,13 +47,12 @@ describe('Administrative catalog HTTP contract', () => {
         kind: CatalogChange.Create,
         offer: {
           code: item.code,
-          effectType: item.effectType,
           translations: item.translations,
           status: CatalogStatus.Draft,
           rarity: item.rarity,
           displayOrder: 0,
           coinPrice: 0,
-          effectConfig: { durationMs: 1000 },
+          program: item.program,
           startsAt: null,
           endsAt: null,
         },
@@ -60,6 +60,7 @@ describe('Administrative catalog HTTP contract', () => {
       .subscribe();
     const create = http.expectOne({ method: 'POST', url: base });
     expect(create.request.body).toMatchObject({
+      program: item.program,
       translations: [{ locale: 'it-IT' }, { locale: 'en-EN' }],
     });
     create.flush({ data: wire });

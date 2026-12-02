@@ -45,7 +45,7 @@ export const catalogTransitions: Array<
   })),
   on(DefinitionsActions.reset, (state): ConsumablesState => ({
     ...state,
-    definitions: [],
+    definitions: null,
     definitionsRequest: idleRequest(),
   })),
   on(DetailActions.requested, (state): ConsumablesState => ({

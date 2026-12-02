@@ -26,10 +26,9 @@ import type { CatalogChangeCommand } from '../../../application/commands/catalog
 import { CatalogRarity } from '../../../domain/models/catalog-rarity.model';
 import { editableStatuses } from '../../../domain/models/catalog-status.model';
 import type { Consumable } from '../../../domain/models/consumable.model';
-import {
-  SUPPORTED_EFFECT_SCHEMA,
-  type EffectDefinition,
-} from '../../../domain/models/effect-definition.model';
+import type { EffectDefinition } from '../../../domain/models/effect-definition.model';
+import type { EffectProgram } from '../../../domain/models/effect-program.model';
+import { EffectProgramEditor } from '../effect-program-editor/effect-program-editor';
 import { offerDraft, type OfferDraft } from '../../forms/offer-draft.form';
 import { assessOffer, CATALOG_NUMBER_LIMIT } from '../../forms/offer-validation.form';
 @Component({
@@ -46,6 +45,7 @@ import { assessOffer, CATALOG_NUMBER_LIMIT } from '../../forms/offer-validation.
     DetailList,
     FormSection,
     FocusInvalidOnSubmit,
+    EffectProgramEditor,
   ],
   templateUrl: './offer-editor.html',
 })
@@ -54,7 +54,7 @@ export class OfferEditor implements OnInit {
   private readonly i18n = inject(TranslocoService);
   private readonly language = inject(LanguageService);
   readonly item = input.required<Consumable | null>();
-  readonly definitions = input.required<ReadonlyArray<EffectDefinition>>();
+  readonly definitions = input.required<EffectDefinition>();
   readonly busy = input(false);
   readonly blocked = input(false);
   readonly failure = input<RequestError | null>(null);
@@ -65,16 +65,8 @@ export class OfferEditor implements OnInit {
   protected readonly submitted = signal(false);
   protected readonly limit = CATALOG_NUMBER_LIMIT;
   protected readonly timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  protected readonly effects = computed(() =>
-    this.definitions()
-      .filter((d) => d.schemaVersion === SUPPORTED_EFFECT_SCHEMA)
-      .map((d) => ({ value: d.effectType, label: this.registryLabel('effects', d.effectType) })),
-  );
-  protected readonly definition = computed(() =>
-    this.definitions().find((d) => d.effectType === this.draft().effectType),
-  );
   protected readonly assessment = computed(() =>
-    assessOffer(this.draft(), this.item(), this.definition()),
+    assessOffer(this.draft(), this.item(), this.definitions()),
   );
   protected readonly unchanged = computed(
     () =>
@@ -89,24 +81,10 @@ export class OfferEditor implements OnInit {
     this.options('statuses', editableStatuses(this.item()?.status)),
   );
   ngOnInit(): void {
-    const item = this.item();
-    this.draft.set(
-      offerDraft(
-        item,
-        this.definitions().find((d) =>
-          item ? d.effectType === item.effectType : d.schemaVersion === SUPPORTED_EFFECT_SCHEMA,
-        ),
-      ),
-    );
+    this.draft.set(offerDraft(this.item()));
   }
-  protected selectEffect(type: string): void {
-    const definition = this.definitions().find((entry) => entry.effectType === type);
-    if (definition)
-      this.draft.update((draft) => ({
-        ...draft,
-        effectType: type,
-        durationMs: String(definition.defaultMs),
-      }));
+  protected setProgram(program: EffectProgram): void {
+    this.draft.update((draft) => ({ ...draft, program }));
   }
   protected messages(field: keyof OfferDraft, serverField: string = field): Array<string> {
     const issue = this.assessment().errors[field];
@@ -114,7 +92,11 @@ export class OfferEditor implements OnInit {
       ...(this.submitted() && issue
         ? [this.i18n.translate('consumables.editor.validation.' + issue)]
         : []),
-      ...(this.failure()?.fieldErrors?.[serverField] ?? []),
+      ...(field === 'program'
+        ? Object.entries(this.failure()?.fieldErrors ?? {})
+            .filter(([key]) => key === 'program' || key.startsWith('program.'))
+            .flatMap(([, errors]) => errors)
+        : (this.failure()?.fieldErrors?.[serverField] ?? [])),
     ];
   }
   protected submit(event: Event): void {
@@ -122,14 +104,6 @@ export class OfferEditor implements OnInit {
     this.submitted.set(true);
     const command = this.assessment().command;
     if (command && !this.busy() && !this.blocked()) this.save.emit(command);
-  }
-  protected registryLabel(
-    group: 'effects' | 'categories' | 'presentations',
-    value: string,
-  ): string {
-    this.language.activeLanguage();
-    const labels = this.i18n.translateObject<Record<string, string>>('consumables.editor.' + group);
-    return labels[value] ?? value.replaceAll('_', ' ');
   }
   private options(group: string, values: ReadonlyArray<string>): Array<SelectItem> {
     this.language.activeLanguage();

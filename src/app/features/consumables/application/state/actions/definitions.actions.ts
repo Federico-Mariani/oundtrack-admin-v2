@@ -4,6 +4,6 @@ import { CONSUMABLES_STATE } from '../consumables-state-definition';
 import { ConsumablesOperation } from '../consumables-request-operation';
 import type { EffectDefinition } from '../../../domain/models/effect-definition.model';
 export const DefinitionsActions = createEmptyRequestActions<
-  { readonly definitions: ReadonlyArray<EffectDefinition> },
+  { readonly definitions: EffectDefinition },
   { readonly error: RequestError }
 >(CONSUMABLES_STATE.source, ConsumablesOperation.Definitions);

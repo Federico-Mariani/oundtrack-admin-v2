@@ -1,3 +1,4 @@
+import type { EffectProgram } from '../../domain/models/effect-program.model';
 import type { CatalogTranslation } from '../../domain/models/catalog-translation.model';
 import type { CatalogRarity } from '../../domain/models/catalog-rarity.model';
 import type { CatalogStatus } from '../../domain/models/catalog-status.model';
@@ -9,11 +10,10 @@ export interface OfferSettings {
   readonly displayOrder: number;
   readonly startsAt: string | null;
   readonly endsAt: string | null;
-  readonly effectConfig: { readonly durationMs: number };
+  readonly program: EffectProgram;
 }
 export interface NewOffer extends OfferSettings {
   readonly code: string;
-  readonly effectType: string;
 }
 export interface OfferRevision extends Partial<OfferSettings> {
   readonly version: number;

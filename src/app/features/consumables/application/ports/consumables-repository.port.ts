@@ -4,7 +4,7 @@ import type { EffectDefinition } from '../../domain/models/effect-definition.mod
 import type { CatalogChangeCommand } from '../commands/catalog-change.command';
 export interface ConsumablesRepositoryPort {
   list(): Observable<ReadonlyArray<Consumable>>;
-  definitions(): Observable<ReadonlyArray<EffectDefinition>>;
+  definitions(): Observable<EffectDefinition>;
   detail(id: string): Observable<Consumable>;
   change(command: CatalogChangeCommand): Observable<Consumable | null>;
 }

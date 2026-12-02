@@ -23,13 +23,11 @@ export class HttpConsumablesRepository implements ConsumablesRepositoryPort {
       mapHttpFailure(),
     );
   }
-  definitions(): Observable<ReadonlyArray<EffectDefinition>> {
-    return this.http
-      .get<ApiResponse<ReadonlyArray<EffectDefinition>>>(this.base + '/effect-types')
-      .pipe(
-        map((r) => r.data),
-        mapHttpFailure(),
-      );
+  definitions(): Observable<EffectDefinition> {
+    return this.http.get<ApiResponse<EffectDefinition>>(this.base + '/effect-program').pipe(
+      map((r) => r.data),
+      mapHttpFailure(),
+    );
   }
   detail(id: string): Observable<Consumable> {
     return this.read(

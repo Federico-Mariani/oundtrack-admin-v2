@@ -1,0 +1,142 @@
+import type {
+  EffectDefinition,
+  ProgramOperationVariant,
+} from '../../domain/models/effect-definition.model';
+import {
+  EffectCategory,
+  EffectTrigger,
+  isProgramObject,
+  type ProgramObject,
+  type ProgramValue,
+} from '../../domain/models/effect-program.model';
+import {
+  defaultProgramValue,
+  programVariants,
+} from '../../domain/policies/effect-program-schema.policy';
+
+export const TimelineKind = {
+  Wait: 'waitMs',
+  Sequence: 'sequence',
+  Parallel: 'parallel',
+} as const;
+
+export const TimelineGroups = [TimelineKind.Sequence, TimelineKind.Parallel] as const;
+export type TimelinePath = ReadonlyArray<number>;
+
+export function timelineChildren(node: ProgramObject): ReadonlyArray<ProgramObject> {
+  const values = node[TimelineKind.Sequence] ?? node[TimelineKind.Parallel];
+  return Array.isArray(values) ? values.filter(isProgramObject) : [];
+}
+
+export function timelineNode(value: ProgramValue | undefined): ProgramObject {
+  return isProgramObject(value) ? value : {};
+}
+
+export function withOptionalField(
+  object: ProgramObject,
+  key: string,
+  value: ProgramValue | undefined,
+): ProgramObject {
+  return value === undefined
+    ? Object.fromEntries(Object.entries(object).filter(([field]) => field !== key))
+    : { ...object, [key]: value };
+}
+
+export function editTimeline(
+  node: ProgramObject,
+  path: TimelinePath,
+  edit: (node: ProgramObject) => ProgramObject,
+): ProgramObject {
+  if (!path.length) return edit(node);
+  const [index, ...tail] = path;
+  const group = TimelineGroups.find((key) => Array.isArray(node[key]));
+  if (!group || !timelineChildren(node)[index]) return node;
+  return {
+    ...node,
+    [group]: timelineChildren(node).map((child, i) =>
+      i === index ? editTimeline(child, tail, edit) : child,
+    ),
+  };
+}
+
+export function moveTimelineEntry<T>(
+  entries: ReadonlyArray<T>,
+  index: number,
+  offset: number,
+): ReadonlyArray<T> {
+  const destination = index + offset;
+  if (index < 0 || index >= entries.length || destination < 0 || destination >= entries.length)
+    return entries;
+  const next = [...entries];
+  [next[index], next[destination]] = [next[destination], next[index]];
+  return next;
+}
+
+export function timelineChoices(
+  definition: EffectDefinition,
+  trigger: string,
+  category: string,
+): Array<ProgramOperationVariant> {
+  return programVariants(definition, trigger).filter(
+    ({ id }) =>
+      trigger !== EffectTrigger.Assignment ||
+      category === EffectCategory.Defense ||
+      !id.startsWith('defense.'),
+  );
+}
+
+export function newTimelineNode(
+  definition: EffectDefinition,
+  trigger: string,
+  kind: string,
+  current?: ProgramObject,
+): ProgramObject {
+  if (trigger !== EffectTrigger.Assignment) {
+    if (kind === TimelineKind.Wait) return { waitMs: 1000 };
+    if (TimelineGroups.some((group) => group === kind)) {
+      if (TimelineGroups.some((group) => Object.hasOwn(current ?? {}, group)))
+        return { [kind]: timelineChildren(current ?? {}) };
+      return { [kind]: current ? [current] : [] };
+    }
+  }
+  const schema = programVariants(definition, trigger).find(({ id }) => id === kind)?.schema;
+  if (!schema) return {};
+  const initial = timelineNode(defaultProgramValue(definition.schema, schema));
+  const duration = schema.properties?.['durationMs'];
+  return duration && duration.const === undefined ? { ...initial, durationMs: 1000 } : initial;
+}
+
+export function changeTimelineTrigger(
+  definition: EffectDefinition,
+  cue: ProgramObject,
+  trigger: string,
+  category: string,
+): ProgramObject {
+  if (trigger === EffectTrigger.Assignment) {
+    const first = timelineChoices(definition, trigger, category).at(0);
+    return { trigger, timeline: first ? newTimelineNode(definition, trigger, first.id) : {} };
+  }
+  const when = timelineNode(cue['when']);
+  const nextWhen =
+    trigger === EffectTrigger.Hint ? when : withOptionalField(when, 'hintType', undefined);
+  const existing = cue['trigger'] !== EffectTrigger.Assignment;
+  return {
+    trigger,
+    timeline: existing ? timelineNode(cue['timeline']) : { sequence: [] },
+    ...(Object.keys(nextWhen).length ? { when: nextWhen } : {}),
+    ...(existing && Object.hasOwn(cue, 'atMs') ? { atMs: cue['atMs'] } : {}),
+  };
+}
+
+export function timelineLength(node: ProgramObject): number {
+  const children = timelineChildren(node);
+  if (Array.isArray(node[TimelineKind.Sequence]))
+    return children.reduce((total, child) => total + timelineLength(child), 0);
+  if (Array.isArray(node[TimelineKind.Parallel]))
+    return children.reduce((duration, child) => Math.max(duration, timelineLength(child)), 0);
+  return numberOrZero(node['durationMs'] ?? node['waitMs']);
+}
+
+export function numberOrZero(value: ProgramValue | undefined): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+}

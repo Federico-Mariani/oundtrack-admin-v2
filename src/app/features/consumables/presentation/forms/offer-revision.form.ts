@@ -1,13 +1,10 @@
+import { equalProgramValue } from '../../domain/policies/effect-program-schema.policy';
 import type {
   OfferRevision,
   OfferSettings,
 } from '../../application/commands/catalog-change.command';
 import type { Consumable } from '../../domain/models/consumable.model';
-export function changedOfferFields(
-  item: Consumable,
-  next: OfferSettings,
-  defaultDuration: number,
-): OfferRevision {
+export function changedOfferFields(item: Consumable, next: OfferSettings): OfferRevision {
   const changed =
     item.translations.length !== next.translations.length ||
     next.translations.some(
@@ -23,9 +20,7 @@ export function changedOfferFields(
     ...(item.displayOrder !== next.displayOrder ? { displayOrder: next.displayOrder } : {}),
     ...(item.rarity !== next.rarity ? { rarity: next.rarity } : {}),
     ...(item.status !== next.status ? { status: next.status } : {}),
-    ...((item.effectConfig.durationMs ?? defaultDuration) !== next.effectConfig.durationMs
-      ? { effectConfig: next.effectConfig }
-      : {}),
+    ...(!equalProgramValue(item.program, next.program) ? { program: next.program } : {}),
     ...((item.startsAt === null ? null : new Date(item.startsAt).toISOString()) !== next.startsAt
       ? { startsAt: next.startsAt }
       : {}),

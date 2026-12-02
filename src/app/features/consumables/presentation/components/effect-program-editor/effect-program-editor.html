@@ -1,0 +1,230 @@
+<div *transloco="let t; prefix: 'consumables.timeline'" class="min-w-0 space-y-4">
+  @if (messages().length) {
+    <div role="alert" class="space-y-1 text-sm text-destructive">
+      @for (message of messages(); track $index) {
+        <p>{{ message }}</p>
+      }
+    </div>
+  }
+  <div class="grid gap-4 sm:grid-cols-2">
+    <app-effect-program-field
+      [root]="definition().schema"
+      [schema]="fields()['category']"
+      [label]="t('category')"
+      [value]="program().category"
+      [disabled]="disabled()"
+      [submitted]="submitted()"
+      (valueChange)="chooseCategory($event)"
+    />
+    <app-effect-program-field
+      [root]="definition().schema"
+      [schema]="fields()['priority']"
+      [label]="t('priority')"
+      [value]="program().priority"
+      [disabled]="disabled()"
+      [submitted]="submitted()"
+      (valueChange)="choosePriority($event)"
+    />
+  </div>
+
+  @for (cue of program().cues; track $index; let index = $index) {
+    @let trigger = value(cue['trigger']);
+    <section class="min-w-0 space-y-4 rounded-md border p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h4 class="text-sm font-semibold">{{ t('cue', { number: index + 1 }) }}</h4>
+        <div class="flex flex-wrap gap-2">
+          <app-button
+            variant="outline"
+            type="button"
+            [disabled]="disabled() || $first"
+            [text]="t('up')"
+            (click)="arrangeCue(index, -1)"
+          />
+          <app-button
+            variant="outline"
+            type="button"
+            [disabled]="disabled() || $last"
+            [text]="t('down')"
+            (click)="arrangeCue(index, 1)"
+          />
+          <app-button
+            variant="ghost"
+            type="button"
+            [disabled]="disabled()"
+            [text]="t('removeCue')"
+            (click)="arrangeCue(index, 0)"
+          />
+        </div>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <app-select
+          [ariaLabel]="t('trigger')"
+          [showLabel]="true"
+          [comfortable]="true"
+          [disabled]="disabled()"
+          [value]="trigger"
+          [items]="[
+            { value: triggers.Round, label: t('round') },
+            { value: triggers.Hint, label: t('hint') },
+            { value: triggers.Assignment, label: t('assignment') },
+          ]"
+          (valueChange)="changeTrigger(index, cue, $event)"
+        />
+        @if (trigger !== triggers.Assignment) {
+          <app-effect-program-field
+            [root]="definition().schema"
+            [schema]="offsetSchema()"
+            [value]="cue['atMs']"
+            [label]="t('fields.atMs')"
+            [optional]="true"
+            [disabled]="disabled()"
+            [submitted]="submitted()"
+            (valueChange)="setCueField(index, 'atMs', $event)"
+          />
+        }
+      </div>
+      @if (trigger !== triggers.Assignment) {
+        <details class="space-y-2" [open]="cue['when'] !== undefined">
+          <summary class="cursor-pointer text-sm font-medium">{{ t('conditions') }}</summary>
+          <div class="grid gap-4 sm:grid-cols-2">
+            @for (field of conditions(); track field.key) {
+              @if (field.key !== 'hintType' || trigger === triggers.Hint) {
+                <app-effect-program-field
+                  [root]="definition().schema"
+                  [schema]="field.schema"
+                  [value]="node(cue['when'])[field.key]"
+                  [label]="t('fields.' + field.key)"
+                  [optional]="true"
+                  [disabled]="disabled()"
+                  [submitted]="submitted()"
+                  (valueChange)="setCueField(index, field.key, $event, true)"
+                />
+              }
+            }
+          </div>
+        </details>
+      }
+      <ng-container
+        *ngTemplateOutlet="
+          timeline;
+          context: {
+            entry: node(cue['timeline']),
+            trigger: trigger,
+            index: index,
+            path: [],
+            start: number(cue['atMs']),
+          }
+        "
+      />
+    </section>
+  } @empty {
+    <p class="text-sm text-muted-foreground">{{ t('empty') }}</p>
+  }
+  <app-button
+    variant="outline"
+    type="button"
+    [text]="t('addCue')"
+    [disabled]="disabled() || program().cues.length >= 1024"
+    (click)="addCue()"
+  />
+
+  <ng-template
+    #timeline
+    let-entry="entry"
+    let-trigger="trigger"
+    let-index="index"
+    let-path="path"
+    let-start="start"
+  >
+    @let nodeKind = kind(entry);
+    @let groupKind = group(entry);
+    @let entries = children(entry);
+    <div class="min-w-0 space-y-3">
+      <app-select
+        [ariaLabel]="trigger === triggers.Assignment ? t('rule') : t('step')"
+        [showLabel]="true"
+        [comfortable]="true"
+        [disabled]="disabled()"
+        [invalid]="submitted() && (!nodeKind || !selectable(trigger, nodeKind))"
+        [value]="nodeKind"
+        [placeholder]="t('chooseStep')"
+        [items]="options(trigger, t)"
+        (valueChange)="replaceNode(index, path, trigger, $event)"
+      />
+      @if (trigger !== triggers.Assignment) {
+        <p class="text-xs text-muted-foreground">
+          {{ t('timeRange', { start: start, end: start + length(entry) }) }}
+        </p>
+      }
+      @if (groupKind) {
+        <ol class="min-w-0 space-y-4">
+          @for (child of entries; track $index; let childIndex = $index) {
+            <li class="min-w-0 space-y-2 border-s ps-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs text-muted-foreground">
+                  {{ t('branch', { number: childIndex + 1 }) }}
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  <app-button
+                    variant="ghost"
+                    type="button"
+                    [disabled]="disabled() || $first"
+                    [text]="t('up')"
+                    (click)="arrangeChild(index, path, groupKind, childIndex, -1)"
+                  />
+                  <app-button
+                    variant="ghost"
+                    type="button"
+                    [disabled]="disabled() || $last"
+                    [text]="t('down')"
+                    (click)="arrangeChild(index, path, groupKind, childIndex, 1)"
+                  />
+                  <app-button
+                    variant="ghost"
+                    type="button"
+                    [disabled]="disabled()"
+                    [text]="t('removeStep')"
+                    (click)="arrangeChild(index, path, groupKind, childIndex, 0)"
+                  />
+                </div>
+              </div>
+              <ng-container
+                *ngTemplateOutlet="
+                  timeline;
+                  context: {
+                    entry: child,
+                    trigger: trigger,
+                    index: index,
+                    path: childPath(path, childIndex),
+                    start: childTime(entry, entries, childIndex, start),
+                  }
+                "
+              />
+            </li>
+          }
+        </ol>
+        <app-button
+          variant="outline"
+          type="button"
+          [text]="t('addStep')"
+          [disabled]="disabled() || path.length >= 31 || entries.length >= 1024"
+          (click)="addChild(index, path, groupKind)"
+        />
+      } @else {
+        <div class="grid gap-4 sm:grid-cols-2">
+          @for (field of nodeFields(entry, trigger); track field.key) {
+            <app-effect-program-field
+              [root]="definition().schema"
+              [schema]="field.schema"
+              [value]="field.inParams ? node(entry['params'])[field.key] : entry[field.key]"
+              [label]="fieldLabel(field.key, t)"
+              [disabled]="disabled()"
+              [submitted]="submitted()"
+              (valueChange)="setNodeField(index, path, field.key, $event, field.inParams)"
+            />
+          }
+        </div>
+      }
+    </div>
+  </ng-template>
+</div>

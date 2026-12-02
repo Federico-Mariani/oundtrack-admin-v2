@@ -7,52 +7,25 @@
 >
   <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-8">
     <app-form-section [title]="t('identity')">
-      @if (item(); as existing) {
-        <p class="text-sm">
-          {{ t('effect') }}:
-          <strong class="font-medium">{{ registryLabel('effects', existing.effectType) }}</strong>
-        </p>
-      } @else {
-        <div class="grid gap-4 sm:grid-cols-2">
-          <app-text-input
-            [comfortable]="true"
-            [formField]="fields.code"
-            [label]="t('code')"
-            [hint]="t('codeHelp')"
-            [messages]="messages('code')"
-          />
-          <app-select-field
-            [comfortable]="true"
-            [formField]="fields.effectType"
-            [items]="effects()"
-            [label]="t('effect')"
-            [messages]="messages('effectType')"
-            [disabled]="busy() || blocked()"
-            (valueChange)="selectEffect($event)"
-          />
-        </div>
+      @if (!item()) {
+        <app-text-input
+          [comfortable]="true"
+          [formField]="fields.code"
+          [label]="t('code')"
+          [hint]="t('codeHelp')"
+          [messages]="messages('code')"
+        />
       }
-      @if (definition(); as def) {
-        <div class="space-y-1 text-sm text-muted-foreground">
-          <p>{{ t('effectCategory', { category: registryLabel('categories', def.category) }) }}</p>
-          <p>{{ registryLabel('presentations', def.accessiblePresentation) }}</p>
-          @if (def.choiceOnly) {
-            <p class="text-xs text-muted-foreground">
-              {{ t('choices', { count: def.minimumChoices }) }}
-            </p>
-          }
-        </div>
-        @if (def.minimumMs < def.maximumMs) {
-          <app-number-input
-            [comfortable]="true"
-            [label]="t('duration', { min: def.minimumMs, max: def.maximumMs })"
-            [formField]="fields.durationMs"
-            [min]="def.minimumMs"
-            [max]="def.maximumMs"
-            [messages]="messages('durationMs', 'effectConfig.durationMs')"
-          />
-        }
-      }
+    </app-form-section>
+    <app-form-section [title]="t('timeline')" [description]="t('timelineHelp')">
+      <app-effect-program-editor
+        [definition]="definitions()"
+        [program]="draft().program"
+        [disabled]="busy() || blocked()"
+        [submitted]="submitted()"
+        [messages]="messages('program')"
+        (programChange)="setProgram($event)"
+      />
     </app-form-section>
     <app-form-section [title]="t('offer')">
       <div class="grid gap-4 sm:grid-cols-2">
@@ -157,7 +130,7 @@
             },
           ]"
         />
-        @if (definition(); as effect) {
+        @if (definitions(); as effect) {
           <p class="text-xs text-muted-foreground">
             {{
               'consumables.catalog.versions'

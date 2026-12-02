@@ -1,17 +1,7 @@
 {
-  "identity": "Identity and effect",
+  "identity": "Identity",
   "code": "Unique code",
-  "effect": "Effect type",
-  "effects": {
-    "audio_distortion": "Audio distortion",
-    "answer_blackout": "Hidden answers",
-    "answer_shuffle": "Shuffled answers",
-    "time_pressure": "Time pressure",
-    "shield": "Shield"
-  },
   "codeHelp": "2–64 characters. Start with a lowercase letter; numbers and underscores are allowed.",
-  "choices": "Choice questions only, with at least {{count}} options.",
-  "duration": "Duration in milliseconds ({{min}}–{{max}})",
   "offer": "Shop offer",
   "price": "Price in coins",
   "order": "Display order",
@@ -29,27 +19,22 @@
   "cancel": "Cancel",
   "validation": {
     "code": "Use 2–64 lowercase letters, digits or underscores, starting with a letter.",
-    "effect": "Select a supported effect.",
     "invalid": "Invalid value.",
     "integer": "Enter a whole number from 0 to 1,000,000.",
-    "duration": "Enter a whole number within the effect limits.",
     "required": "This field is required.",
     "nameLength": "Use up to 100 characters.",
     "descriptionLength": "Use up to 600 characters.",
     "date": "Enter a valid local date and time.",
-    "window": "The end must be after the start."
+    "window": "The end must be after the start.",
+    "unsupportedProgram": "This effect program version is not supported.",
+    "defenseAssignment": "Assignment counters require a defense consumable.",
+    "hintTrigger": "Hint type is available only on the hint-unlocked trigger.",
+    "programBudget": "The program exceeds the supported size or nesting limits.",
+    "timelineOverflow": "The combined duration exceeds the maximum supported time.",
+    "emptyProgram": "Add at least one effect or assignment rule; waits alone are not enough.",
+    "invalidProgram": "Check the trigger, steps and parameters in the timeline."
   },
   "availability": "Availability window",
-  "effectCategory": "Category: {{category}}",
-  "categories": {
-    "attack": "Attack",
-    "defense": "Defense"
-  },
-  "presentations": {
-    "visual_filter_indicator": "A visual indicator signals the audio filter.",
-    "announced_countdown": "The countdown is announced.",
-    "stable_focus_order": "Keyboard focus order stays the same.",
-    "announced_deadline": "The new time limit is announced.",
-    "counter_announcement": "A blocked attack is announced."
-  }
+  "timeline": "Effect timeline",
+  "timelineHelp": "Combine conditions, delays, sequences and parallel effects. Times are relative to each trigger."
 }

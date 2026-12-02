@@ -60,10 +60,10 @@
       </div>
     }
     @if (editing) {
-      @if (supported()) {
+      @if (supported() ? facade.data.definitions() : null; as definitions) {
         <app-offer-editor
           [item]="item()"
-          [definitions]="facade.data.definitions()"
+          [definitions]="definitions"
           [busy]="busy()"
           [blocked]="stale()"
           [failure]="failure()"

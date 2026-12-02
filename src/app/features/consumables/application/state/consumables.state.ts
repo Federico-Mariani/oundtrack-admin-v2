@@ -8,7 +8,7 @@ import type { WalletReconciliation } from '../../domain/models/wallet-reconcilia
 import type { IconUploadProgress } from '../../application/workflows/icon-upload.phase';
 export interface ConsumablesState {
   readonly items: ReadonlyArray<Consumable>;
-  readonly definitions: ReadonlyArray<EffectDefinition>;
+  readonly definitions: EffectDefinition | null;
   readonly item: Consumable | null;
   readonly savedItem: Consumable | null;
   readonly receipt: RefundReceipt | null;
@@ -24,7 +24,7 @@ export interface ConsumablesState {
 }
 export const initialState: ConsumablesState = {
   items: [],
-  definitions: [],
+  definitions: null,
   item: null,
   savedItem: null,
   receipt: null,

@@ -1,17 +1,7 @@
 {
-  "identity": "Identità ed effetto",
+  "identity": "Identità",
   "code": "Codice univoco",
-  "effect": "Tipo di effetto",
-  "effects": {
-    "audio_distortion": "Distorsione audio",
-    "answer_blackout": "Risposte nascoste",
-    "answer_shuffle": "Risposte mescolate",
-    "time_pressure": "Pressione del tempo",
-    "shield": "Scudo"
-  },
   "codeHelp": "Da 2 a 64 caratteri. Inizia con una lettera minuscola; sono ammessi numeri e trattini bassi.",
-  "choices": "Solo domande a scelta, con almeno {{count}} opzioni.",
-  "duration": "Durata in millisecondi ({{min}}–{{max}})",
   "offer": "Offerta nel negozio",
   "price": "Prezzo in monete",
   "order": "Ordine di visualizzazione",
@@ -29,27 +19,22 @@
   "cancel": "Annulla",
   "validation": {
     "code": "Usa da 2 a 64 lettere minuscole, numeri o trattini bassi, iniziando con una lettera.",
-    "effect": "Seleziona un effetto supportato.",
     "invalid": "Valore non valido.",
     "integer": "Inserisci un intero tra 0 e 1.000.000.",
-    "duration": "Inserisci un intero entro i limiti dell’effetto.",
     "required": "Questo campo è obbligatorio.",
     "nameLength": "Usa al massimo 100 caratteri.",
     "descriptionLength": "Usa al massimo 600 caratteri.",
     "date": "Inserisci una data e un’ora locali valide.",
-    "window": "La fine deve essere successiva all’inizio."
+    "window": "La fine deve essere successiva all’inizio.",
+    "unsupportedProgram": "Questa versione del programma effetti non è supportata.",
+    "defenseAssignment": "Le contromisure all’assegnazione richiedono un consumabile difensivo.",
+    "hintTrigger": "Il tipo di indizio è disponibile solo quando si sblocca un indizio.",
+    "programBudget": "Il programma supera i limiti di dimensione o di annidamento.",
+    "timelineOverflow": "La durata complessiva supera il tempo massimo consentito.",
+    "emptyProgram": "Aggiungi almeno un effetto o una regola di assegnazione. Le sole attese non bastano.",
+    "invalidProgram": "Controlla attivazione, passaggi e parametri della timeline."
   },
   "availability": "Periodo di disponibilità",
-  "effectCategory": "Categoria: {{category}}",
-  "categories": {
-    "attack": "Attacco",
-    "defense": "Difesa"
-  },
-  "presentations": {
-    "visual_filter_indicator": "Un indicatore visivo segnala il filtro audio.",
-    "announced_countdown": "Il conto alla rovescia viene annunciato.",
-    "stable_focus_order": "L’ordine di navigazione da tastiera resta stabile.",
-    "announced_deadline": "Il nuovo limite di tempo viene annunciato.",
-    "counter_announcement": "Il blocco dell’attacco viene annunciato."
-  }
+  "timeline": "Timeline degli effetti",
+  "timelineHelp": "Combina condizioni, ritardi, sequenze ed effetti paralleli. I tempi sono relativi a ciascuna attivazione."
 }

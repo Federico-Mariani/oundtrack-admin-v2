@@ -27,7 +27,7 @@ import {
   type CatalogChangeCommand,
 } from '../../../application/commands/catalog-change.command';
 import { CatalogStatus } from '../../../domain/models/catalog-status.model';
-import { SUPPORTED_EFFECT_SCHEMA } from '../../../domain/models/effect-definition.model';
+import { SUPPORTED_EFFECT_SCHEMA } from '../../../domain/models/effect-program.model';
 import {
   CatalogDialogMode,
   type CatalogDialogParams,
@@ -92,13 +92,7 @@ export class CatalogItemDialog implements ModalContent<CatalogDialogParams, bool
     const item = this.item();
     return (
       (item?.schemaVersion ?? SUPPORTED_EFFECT_SCHEMA) === SUPPORTED_EFFECT_SCHEMA &&
-      this.facade.data
-        .definitions()
-        .some(
-          (d) =>
-            d.schemaVersion === SUPPORTED_EFFECT_SCHEMA &&
-            (!item || d.effectType === item.effectType),
-        )
+      this.facade.data.definitions()?.schemaVersion === SUPPORTED_EFFECT_SCHEMA
     );
   });
   constructor() {
@@ -126,7 +120,7 @@ export class CatalogItemDialog implements ModalContent<CatalogDialogParams, bool
     if (
       this.editing &&
       !this.req.definitions.isLoading() &&
-      (!this.req.definitions.isSuccess() || !this.facade.data.definitions().length)
+      (!this.req.definitions.isSuccess() || !this.facade.data.definitions())
     )
       this.facade.actions.loadDefinitions();
   }
