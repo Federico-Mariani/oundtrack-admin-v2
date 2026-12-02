@@ -20,14 +20,34 @@
     }
   </div>
   @if (view().rails.length) {
-    <div class="space-y-3 p-4">
-      <div
-        aria-hidden="true"
-        class="grid grid-cols-4 border-b font-mono text-xs tabular-nums text-muted-foreground"
-      >
-        @for (tick of view().ticks.slice(0, 4); track tick) {
-          <span class="truncate border-s pb-1 ps-1">{{ tick / 1000 | number: '1.0-2' }} s</span>
-        }
+    <div class="space-y-2 p-4">
+      <div class="relative">
+        <input
+          type="range"
+          min="0"
+          max="1000"
+          step="1"
+          [value]="cursor()"
+          [attr.aria-label]="t('preview.scrub')"
+          [attr.aria-valuetext]="
+            t('preview.cursor', { seconds: (cursorMs() / 1000 | number: '1.0-3') })
+          "
+          class="peer absolute inset-0 z-10 m-0 h-full w-full cursor-ew-resize appearance-none opacity-0 [&::-moz-range-thumb]:size-px [&::-moz-range-thumb]:border-0 [&::-webkit-slider-thumb]:size-px [&::-webkit-slider-thumb]:appearance-none"
+          (input)="moveCursor($event)"
+        />
+        <div
+          aria-hidden="true"
+          class="pointer-events-none grid min-h-9 grid-cols-4 items-end rounded-t-sm border-b bg-muted/25 pb-2 font-mono text-xs tabular-nums text-muted-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"
+        >
+          @for (tick of view().ticks.slice(0, 4); track tick) {
+            <span class="truncate border-s ps-1">{{ tick / 1000 | number: '1.0-2' }} s</span>
+          }
+        </div>
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute -bottom-1 z-20 h-3 w-2.5 -translate-x-1/2 bg-foreground [clip-path:polygon(0_0,100%_0,100%_65%,50%_100%,0_65%)]"
+          [style.left.%]="cursor() / 10"
+        ></span>
       </div>
       <div class="relative space-y-1">
         @for (rail of view().rails; track $index) {
@@ -70,23 +90,10 @@
         }
         <span
           aria-hidden="true"
-          class="pointer-events-none absolute inset-y-0 z-10 w-px bg-foreground/75 motion-safe:transition-[left] motion-safe:duration-150"
+          class="pointer-events-none absolute -top-2 bottom-0 z-10 w-px bg-foreground/75"
           [style.left.%]="cursor() / 10"
         ></span>
       </div>
-      <input
-        type="range"
-        min="0"
-        max="1000"
-        step="1"
-        [value]="cursor()"
-        [attr.aria-label]="t('preview.scrub')"
-        [attr.aria-valuetext]="
-          t('preview.cursor', { seconds: (cursorMs() / 1000 | number: '1.0-3') })
-        "
-        class="block h-6 w-full cursor-ew-resize accent-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        (input)="moveCursor($event)"
-      />
       <ul
         [attr.aria-label]="t('preview.legend')"
         class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
