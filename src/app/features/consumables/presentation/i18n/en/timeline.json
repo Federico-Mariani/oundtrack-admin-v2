@@ -135,6 +135,9 @@
     "removeConfirm": "Remove this event and all of its effects from the draft?",
     "keepEvent": "Keep event",
     "activeEvent": "Active event",
+    "triggerWarning": "Changing the trigger will remove effects, rules or conditions that cannot carry over to the new event.",
+    "keepTrigger": "Keep trigger",
+    "confirmTrigger": "Change trigger",
     "closePanel": "Close"
   }
 }

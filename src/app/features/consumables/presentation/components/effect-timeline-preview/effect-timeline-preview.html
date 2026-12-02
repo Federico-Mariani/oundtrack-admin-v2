@@ -11,10 +11,10 @@
     @if (view().rails.length) {
       <div class="ml-auto flex flex-wrap gap-1.5 font-mono text-xs tabular-nums">
         <p class="rounded-md border bg-background px-2 py-1">
-          {{ t('preview.length', { seconds: (view().end / 1000 | number: '1.0-3') }) }}
+          {{ t('preview.length', { seconds: format.decimal(view().end / 1000) }) }}
         </p>
         <p class="rounded-md border bg-background px-2 py-1">
-          {{ t('preview.cursor', { seconds: (cursorMs() / 1000 | number: '1.0-3') }) }}
+          {{ t('preview.cursor', { seconds: format.decimal(cursorMs() / 1000) }) }}
         </p>
       </div>
     }
@@ -30,7 +30,7 @@
           [value]="cursor()"
           [attr.aria-label]="t('preview.scrub')"
           [attr.aria-valuetext]="
-            t('preview.cursor', { seconds: (cursorMs() / 1000 | number: '1.0-3') })
+            t('preview.cursor', { seconds: format.decimal(cursorMs() / 1000) })
           "
           class="peer absolute inset-0 z-10 m-0 h-full w-full cursor-ew-resize appearance-none opacity-0 [&::-moz-range-thumb]:size-px [&::-moz-range-thumb]:border-0 [&::-webkit-slider-thumb]:size-px [&::-webkit-slider-thumb]:appearance-none"
           (input)="moveCursor($event)"
@@ -40,13 +40,13 @@
           class="pointer-events-none grid min-h-9 grid-cols-4 items-end rounded-t-sm border-b bg-muted/25 pb-2 font-mono text-xs tabular-nums text-muted-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"
         >
           @for (tick of view().ticks.slice(0, 4); track tick) {
-            <span class="truncate border-s ps-1">{{ tick / 1000 | number: '1.0-2' }} s</span>
+            <span class="truncate border-s ps-1">{{ format.decimal(tick / 1000) }} s</span>
           }
         </div>
         <span
           aria-hidden="true"
           class="pointer-events-none absolute -bottom-1 z-20 h-3 w-2.5 -translate-x-1/2 bg-foreground [clip-path:polygon(0_0,100%_0,100%_65%,50%_100%,0_65%)]"
-          [style.left.%]="cursor() / 10"
+          [style.left.%]="cursorPercent()"
         ></span>
       </div>
       <div class="relative space-y-1">
@@ -73,6 +73,7 @@
                 [class.ring-offset-background]="selected"
                 [class.brightness-110]="active || selected"
                 [attr.data-effect-family]="familyKey"
+                [attr.data-timeline-clip]="clip.key"
                 [style.left.%]="clip.left"
                 [style.width.%]="clip.width"
                 [attr.aria-label]="label + ', ' + range"
@@ -91,7 +92,7 @@
         <span
           aria-hidden="true"
           class="pointer-events-none absolute -top-2 bottom-0 z-10 w-px bg-foreground/75"
-          [style.left.%]="cursor() / 10"
+          [style.left.%]="cursorPercent()"
         ></span>
       </div>
       <ul

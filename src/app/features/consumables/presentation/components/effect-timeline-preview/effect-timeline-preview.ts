@@ -1,5 +1,13 @@
-import { DecimalPipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
+import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { ProgramObject } from '../../../domain/models/effect-program.model';
 import type { TimelinePath } from '../../forms/effect-timeline.form';
@@ -34,7 +42,7 @@ const clipTones: Readonly<Record<EffectFamily, string>> = {
 @Component({
   selector: 'app-effect-timeline-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DecimalPipe, TranslocoDirective],
+  imports: [TranslocoDirective],
   templateUrl: './effect-timeline-preview.html',
 })
 export class EffectTimelinePreview {
@@ -44,15 +52,19 @@ export class EffectTimelinePreview {
   readonly disabled = input(false);
   readonly clipSelected = output<TimelinePath>();
   protected readonly view = computed(() => effectTimelineView(this.timeline(), this.offset()));
-  protected readonly cursor = signal(0);
-  protected readonly cursorMs = computed(() => (this.cursor() * this.view().duration) / 1000);
+  protected readonly format = inject(LocaleFormatService);
+  private readonly playheadMs = signal(0);
+  protected readonly cursorMs = computed(() => Math.min(this.playheadMs(), this.view().duration));
+  protected readonly cursorPercent = computed(() => (this.cursorMs() / this.view().duration) * 100);
+  protected readonly cursor = computed(() => Math.round(this.cursorPercent() * 10));
 
   protected moveCursor(event: Event): void {
-    if (event.target instanceof HTMLInputElement) this.cursor.set(event.target.valueAsNumber);
+    if (event.target instanceof HTMLInputElement)
+      this.playheadMs.set((event.target.valueAsNumber / 1000) * this.view().duration);
   }
 
   protected selectClip(path: TimelinePath, start: number): void {
-    this.cursor.set(Math.min(1000, Math.ceil((start / this.view().duration) * 1000)));
+    this.playheadMs.set(start);
     this.clipSelected.emit(path);
   }
 

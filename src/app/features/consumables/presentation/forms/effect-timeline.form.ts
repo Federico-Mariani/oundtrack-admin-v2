@@ -130,12 +130,37 @@ export function newTimelineNode(
   return duration && duration.const === undefined ? { ...initial, durationMs: 1000 } : initial;
 }
 
+export function requiresTriggerConfirmation(cue: ProgramObject, trigger: string): boolean {
+  const prior = cue['trigger'];
+  if (prior === trigger) return false;
+  const root = timelineNode(cue['timeline']);
+  if (prior === EffectTrigger.Assignment || trigger === EffectTrigger.Assignment) {
+    return (
+      Object.hasOwn(root, 'op') ||
+      Object.hasOwn(root, TimelineKind.Wait) ||
+      timelineChildren(root).length > 0 ||
+      Object.hasOwn(cue, 'atMs') ||
+      Object.keys(timelineNode(cue['when'])).length > 0
+    );
+  }
+  return prior === EffectTrigger.Hint && Object.hasOwn(timelineNode(cue['when']), 'hintType');
+}
+
+export function parseTimelineNumber(value: string): number | string {
+  const decimal = value.trim().replace(',', '.');
+  const numeric = Number(decimal);
+  return /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(decimal) && Number.isFinite(numeric)
+    ? numeric
+    : value;
+}
+
 export function changeTimelineTrigger(
   definition: EffectDefinition,
   cue: ProgramObject,
   trigger: string,
   category: string,
 ): ProgramObject {
+  if (cue['trigger'] === trigger) return cue;
   if (trigger === EffectTrigger.Assignment) {
     const first = timelineChoices(definition, trigger, category).at(0);
     return { trigger, timeline: first ? newTimelineNode(definition, trigger, first.id) : {} };

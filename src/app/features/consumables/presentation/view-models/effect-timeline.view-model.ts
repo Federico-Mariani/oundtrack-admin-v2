@@ -62,7 +62,9 @@ export function effectTimelineView(node: ProgramObject, offset: number): EffectT
   }
 
   const extent = walk(node, Math.max(0, numberOrZero(offset)), []);
-  const targetStep = Math.max(250, extent / 4);
+  // Reserve enough room for the hit area of an instant event without moving it earlier.
+  const minimumClipWidth = 4;
+  const targetStep = Math.max(250, extent / (4 * (1 - minimumClipWidth / 100)));
   const magnitude = 10 ** Math.floor(Math.log10(targetStep));
   const step =
     ([1, 1.25, 1.5, 2, 2.5, 5, 10].find((factor) => factor * magnitude >= targetStep) ?? 10) *
@@ -73,8 +75,8 @@ export function effectTimelineView(node: ProgramObject, offset: number): EffectT
   const sorted = clips.sort((a, b) => a.start - b.start);
   for (const clip of sorted) {
     // Reserve room around instant events and very short clips so they remain selectable.
-    const left = Math.min(96, (clip.start / duration) * 100);
-    const width = Math.max(4, ((clip.end - clip.start) / duration) * 100);
+    const left = (clip.start / duration) * 100;
+    const width = Math.max(minimumClipWidth, ((clip.end - clip.start) / duration) * 100);
     const freeRail = occupiedUntil.findIndex((end) => end <= left);
     const rail = freeRail < 0 ? rails.length : freeRail;
     const rendered = { ...clip, left, width: Math.min(width, 100 - left) };

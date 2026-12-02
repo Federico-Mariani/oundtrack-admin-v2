@@ -10,6 +10,9 @@ export class LocaleFormatService {
   integer(value: number): string {
     return this.number().format(value);
   }
+  decimal(value: number): string {
+    return this.number().format(value);
+  }
   timestamp(value: number): string {
     return Number.isFinite(new Date(value).getTime()) ? this.dateTime().format(value) : '—';
   }

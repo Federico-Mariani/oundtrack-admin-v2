@@ -39,7 +39,8 @@ describe('effect timeline preview', () => {
   it('fits a zero-duration event even at the end of the drawing area', () => {
     const view = effectTimelineView({ op: 'timer.shorten', durationMs: 0 }, 4000);
     const clip = view.rails[0][0];
-    expect(clip.width).toBeGreaterThan(0);
+    expect(clip.left).toBeCloseTo((4000 / view.duration) * 100);
+    expect(clip.width).toBeGreaterThanOrEqual(4);
     expect(clip.left + clip.width).toBeLessThanOrEqual(100);
   });
 });

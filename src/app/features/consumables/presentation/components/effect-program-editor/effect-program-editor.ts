@@ -34,6 +34,7 @@ import {
   moveTimelineEntry,
   newTimelineNode,
   numberOrZero,
+  requiresTriggerConfirmation,
   timelineChildren,
   timelineChoices,
   TimelineGroups,
@@ -91,6 +92,7 @@ export class EffectProgramEditor {
   protected readonly workspace = inject(TimelineWorkspace);
   protected readonly active = computed(() => this.program().cues.at(this.workspace.activeCue()));
   protected readonly pendingRemoval = signal(false);
+  protected readonly pendingTrigger = signal<string | null>(null);
   protected readonly action = CueAction;
   protected readonly panel = signal<CueAction | null>(null);
   protected readonly triggers = EffectTrigger;
@@ -126,6 +128,7 @@ export class EffectProgramEditor {
   }
   protected activateCue(index: number): void {
     this.pendingRemoval.set(false);
+    this.pendingTrigger.set(null);
     this.panel.set(null);
     this.workspace.selectCue(index);
   }
@@ -155,10 +158,12 @@ export class EffectProgramEditor {
       this.activateCue(index);
   }
   protected selectBlock(index: number, path: TimelinePath): void {
+    this.pendingTrigger.set(null);
     this.panel.set(null);
     this.workspace.select(index, path);
   }
   protected closePanel(index: number): void {
+    this.pendingTrigger.set(null);
     this.panel.set(null);
     this.workspace.focusNavigation(index);
   }
@@ -188,6 +193,7 @@ export class EffectProgramEditor {
     ];
   }
   protected chooseCueAction(index: number, action: CueAction): void {
+    this.pendingTrigger.set(null);
     if (action === CueAction.Remove) {
       this.pendingRemoval.set(true);
     } else if (action === CueAction.Earlier || action === CueAction.Later) {
@@ -287,8 +293,9 @@ export class EffectProgramEditor {
   }
   protected readonly pathKey = timelinePathKey;
   protected closeInspector(index: number): void {
+    const key = this.workspace.selectedKey(index);
     this.workspace.clear();
-    this.workspace.jumpToStage(index);
+    this.workspace.focusClip(index, key);
   }
   protected addTimelineStep(index: number, trigger: string, operation: string): void {
     if (!operation || trigger === EffectTrigger.Assignment || !this.selectable(trigger, operation))
@@ -311,7 +318,28 @@ export class EffectProgramEditor {
       ({ value }) => value !== TimelineKind.Sequence && value !== TimelineKind.Parallel,
     );
   }
-  protected changeTrigger(index: number, cue: ProgramObject, trigger: string): void {
+  protected requestTrigger(index: number, cue: ProgramObject, trigger: string): void {
+    if (this.disabled() || cue['trigger'] === trigger) return;
+    if (requiresTriggerConfirmation(cue, trigger)) {
+      this.pendingTrigger.set(trigger);
+      this.workspace.focusTriggerConfirmation();
+      return;
+    }
+    this.applyTrigger(index, cue, trigger);
+  }
+  protected cancelTrigger(): void {
+    this.pendingTrigger.set(null);
+    this.workspace.focusTrigger();
+  }
+  protected confirmTrigger(index: number, cue: ProgramObject): void {
+    const trigger = this.pendingTrigger();
+    if (trigger && !this.disabled()) {
+      this.applyTrigger(index, cue, trigger);
+      this.workspace.focusTrigger();
+    }
+  }
+  private applyTrigger(index: number, cue: ProgramObject, trigger: string): void {
+    this.pendingTrigger.set(null);
     this.workspace.clear();
     this.updateCue(index, () =>
       changeTimelineTrigger(this.definition(), cue, trigger, this.program().category),

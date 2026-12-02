@@ -7,6 +7,8 @@ import {
   editTimeline,
   moveTimelineEntry,
   newTimelineNode,
+  parseTimelineNumber,
+  requiresTriggerConfirmation,
   timelineChoices,
   timelineLength,
   timelineEntryAt,
@@ -82,6 +84,41 @@ describe('Composable effect authoring', () => {
       timeline: { op: 'choices.shuffle' },
     });
   });
+  it('requires confirmation only when changing activation would discard draft data', () => {
+    const hint = {
+      trigger: EffectTrigger.Hint,
+      timeline: filter,
+      atMs: 200,
+      when: { hintType: 'actor' },
+    };
+    expect(requiresTriggerConfirmation(hint, EffectTrigger.Round)).toBe(true);
+    expect(requiresTriggerConfirmation(hint, EffectTrigger.Assignment)).toBe(true);
+    expect(requiresTriggerConfirmation(hint, EffectTrigger.Hint)).toBe(false);
+    expect(changeTimelineTrigger(definition, hint, EffectTrigger.Hint, 'attack')).toBe(hint);
+    expect(requiresTriggerConfirmation({ ...hint, when: {} }, EffectTrigger.Round)).toBe(false);
+    expect(
+      requiresTriggerConfirmation(
+        { trigger: EffectTrigger.Round, timeline: { sequence: [] } },
+        EffectTrigger.Assignment,
+      ),
+    ).toBe(false);
+    expect(
+      requiresTriggerConfirmation(
+        { trigger: EffectTrigger.Assignment, timeline: { op: 'choices.shuffle' } },
+        EffectTrigger.Round,
+      ),
+    ).toBe(true);
+  });
+
+  it('accepts both decimal separators without silently coercing invalid input', () => {
+    expect(parseTimelineNumber('0,75')).toBe(0.75);
+    expect(parseTimelineNumber(' 0.75 ')).toBe(0.75);
+    expect(parseTimelineNumber('-,5')).toBe(-0.5);
+    expect(parseTimelineNumber('0,')).toBe('0,');
+    expect(parseTimelineNumber('')).toBe('');
+    expect(parseTimelineNumber('1,2.3')).toBe('1,2.3');
+  });
+
   it('enforces schema parameter types, unique arrays and trigger restrictions', () => {
     const mask = {
       op: 'hints.maskWords',

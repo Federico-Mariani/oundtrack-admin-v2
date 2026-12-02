@@ -6,6 +6,7 @@ import type { SelectItem } from '@shared/interfaces/select-item';
 import type { ProgramSchema } from '../../../domain/models/effect-definition.model';
 import type { ProgramValue } from '../../../domain/models/effect-program.model';
 import { satisfiesSchema } from '../../../domain/policies/effect-program-schema.policy';
+import { parseTimelineNumber } from '../../forms/effect-timeline.form';
 
 @Component({
   selector: 'app-effect-program-field',
@@ -63,11 +64,7 @@ export class EffectProgramField {
         entries.every((entry) => /^-?\d+$/.test(entry)) ? entries.map(Number) : value,
       );
     } else if (this.numeric()) {
-      this.valueChange.emit(
-        /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value) && Number.isFinite(Number(value))
-          ? Number(value)
-          : value,
-      );
+      this.valueChange.emit(parseTimelineNumber(value));
     } else this.valueChange.emit(value);
   }
   protected options(t: (key: string) => string): Array<SelectItem> {

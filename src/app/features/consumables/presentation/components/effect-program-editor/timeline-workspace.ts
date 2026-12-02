@@ -35,6 +35,22 @@ export class TimelineWorkspace {
     this.reveal(`[data-timeline-stage="${String(index)}"], [data-timeline-empty]`);
   }
 
+  focusClip(index: number, key: string | null): void {
+    if (key === null) {
+      this.jumpToStage(index);
+      return;
+    }
+    this.reveal(`[data-timeline-clip="${key}"]`, `[data-timeline-stage="${String(index)}"]`);
+  }
+
+  focusTriggerConfirmation(): void {
+    this.reveal('[data-timeline-trigger-confirmation] button');
+  }
+
+  focusTrigger(): void {
+    this.reveal('[data-timeline-trigger] button');
+  }
+
   focusPanel(): void {
     this.reveal('[data-timeline-panel]');
   }
@@ -65,10 +81,13 @@ export class TimelineWorkspace {
     return selection?.index === index ? timelineEntryAt(root, selection.path) : undefined;
   }
 
-  private reveal(selector: string): void {
+  private reveal(selector: string, fallback?: string): void {
     afterNextRender(
       () => {
-        const element = this.root.nativeElement.querySelector<HTMLElement>(selector);
+        const root = this.root.nativeElement;
+        const element =
+          root.querySelector<HTMLElement>(selector) ??
+          (fallback ? root.querySelector<HTMLElement>(fallback) : null);
         const control = element?.matches('button')
           ? element
           : element?.querySelector<HTMLElement>(

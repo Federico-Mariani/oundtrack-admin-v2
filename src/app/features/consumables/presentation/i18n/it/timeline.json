@@ -135,6 +135,9 @@
     "removeConfirm": "Rimuovere questo evento e tutti i suoi effetti dalla bozza?",
     "keepEvent": "Mantieni evento",
     "activeEvent": "Evento attivo",
+    "triggerWarning": "Cambiare attivazione rimuoverà gli effetti, le regole o le condizioni non compatibili con il nuovo evento.",
+    "keepTrigger": "Mantieni attivazione",
+    "confirmTrigger": "Cambia attivazione",
     "closePanel": "Chiudi"
   }
 }
