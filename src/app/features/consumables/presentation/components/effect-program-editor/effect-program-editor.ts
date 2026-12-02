@@ -1,16 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  afterNextRender,
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  ElementRef,
-  inject,
-  Injector,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from '@shared/ui/button/button';
 import { Select } from '@shared/ui/select/select';
@@ -27,6 +16,7 @@ import {
 } from '../../../domain/models/effect-program.model';
 import { resolveSchema } from '../../../domain/policies/effect-program-schema.policy';
 import {
+  appendTimelineStep,
   changeTimelineTrigger,
   editTimeline,
   moveTimelineEntry,
@@ -43,6 +33,7 @@ import {
 } from '../../forms/effect-timeline.form';
 import { timelinePathKey } from '../../view-models/effect-timeline.view-model';
 import { EffectProgramField } from '../effect-program-field/effect-program-field';
+import { TimelineWorkspace } from './timeline-workspace';
 import { EffectTimelinePreview } from '../effect-timeline-preview/effect-timeline-preview';
 
 interface TimelineEditorField {
@@ -62,6 +53,7 @@ interface TimelineEditorField {
     EffectProgramField,
     EffectTimelinePreview,
   ],
+  providers: [TimelineWorkspace],
   templateUrl: './effect-program-editor.html',
 })
 export class EffectProgramEditor {
@@ -71,9 +63,7 @@ export class EffectProgramEditor {
   readonly submitted = input(false);
   readonly messages = input<ReadonlyArray<string>>([]);
   readonly programChange = output<EffectProgram>();
-  private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly injector = inject(Injector);
-  protected readonly selected = signal<string | null>(null);
+  protected readonly workspace = inject(TimelineWorkspace);
   protected readonly triggers = EffectTrigger;
   protected readonly fields = computed(() => this.definition().schema.properties ?? {});
   protected readonly conditions = computed(() => {
@@ -165,28 +155,36 @@ export class EffectProgramEditor {
       ...this.program().cues,
       { trigger: EffectTrigger.Round, timeline: { sequence: [] } },
     ]);
-    afterNextRender(
-      () => {
-        this.reveal(`[data-timeline-cue="${String(index)}"]`);
-      },
-      { injector: this.injector },
+    this.workspace.jumpToStage(index);
+  }
+  protected readonly pathKey = timelinePathKey;
+  protected closeInspector(index: number): void {
+    this.workspace.clear();
+    this.workspace.jumpToStage(index);
+  }
+  protected addTimelineStep(index: number, trigger: string, operation: string): void {
+    if (!operation || trigger === EffectTrigger.Assignment || !this.selectable(trigger, operation))
+      return;
+    const cue = this.program().cues.at(index);
+    if (!cue) return;
+    const step = newTimelineNode(this.definition(), trigger, operation);
+    const { timeline, path } = appendTimelineStep(timelineNode(cue['timeline']), step);
+    this.updateCue(index, (current) => ({ ...current, timeline }));
+    this.workspace.select(index, path);
+  }
+  protected stepLabel(node: ProgramObject, t: (key: string) => string): string {
+    const kind = this.kind(node);
+    return kind === TimelineKind.Wait
+      ? t('wait')
+      : this.label('operations.' + kind.replace('.', '_'), kind, t);
+  }
+  protected timelineActions(trigger: string, t: (key: string) => string): Array<SelectItem> {
+    return this.options(trigger, t).filter(
+      ({ value }) => value !== TimelineKind.Sequence && value !== TimelineKind.Parallel,
     );
   }
-  protected nodeKey(index: number, path: TimelinePath): string {
-    return `${String(index)}:${timelinePathKey(path)}`;
-  }
-  protected selectedClip(index: number): string | null {
-    const selection = this.selected();
-    return selection?.startsWith(`${String(index)}:`)
-      ? selection.slice(String(index).length + 1)
-      : null;
-  }
-  protected revealStep(index: number, path: TimelinePath): void {
-    const key = this.nodeKey(index, path);
-    this.selected.set(key);
-    this.reveal('[data-timeline-node="' + key + '"]');
-  }
   protected changeTrigger(index: number, cue: ProgramObject, trigger: string): void {
+    this.workspace.clear();
     this.updateCue(index, () =>
       changeTimelineTrigger(this.definition(), cue, trigger, this.program().category),
     );
@@ -204,13 +202,14 @@ export class EffectProgramEditor {
     });
   }
   protected arrangeCue(index: number, direction: number): void {
-    this.selected.set(null);
+    this.workspace.clear();
     const cues = this.program().cues;
     this.setCues(
       direction ? moveTimelineEntry(cues, index, direction) : cues.filter((_, i) => i !== index),
     );
   }
   protected replaceNode(index: number, path: TimelinePath, trigger: string, kind: string): void {
+    this.workspace.clear();
     this.editNode(index, path, (node) =>
       newTimelineNode(this.definition(), trigger, kind, this.kind(node) ? node : undefined),
     );
@@ -238,7 +237,7 @@ export class EffectProgramEditor {
     child: number,
     direction: number,
   ): void {
-    this.selected.set(null);
+    this.workspace.clear();
     this.editNode(index, path, (node) => {
       const children = timelineChildren(node);
       return {
@@ -258,16 +257,6 @@ export class EffectProgramEditor {
     return this.group(node) === TimelineKind.Sequence
       ? children.slice(0, index).reduce((time, child) => time + timelineLength(child), start)
       : start;
-  }
-  private reveal(selector: string): void {
-    const element = this.root.nativeElement.querySelector<HTMLElement>(selector);
-    const control = element?.querySelector<HTMLElement>('app-select button');
-    if (!control) return;
-    control.focus({ preventScroll: true });
-    const reducedMotion = control.ownerDocument.defaultView?.matchMedia(
-      '(prefers-reduced-motion: reduce)',
-    ).matches;
-    control.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'instant' : 'smooth' });
   }
   private label(path: string, fallback: string, t: (key: string) => string): string {
     const translated = t(path);

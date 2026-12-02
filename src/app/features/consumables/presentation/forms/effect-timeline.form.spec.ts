@@ -2,12 +2,14 @@ import { EffectTrigger, type ProgramObject } from '../../domain/models/effect-pr
 import { programIssue } from '../../domain/policies/effect-program-validation.policy';
 import { definitionFixture, programFixture } from '../../testing/catalog.fixtures';
 import {
+  appendTimelineStep,
   changeTimelineTrigger,
   editTimeline,
   moveTimelineEntry,
   newTimelineNode,
   timelineChoices,
   timelineLength,
+  timelineEntryAt,
 } from './effect-timeline.form';
 
 describe('Composable effect authoring', () => {
@@ -44,6 +46,24 @@ describe('Composable effect authoring', () => {
     expect(moveTimelineEntry([1, 2, 3], 0, -1)).toEqual([1, 2, 3]);
     expect(programIssue(cues(next), definition)).toBeNull();
   });
+  it('appends a step without flattening an existing parallel group', () => {
+    const original: ProgramObject = { parallel: [filter, { waitMs: 100 }] };
+    const next = appendTimelineStep(original, { waitMs: 300 });
+    expect(next.timeline).toEqual({ sequence: [original, { waitMs: 300 }] });
+    expect(timelineEntryAt(next.timeline, next.path)).toEqual({ waitMs: 300 });
+    expect(timelineEntryAt(next.timeline, [0, 0])).toBe(filter);
+    expect(timelineEntryAt(next.timeline, [0, 8])).toBeUndefined();
+  });
+
+  it('inserts the first step into a blank cue and appends to existing sequences', () => {
+    const initial = appendTimelineStep({}, filter);
+    expect(initial.path).toEqual([0]);
+    const next = appendTimelineStep(initial.timeline, filter);
+    expect(next.path).toEqual([1]);
+    expect(timelineEntryAt(next.timeline, [1])).toBe(filter);
+    expect(timelineLength(next.timeline)).toBe(6000);
+  });
+
   it('removes only the inapplicable hint condition when changing playback triggers', () => {
     const initial = {
       trigger: EffectTrigger.Hint,

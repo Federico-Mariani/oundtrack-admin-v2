@@ -100,7 +100,7 @@
     "timer": "Timer"
   },
   "preview": {
-    "title": "Anteprima della timeline",
+    "title": "Timeline interattiva",
     "help": "I passaggi sovrapposti occupano corsie diverse. Seleziona un blocco per modificarlo.",
     "length": "Fine · {{seconds}} s",
     "cursor": "Cursore · {{seconds}} s",
@@ -110,6 +110,13 @@
   "workspace": {
     "title": "Sequenza di attivazione",
     "count": "Eventi: {{count}} · valutati in ordine",
-    "assignmentHelp": "Questa regola si applica all’assegnazione della partita e non ha una timeline di riproduzione."
+    "assignmentHelp": "Questa regola si applica all’assegnazione della partita e non ha una timeline di riproduzione.",
+    "addStep": "Aggiungi effetto o attesa",
+    "inspector": "Passaggio selezionato",
+    "closeInspector": "Chiudi parametri",
+    "cueSettings": "Attivazione e condizioni",
+    "structure": "Modifica sequenza e gruppi paralleli",
+    "structureHelp": "Cambia l’ordine, annida un gruppo o imposta quali effetti partono insieme.",
+    "programSettings": "Categoria e priorità"
   }
 }

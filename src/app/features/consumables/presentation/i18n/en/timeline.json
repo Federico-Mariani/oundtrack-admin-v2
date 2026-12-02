@@ -100,7 +100,7 @@
     "timer": "Timer"
   },
   "preview": {
-    "title": "Timing preview",
+    "title": "Interactive timeline",
     "help": "Overlapping steps use separate lanes. Select a clip to edit it.",
     "length": "End · {{seconds}} s",
     "cursor": "Cursor · {{seconds}} s",
@@ -110,6 +110,13 @@
   "workspace": {
     "title": "Trigger sequence",
     "count": "Cues: {{count}} · evaluated in order",
-    "assignmentHelp": "This rule runs when the match is assigned, so it has no playback timeline."
+    "assignmentHelp": "This rule runs when the match is assigned, so it has no playback timeline.",
+    "addStep": "Add effect or wait",
+    "inspector": "Selected step",
+    "closeInspector": "Close parameters",
+    "cueSettings": "Activation and conditions",
+    "structure": "Edit sequence and parallel groups",
+    "structureHelp": "Change the order, nest a group, or move effects between sequential and simultaneous timing.",
+    "programSettings": "Category and priority"
   }
 }

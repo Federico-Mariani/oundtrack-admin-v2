@@ -6,6 +6,16 @@
   class="space-y-8"
 >
   <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-8">
+    <app-form-section [title]="t('timeline')" [description]="t('timelineHelp')">
+      <app-effect-program-editor
+        [definition]="definitions()"
+        [program]="draft().program"
+        [disabled]="busy() || blocked()"
+        [submitted]="submitted()"
+        [messages]="messages('program')"
+        (programChange)="setProgram($event)"
+      />
+    </app-form-section>
     @if (!item()) {
       <app-form-section [title]="t('identity')">
         <app-text-input
@@ -17,16 +27,6 @@
         />
       </app-form-section>
     }
-    <app-form-section [title]="t('timeline')" [description]="t('timelineHelp')">
-      <app-effect-program-editor
-        [definition]="definitions()"
-        [program]="draft().program"
-        [disabled]="busy() || blocked()"
-        [submitted]="submitted()"
-        [messages]="messages('program')"
-        (programChange)="setProgram($event)"
-      />
-    </app-form-section>
     <app-form-section [title]="t('offer')">
       <div class="grid gap-4 sm:grid-cols-2">
         <app-number-input

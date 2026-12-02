@@ -59,6 +59,30 @@ export function editTimeline(
   };
 }
 
+export function timelineEntryAt(
+  root: ProgramObject,
+  path: TimelinePath,
+): ProgramObject | undefined {
+  let current: ProgramObject | undefined = root;
+  for (const index of path) {
+    if (!current || index < 0) return undefined;
+    current = timelineChildren(current).at(index);
+  }
+  return current;
+}
+
+export function appendTimelineStep(
+  root: ProgramObject,
+  step: ProgramObject,
+): { readonly timeline: ProgramObject; readonly path: TimelinePath } {
+  const prior = Array.isArray(root[TimelineKind.Sequence])
+    ? timelineChildren(root)
+    : Object.keys(root).length
+      ? [root]
+      : [];
+  return { timeline: { sequence: [...prior, step] }, path: [prior.length] };
+}
+
 export function moveTimelineEntry<T>(
   entries: ReadonlyArray<T>,
   index: number,

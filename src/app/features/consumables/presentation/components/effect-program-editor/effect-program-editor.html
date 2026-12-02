@@ -6,27 +6,6 @@
       }
     </div>
   }
-  <div class="grid gap-4 sm:grid-cols-2">
-    <app-effect-program-field
-      [root]="definition().schema"
-      [schema]="fields()['category']"
-      [label]="t('category')"
-      [value]="program().category"
-      [disabled]="disabled()"
-      [submitted]="submitted()"
-      (valueChange)="chooseCategory($event)"
-    />
-    <app-effect-program-field
-      [root]="definition().schema"
-      [schema]="fields()['priority']"
-      [label]="t('priority')"
-      [value]="program().priority"
-      [disabled]="disabled()"
-      [submitted]="submitted()"
-      (valueChange)="choosePriority($event)"
-    />
-  </div>
-
   <div class="flex flex-wrap items-center justify-between gap-3 border-b pb-3">
     <div>
       <p class="text-sm font-semibold">{{ t('workspace.title') }}</p>
@@ -44,12 +23,31 @@
   </div>
   @for (cue of program().cues; track $index; let index = $index) {
     @let trigger = value(cue['trigger']);
+    @let root = node(cue['timeline']);
+    @let selectedPath =
+      workspace.selected()?.index === index ? workspace.selected()?.path : undefined;
+    @let selectedNode = workspace.selectedNode(index, root);
     <section
       [attr.data-timeline-cue]="index"
       class="min-w-0 space-y-4 rounded-lg border p-4 motion-safe:transition-opacity motion-safe:duration-200 motion-safe:starting:opacity-0"
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h4 class="text-sm font-semibold">{{ t('cue', { number: index + 1 }) }}</h4>
+        <div class="flex flex-wrap items-center gap-2">
+          <h4 class="text-sm font-semibold">{{ t('cue', { number: index + 1 }) }}</h4>
+          <span class="rounded-md border bg-muted/40 px-2 py-1 text-xs text-muted-foreground">
+            @switch (trigger) {
+              @case (triggers.Round) {
+                {{ t('round') }}
+              }
+              @case (triggers.Hint) {
+                {{ t('hint') }}
+              }
+              @case (triggers.Assignment) {
+                {{ t('assignment') }}
+              }
+            }
+          </span>
+        </div>
         <div class="flex flex-wrap gap-2">
           <app-button
             variant="outline"
@@ -74,91 +72,172 @@
           />
         </div>
       </div>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <app-select
-          [ariaLabel]="t('trigger')"
-          [showLabel]="true"
-          [comfortable]="true"
-          [disabled]="disabled()"
-          [value]="trigger"
-          [items]="[
-            { value: triggers.Round, label: t('round') },
-            { value: triggers.Hint, label: t('hint') },
-            { value: triggers.Assignment, label: t('assignment') },
-          ]"
-          (valueChange)="changeTrigger(index, cue, $event)"
-        />
-        @if (trigger !== triggers.Assignment) {
-          <app-effect-program-field
-            [root]="definition().schema"
-            [schema]="offsetSchema()"
-            [value]="cue['atMs']"
-            [label]="t('fields.atMs')"
-            [optional]="true"
-            [disabled]="disabled()"
-            [submitted]="submitted()"
-            (valueChange)="setCueField(index, 'atMs', $event)"
-          />
-        }
-      </div>
       @if (trigger !== triggers.Assignment) {
-        <details class="space-y-2" [open]="cue['when'] !== undefined">
-          <summary class="cursor-pointer text-sm font-medium">{{ t('conditions') }}</summary>
-          <div class="grid gap-4 sm:grid-cols-2">
-            @for (field of conditions(); track field.key) {
-              @if (field.key !== 'hintType' || trigger === triggers.Hint) {
-                <app-effect-program-field
-                  [root]="definition().schema"
-                  [schema]="field.schema"
-                  [value]="node(cue['when'])[field.key]"
-                  [label]="t('fields.' + field.key)"
-                  [optional]="true"
-                  [disabled]="disabled()"
-                  [submitted]="submitted()"
-                  (valueChange)="setCueField(index, field.key, $event, true)"
-                />
-              }
+        <div [attr.data-timeline-stage]="index" class="min-w-0">
+          <app-effect-timeline-preview
+            [timeline]="root"
+            [offset]="number(cue['atMs'])"
+            [selectedKey]="workspace.selectedKey(index)"
+            [disabled]="disabled()"
+            (clipSelected)="workspace.select(index, $event)"
+          >
+            @for (count of [children(root).length]; track count) {
+              <app-select
+                timelineActions
+                [ariaLabel]="t('workspace.addStep')"
+                [placeholder]="t('workspace.addStep')"
+                [disabled]="disabled()"
+                [value]="''"
+                [items]="timelineActions(trigger, t)"
+                (valueChange)="addTimelineStep(index, trigger, $event)"
+              />
             }
-          </div>
+          </app-effect-timeline-preview>
+        </div>
+        @if (selectedNode && selectedPath) {
+          <section
+            [attr.data-timeline-inspector]="index"
+            class="rounded-lg border bg-muted/20 p-4 motion-safe:transition-opacity motion-safe:duration-200 motion-safe:starting:opacity-0"
+          >
+            <div class="mb-3 flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p class="text-xs font-medium text-muted-foreground">
+                  {{ t('workspace.inspector') }}
+                </p>
+                <h5
+                  tabindex="-1"
+                  data-timeline-focus
+                  class="text-sm font-semibold focus-visible:outline-ring"
+                >
+                  {{ stepLabel(selectedNode, t) }}
+                </h5>
+              </div>
+              <app-button
+                type="button"
+                variant="ghost"
+                [text]="t('workspace.closeInspector')"
+                (click)="closeInspector(index)"
+              />
+            </div>
+            <ng-container
+              *ngTemplateOutlet="
+                parameters;
+                context: { entry: selectedNode, trigger, index, path: selectedPath }
+              "
+            />
+          </section>
+        }
+      } @else {
+        <p class="rounded-md border bg-muted/30 p-3 text-xs text-muted-foreground">
+          {{ t('workspace.assignmentHelp') }}
+        </p>
+      }
+      <details
+        class="space-y-3 rounded-lg border p-3"
+        [open]="submitted() || trigger === triggers.Assignment"
+      >
+        <summary class="cursor-pointer rounded text-sm font-medium focus-visible:outline-ring">
+          {{ t('workspace.cueSettings') }}
+        </summary>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <app-select
+            [ariaLabel]="t('trigger')"
+            [showLabel]="true"
+            [comfortable]="true"
+            [disabled]="disabled()"
+            [value]="trigger"
+            [items]="[
+              { value: triggers.Round, label: t('round') },
+              { value: triggers.Hint, label: t('hint') },
+              { value: triggers.Assignment, label: t('assignment') },
+            ]"
+            (valueChange)="changeTrigger(index, cue, $event)"
+          />
+          @if (trigger !== triggers.Assignment) {
+            <app-effect-program-field
+              [root]="definition().schema"
+              [schema]="offsetSchema()"
+              [value]="cue['atMs']"
+              [label]="t('fields.atMs')"
+              [optional]="true"
+              [disabled]="disabled()"
+              [submitted]="submitted()"
+              (valueChange)="setCueField(index, 'atMs', $event)"
+            />
+          }
+        </div>
+        @if (trigger !== triggers.Assignment) {
+          <details class="space-y-2" [open]="cue['when'] !== undefined">
+            <summary class="cursor-pointer text-sm font-medium">{{ t('conditions') }}</summary>
+            <div class="grid gap-4 sm:grid-cols-2">
+              @for (field of conditions(); track field.key) {
+                @if (field.key !== 'hintType' || trigger === triggers.Hint) {
+                  <app-effect-program-field
+                    [root]="definition().schema"
+                    [schema]="field.schema"
+                    [value]="node(cue['when'])[field.key]"
+                    [label]="t('fields.' + field.key)"
+                    [optional]="true"
+                    [disabled]="disabled()"
+                    [submitted]="submitted()"
+                    (valueChange)="setCueField(index, field.key, $event, true)"
+                  />
+                }
+              }
+            </div>
+          </details>
+        }
+      </details>
+      @if (trigger === triggers.Assignment) {
+        <ng-container
+          *ngTemplateOutlet="timeline; context: { entry: root, trigger, index, path: [], start: 0 }"
+        />
+      } @else {
+        <details class="space-y-3 rounded-lg border p-3" [open]="submitted()">
+          <summary class="cursor-pointer rounded text-sm font-medium focus-visible:outline-ring">
+            {{ t('workspace.structure') }}
+          </summary>
+          <p class="text-xs text-muted-foreground">{{ t('workspace.structureHelp') }}</p>
+          <ng-container
+            *ngTemplateOutlet="
+              timeline;
+              context: { entry: root, trigger, index, path: [], start: number(cue['atMs']) }
+            "
+          />
         </details>
       }
-      <div
-        class="grid min-w-0 items-start gap-4"
-        [class.lg:grid-cols-2]="trigger !== triggers.Assignment"
-      >
-        @if (trigger !== triggers.Assignment) {
-          <app-effect-timeline-preview
-            class="min-w-0 lg:sticky lg:top-2"
-            [timeline]="node(cue['timeline'])"
-            [offset]="number(cue['atMs'])"
-            [selectedKey]="selectedClip(index)"
-            [disabled]="disabled()"
-            (clipSelected)="revealStep(index, $event)"
-          />
-        } @else {
-          <p class="rounded-md border bg-muted/30 p-3 text-xs text-muted-foreground">
-            {{ t('workspace.assignmentHelp') }}
-          </p>
-        }
-        <ng-container
-          *ngTemplateOutlet="
-            timeline;
-            context: {
-              entry: node(cue['timeline']),
-              trigger: trigger,
-              index: index,
-              path: [],
-              start: number(cue['atMs']),
-            }
-          "
-        />
-      </div>
     </section>
   } @empty {
     <p class="rounded-lg border border-dashed bg-muted/30 p-4 text-sm text-muted-foreground">
       {{ t('empty') }}
     </p>
   }
+
+  <details class="space-y-3 rounded-lg border p-4" [open]="submitted()">
+    <summary class="cursor-pointer rounded text-sm font-medium focus-visible:outline-ring">
+      {{ t('workspace.programSettings') }}
+    </summary>
+    <div class="grid gap-4 sm:grid-cols-2">
+      <app-effect-program-field
+        [root]="definition().schema"
+        [schema]="fields()['category']"
+        [label]="t('category')"
+        [value]="program().category"
+        [disabled]="disabled()"
+        [submitted]="submitted()"
+        (valueChange)="chooseCategory($event)"
+      />
+      <app-effect-program-field
+        [root]="definition().schema"
+        [schema]="fields()['priority']"
+        [label]="t('priority')"
+        [value]="program().priority"
+        [disabled]="disabled()"
+        [submitted]="submitted()"
+        (valueChange)="choosePriority($event)"
+      />
+    </div>
+  </details>
 
   <ng-template
     #timeline
@@ -171,7 +250,7 @@
     @let nodeKind = kind(entry);
     @let groupKind = group(entry);
     @let entries = children(entry);
-    <div [attr.data-timeline-node]="nodeKey(index, path)" class="min-w-0 space-y-3">
+    <div class="min-w-0 space-y-3">
       <app-select
         [ariaLabel]="trigger === triggers.Assignment ? t('rule') : t('step')"
         [showLabel]="true"
@@ -243,19 +322,30 @@
           (click)="addChild(index, path, groupKind)"
         />
       } @else {
-        <div class="grid gap-4 sm:grid-cols-2">
-          @for (field of nodeFields(entry, trigger); track field.key) {
-            <app-effect-program-field
-              [root]="definition().schema"
-              [schema]="field.schema"
-              [value]="field.inParams ? node(entry['params'])[field.key] : entry[field.key]"
-              [label]="fieldLabel(field.key, t)"
-              [disabled]="disabled()"
-              [submitted]="submitted()"
-              (valueChange)="setNodeField(index, path, field.key, $event, field.inParams)"
-            />
-          }
-        </div>
+        @if (workspace.selectedKey(index) !== pathKey(path)) {
+          <ng-container *ngTemplateOutlet="parameters; context: { entry, trigger, index, path }" />
+        }
+      }
+    </div>
+  </ng-template>
+  <ng-template
+    #parameters
+    let-entry="entry"
+    let-trigger="trigger"
+    let-index="index"
+    let-path="path"
+  >
+    <div class="grid gap-4 sm:grid-cols-2">
+      @for (field of nodeFields(entry, trigger); track field.key) {
+        <app-effect-program-field
+          [root]="definition().schema"
+          [schema]="field.schema"
+          [value]="field.inParams ? node(entry['params'])[field.key] : entry[field.key]"
+          [label]="fieldLabel(field.key, t)"
+          [disabled]="disabled()"
+          [submitted]="submitted()"
+          (valueChange)="setNodeField(index, path, field.key, $event, field.inParams)"
+        />
       }
     </div>
   </ng-template>
