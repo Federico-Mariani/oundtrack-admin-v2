@@ -36,5 +36,11 @@
   },
   "availability": "Availability window",
   "timeline": "Effect timeline",
-  "timelineHelp": "Combine conditions, delays, sequences and parallel effects. Times are relative to each trigger."
+  "timelineHelp": "Combine conditions, delays, sequences and parallel effects. Times are relative to each trigger.",
+  "sections": {
+    "navigation": "Consumable editor sections",
+    "studio": "Studio",
+    "offer": "Shop offer",
+    "languages": "Languages"
+  }
 }

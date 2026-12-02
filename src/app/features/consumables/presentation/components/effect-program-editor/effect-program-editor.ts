@@ -1,6 +1,18 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  output,
+  signal,
+  untracked,
+} from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { ActionMenuButton } from '@shared/ui/action-menu/action-menu-button';
+import type { ActionMenuItem } from '@shared/ui/action-menu/action-menu-item';
 import { Button } from '@shared/ui/button/button';
 import { Select } from '@shared/ui/select/select';
 import type { SelectItem } from '@shared/interfaces/select-item';
@@ -31,10 +43,14 @@ import {
   type TimelinePath,
   withOptionalField,
 } from '../../forms/effect-timeline.form';
+import { firstInvalidCue } from '../../view-models/invalid-cue.view-model';
 import { timelinePathKey } from '../../view-models/effect-timeline.view-model';
 import { EffectProgramField } from '../effect-program-field/effect-program-field';
 import { TimelineWorkspace } from './timeline-workspace';
 import { EffectTimelinePreview } from '../effect-timeline-preview/effect-timeline-preview';
+
+const CueAction = { Earlier: 'earlier', Later: 'later', Remove: 'remove' } as const;
+type CueAction = (typeof CueAction)[keyof typeof CueAction];
 
 interface TimelineEditorField {
   readonly key: string;
@@ -48,6 +64,7 @@ interface TimelineEditorField {
   imports: [
     NgTemplateOutlet,
     TranslocoDirective,
+    ActionMenuButton,
     Button,
     Select,
     EffectProgramField,
@@ -61,9 +78,12 @@ export class EffectProgramEditor {
   readonly program = input.required<EffectProgram>();
   readonly disabled = input(false);
   readonly submitted = input(false);
+  readonly validationAttempt = input(0);
   readonly messages = input<ReadonlyArray<string>>([]);
   readonly programChange = output<EffectProgram>();
   protected readonly workspace = inject(TimelineWorkspace);
+  protected readonly active = computed(() => this.program().cues.at(this.workspace.activeCue()));
+  protected readonly pendingRemoval = signal(false);
   protected readonly triggers = EffectTrigger;
   protected readonly fields = computed(() => this.definition().schema.properties ?? {});
   protected readonly conditions = computed(() => {
@@ -87,6 +107,55 @@ export class EffectProgramEditor {
       ]),
     ),
   );
+  constructor() {
+    effect(() => {
+      if (!this.validationAttempt()) return;
+      untracked(() => {
+        this.selectInvalidCue();
+      });
+    });
+  }
+  protected activateCue(index: number): void {
+    this.pendingRemoval.set(false);
+    this.workspace.selectCue(index);
+  }
+  protected triggerLabel(trigger: string, t: (key: string) => string): string {
+    switch (trigger) {
+      case EffectTrigger.Round:
+        return t('round');
+      case EffectTrigger.Hint:
+        return t('hint');
+      case EffectTrigger.Assignment:
+        return t('assignment');
+      default:
+        return t('trigger');
+    }
+  }
+  protected cueMenu(index: number, t: (key: string) => string): Array<ActionMenuItem<CueAction>> {
+    return [
+      { value: CueAction.Earlier, label: t('up'), disabled: index === 0 },
+      {
+        value: CueAction.Later,
+        label: t('down'),
+        disabled: index >= this.program().cues.length - 1,
+      },
+      { value: CueAction.Remove, label: t('removeCue'), destructive: true },
+    ];
+  }
+  protected chooseCueAction(index: number, action: CueAction): void {
+    if (action === CueAction.Remove) this.pendingRemoval.set(true);
+    else this.arrangeCue(index, action === CueAction.Earlier ? -1 : 1);
+  }
+  protected confirmCueRemoval(index: number): void {
+    this.pendingRemoval.set(false);
+    this.arrangeCue(index, 0);
+    this.workspace.focusNavigation(this.workspace.activeCue());
+  }
+  private selectInvalidCue(): void {
+    const index = firstInvalidCue(this.program(), this.definition());
+    if (index >= 0) this.activateCue(index);
+    this.workspace.focusInvalidCue(index);
+  }
   protected group(node: ProgramObject): (typeof TimelineGroups)[number] | undefined {
     return TimelineGroups.find((group) => Object.hasOwn(node, group));
   }
@@ -155,6 +224,7 @@ export class EffectProgramEditor {
       ...this.program().cues,
       { trigger: EffectTrigger.Round, timeline: { sequence: [] } },
     ]);
+    this.activateCue(index);
     this.workspace.jumpToStage(index);
   }
   protected readonly pathKey = timelinePathKey;
@@ -201,12 +271,15 @@ export class EffectProgramEditor {
       return withOptionalField(cue, 'when', Object.keys(when).length ? when : undefined);
     });
   }
-  protected arrangeCue(index: number, direction: number): void {
+  private arrangeCue(index: number, direction: number): void {
     this.workspace.clear();
     const cues = this.program().cues;
-    this.setCues(
-      direction ? moveTimelineEntry(cues, index, direction) : cues.filter((_, i) => i !== index),
-    );
+    const next = direction
+      ? moveTimelineEntry(cues, index, direction)
+      : cues.filter((_, i) => i !== index);
+    if (next === cues) return;
+    this.setCues(next);
+    this.activateCue(Math.max(0, Math.min(next.length - 1, index + direction)));
   }
   protected replaceNode(index: number, path: TimelinePath, trigger: string, kind: string): void {
     this.workspace.clear();

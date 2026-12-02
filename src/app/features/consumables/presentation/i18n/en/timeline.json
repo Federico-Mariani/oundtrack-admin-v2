@@ -117,6 +117,12 @@
     "cueSettings": "Activation and conditions",
     "structure": "Edit sequence and parallel groups",
     "structureHelp": "Change the order, nest a group, or move effects between sequential and simultaneous timing.",
-    "programSettings": "Category and priority"
+    "programSettings": "Category and priority",
+    "events": "Events",
+    "noEvents": "No events",
+    "emptyTitle": "Start your timeline",
+    "eventActions": "Event actions",
+    "removeConfirm": "Remove this event and all of its effects from the draft?",
+    "keepEvent": "Keep event"
   }
 }

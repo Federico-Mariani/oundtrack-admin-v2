@@ -117,6 +117,12 @@
     "cueSettings": "Attivazione e condizioni",
     "structure": "Modifica sequenza e gruppi paralleli",
     "structureHelp": "Cambia l’ordine, annida un gruppo o imposta quali effetti partono insieme.",
-    "programSettings": "Categoria e priorità"
+    "programSettings": "Categoria e priorità",
+    "events": "Eventi",
+    "noEvents": "Nessun evento",
+    "emptyTitle": "Costruisci la tua timeline",
+    "eventActions": "Azioni evento",
+    "removeConfirm": "Rimuovere questo evento e tutti i suoi effetti dalla bozza?",
+    "keepEvent": "Mantieni evento"
   }
 }

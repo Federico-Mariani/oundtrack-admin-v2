@@ -36,5 +36,11 @@
   },
   "availability": "Periodo di disponibilità",
   "timeline": "Timeline degli effetti",
-  "timelineHelp": "Combina condizioni, ritardi, sequenze ed effetti paralleli. I tempi sono relativi a ciascuna attivazione."
+  "timelineHelp": "Combina condizioni, ritardi, sequenze ed effetti paralleli. I tempi sono relativi a ciascuna attivazione.",
+  "sections": {
+    "navigation": "Sezioni dell’editor consumabili",
+    "studio": "Studio",
+    "offer": "Offerta",
+    "languages": "Lingue"
+  }
 }

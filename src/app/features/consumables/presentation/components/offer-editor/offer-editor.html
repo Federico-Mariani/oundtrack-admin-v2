@@ -1,159 +1,186 @@
 <form
   *transloco="let t; prefix: 'consumables.editor'"
   novalidate
-  appFocusInvalidOnSubmit
   (submit)="submit($event)"
-  class="space-y-8"
+  class="space-y-4"
 >
-  <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-8">
-    <app-form-section [title]="t('timeline')" [description]="t('timelineHelp')">
-      <app-effect-program-editor
-        [definition]="definitions()"
-        [program]="draft().program"
-        [disabled]="busy() || blocked()"
-        [submitted]="submitted()"
-        [messages]="messages('program')"
-        (programChange)="setProgram($event)"
-      />
-    </app-form-section>
-    @if (!item()) {
-      <app-form-section [title]="t('identity')">
-        <app-text-input
-          [comfortable]="true"
-          [formField]="fields.code"
-          [label]="t('code')"
-          [hint]="t('codeHelp')"
-          [messages]="messages('code')"
-        />
-      </app-form-section>
-    }
-    <app-form-section [title]="t('offer')">
-      <div class="grid gap-4 sm:grid-cols-2">
-        <app-number-input
-          [comfortable]="true"
-          [formField]="fields.coinPrice"
-          [label]="t('price')"
-          [min]="0"
-          [max]="limit"
-          [messages]="messages('coinPrice')"
-        />
-        <app-number-input
-          [comfortable]="true"
-          [formField]="fields.displayOrder"
-          [label]="t('order')"
-          [min]="0"
-          [max]="limit"
-          [messages]="messages('displayOrder')"
-        />
-        <app-select-field
-          [comfortable]="true"
-          [formField]="fields.rarity"
-          [messages]="messages('rarity')"
-          [label]="t('rarity')"
-          [items]="rarities()"
-          [disabled]="busy() || blocked()"
-        />
-        <app-select-field
-          [comfortable]="true"
-          [formField]="fields.status"
-          [messages]="messages('status')"
-          [label]="t('status')"
-          [items]="statuses()"
-          [disabled]="busy() || blocked() || statuses().length < 2"
-        />
-      </div>
-    </app-form-section>
-    <app-form-section
-      [title]="t('availability')"
-      [description]="t('windowHelp', { zone: timeZone })"
+  <div class="min-w-0">
+    <app-tabs
+      [value]="section()"
+      (valueChange)="changeSection($event)"
+      [label]="t('sections.navigation')"
     >
-      <div class="grid gap-4 sm:grid-cols-2">
-        <app-text-input
-          [comfortable]="true"
-          type="datetime-local"
-          [formField]="fields.startsAt"
-          [label]="t('start')"
-          [messages]="messages('startsAt')"
-        />
-        <app-text-input
-          [comfortable]="true"
-          type="datetime-local"
-          [formField]="fields.endsAt"
-          [label]="t('end')"
-          [messages]="messages('endsAt')"
-        />
-      </div>
-    </app-form-section>
-    <app-form-section [title]="t('english')">
-      <app-text-input
-        [comfortable]="true"
-        [formField]="fields.englishName"
-        [label]="t('name')"
-        [messages]="messages('englishName', 'translations.0.name')"
-      />
-      <app-textarea
-        [formField]="fields.englishDescription"
-        [label]="t('description')"
-        [messages]="messages('englishDescription', 'translations.0.description')"
-      />
-    </app-form-section>
-    <app-form-section [title]="t('italian')" [description]="t('italianHelp')">
-      <app-text-input
-        [comfortable]="true"
-        [formField]="fields.italianName"
-        [label]="t('name')"
-        [messages]="messages('italianName', 'translations.1.name')"
-      />
-      <app-textarea
-        [formField]="fields.italianDescription"
-        [label]="t('description')"
-        [messages]="messages('italianDescription', 'translations.1.description')"
-      />
-    </app-form-section>
-    @if (item(); as record) {
-      <app-form-section [title]="'consumables.catalog.record' | transloco">
-        <app-detail-list
-          [entries]="[
-            {
-              label: 'consumables.catalog.identifier' | transloco,
-              value: record.id,
-              wide: true,
-              identifier: true,
-            },
-            {
-              label: 'consumables.catalog.created' | transloco,
-              value: format.timestamp(record.createdAt),
-            },
-            {
-              label: 'consumables.catalog.updated' | transloco,
-              value: format.timestamp(record.updatedAt),
-            },
-          ]"
-        />
-        @if (definitions(); as effect) {
-          <p class="text-xs text-muted-foreground">
-            {{
-              'consumables.catalog.versions'
-                | transloco: { schema: effect.schemaVersion, protocol: effect.protocolVersion }
-            }}
-          </p>
-        }
-      </app-form-section>
-    }
-  </fieldset>
-  <div class="grid gap-3">
+      <ng-template [appTabContent]="sections.Studio" [label]="t('sections.studio')">
+        <section [attr.data-editor-section]="sections.Studio" class="min-w-0">
+          <app-form-section [title]="t('timeline')" [description]="t('timelineHelp')">
+            <app-effect-program-editor
+              [definition]="definitions()"
+              [program]="draft().program"
+              [disabled]="busy() || blocked()"
+              [submitted]="submitted()"
+              [validationAttempt]="validationAttempt()"
+              [messages]="messages('program')"
+              (programChange)="setProgram($event)"
+            />
+          </app-form-section>
+        </section>
+      </ng-template>
+      <ng-template [appTabContent]="sections.Offer" [label]="t('sections.offer')">
+        <fieldset
+          [disabled]="busy() || blocked()"
+          [attr.data-editor-section]="sections.Offer"
+          class="min-w-0 space-y-8"
+        >
+          @if (!item()) {
+            <app-form-section [title]="t('identity')">
+              <app-text-input
+                [comfortable]="true"
+                [formField]="fields.code"
+                [label]="t('code')"
+                [hint]="t('codeHelp')"
+                [messages]="messages('code')"
+              />
+            </app-form-section>
+          }
+          <app-form-section [title]="t('offer')">
+            <div class="grid gap-4 sm:grid-cols-2">
+              <app-number-input
+                [comfortable]="true"
+                [formField]="fields.coinPrice"
+                [label]="t('price')"
+                [min]="0"
+                [max]="limit"
+                [messages]="messages('coinPrice')"
+              />
+              <app-number-input
+                [comfortable]="true"
+                [formField]="fields.displayOrder"
+                [label]="t('order')"
+                [min]="0"
+                [max]="limit"
+                [messages]="messages('displayOrder')"
+              />
+              <app-select-field
+                [comfortable]="true"
+                [formField]="fields.rarity"
+                [messages]="messages('rarity')"
+                [label]="t('rarity')"
+                [items]="rarities()"
+                [disabled]="busy() || blocked()"
+              />
+              <app-select-field
+                [comfortable]="true"
+                [formField]="fields.status"
+                [messages]="messages('status')"
+                [label]="t('status')"
+                [items]="statuses()"
+                [disabled]="busy() || blocked() || statuses().length < 2"
+              />
+            </div>
+          </app-form-section>
+          <app-form-section
+            [title]="t('availability')"
+            [description]="t('windowHelp', { zone: timeZone })"
+          >
+            <div class="grid gap-4 sm:grid-cols-2">
+              <app-text-input
+                [comfortable]="true"
+                type="datetime-local"
+                [formField]="fields.startsAt"
+                [label]="t('start')"
+                [messages]="messages('startsAt')"
+              />
+              <app-text-input
+                [comfortable]="true"
+                type="datetime-local"
+                [formField]="fields.endsAt"
+                [label]="t('end')"
+                [messages]="messages('endsAt')"
+              />
+            </div>
+          </app-form-section>
+          @if (item(); as record) {
+            <app-form-section [title]="'consumables.catalog.record' | transloco">
+              <app-detail-list
+                [entries]="[
+                  {
+                    label: 'consumables.catalog.identifier' | transloco,
+                    value: record.id,
+                    wide: true,
+                    identifier: true,
+                  },
+                  {
+                    label: 'consumables.catalog.created' | transloco,
+                    value: format.timestamp(record.createdAt),
+                  },
+                  {
+                    label: 'consumables.catalog.updated' | transloco,
+                    value: format.timestamp(record.updatedAt),
+                  },
+                ]"
+              />
+              @if (definitions(); as effect) {
+                <p class="text-xs text-muted-foreground">
+                  {{
+                    'consumables.catalog.versions'
+                      | transloco
+                        : { schema: effect.schemaVersion, protocol: effect.protocolVersion }
+                  }}
+                </p>
+              }
+            </app-form-section>
+          }
+        </fieldset>
+      </ng-template>
+      <ng-template [appTabContent]="sections.Languages" [label]="t('sections.languages')">
+        <fieldset
+          [disabled]="busy() || blocked()"
+          [attr.data-editor-section]="sections.Languages"
+          class="min-w-0 space-y-8"
+        >
+          <app-form-section [title]="t('english')">
+            <app-text-input
+              [comfortable]="true"
+              [formField]="fields.englishName"
+              [label]="t('name')"
+              [messages]="messages('englishName', 'translations.0.name')"
+            />
+            <app-textarea
+              [formField]="fields.englishDescription"
+              [label]="t('description')"
+              [messages]="messages('englishDescription', 'translations.0.description')"
+            />
+          </app-form-section>
+          <app-form-section [title]="t('italian')" [description]="t('italianHelp')">
+            <app-text-input
+              [comfortable]="true"
+              [formField]="fields.italianName"
+              [label]="t('name')"
+              [messages]="messages('italianName', 'translations.1.name')"
+            />
+            <app-textarea
+              [formField]="fields.italianDescription"
+              [label]="t('description')"
+              [messages]="messages('italianDescription', 'translations.1.description')"
+            />
+          </app-form-section>
+        </fieldset>
+      </ng-template>
+    </app-tabs>
+  </div>
+  <div class="sticky bottom-0 z-10 grid gap-2 border-t bg-popover/95 py-3 sm:flex sm:justify-end">
     <app-button
       type="submit"
       [text]="t('save')"
       [loading]="busy()"
       [disabled]="blocked() || unchanged()"
-      buttonClass="h-11 w-full"
+      buttonClass="h-11 w-full sm:min-w-36"
     />
     <app-button
       variant="outline"
       [text]="t('cancel')"
       [disabled]="busy()"
-      buttonClass="h-11 w-full"
+      buttonClass="h-11 w-full sm:min-w-36"
       (click)="dismissed.emit()"
     />
   </div>

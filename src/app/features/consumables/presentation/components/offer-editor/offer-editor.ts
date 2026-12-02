@@ -1,12 +1,17 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
+  ElementRef,
   inject,
   input,
+  Injector,
   output,
   signal,
   type OnInit,
+  untracked,
 } from '@angular/core';
 import { form } from '@angular/forms/signals';
 import { TranslocoDirective, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
@@ -14,7 +19,8 @@ import { Button } from '@shared/ui/button/button';
 import { TextInput } from '@shared/ui/text-input/text-input';
 import { Textarea } from '@shared/ui/textarea/textarea';
 import { FormSection } from '@shared/ui/form-section/form-section';
-import { FocusInvalidOnSubmit } from '@shared/ui/form-focus/focus-invalid-on-submit';
+import { Tabs } from '@shared/ui/tabs/tabs';
+import { TabContent } from '@shared/ui/tabs/tab-content';
 import { DetailList } from '@shared/ui/detail-list/detail-list';
 import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import { NumberInput } from '@shared/ui/number-input/number-input';
@@ -30,6 +36,10 @@ import type { EffectDefinition } from '../../../domain/models/effect-definition.
 import type { EffectProgram } from '../../../domain/models/effect-program.model';
 import { EffectProgramEditor } from '../effect-program-editor/effect-program-editor';
 import { offerDraft, type OfferDraft } from '../../forms/offer-draft.form';
+import {
+  firstInvalidOfferSection,
+  OfferEditorSection,
+} from '../../view-models/offer-editor-section.view-model';
 import { assessOffer, CATALOG_NUMBER_LIMIT } from '../../forms/offer-validation.form';
 @Component({
   selector: 'app-offer-editor',
@@ -44,7 +54,8 @@ import { assessOffer, CATALOG_NUMBER_LIMIT } from '../../forms/offer-validation.
     SelectField,
     DetailList,
     FormSection,
-    FocusInvalidOnSubmit,
+    Tabs,
+    TabContent,
     EffectProgramEditor,
   ],
   templateUrl: './offer-editor.html',
@@ -60,6 +71,11 @@ export class OfferEditor implements OnInit {
   readonly failure = input<RequestError | null>(null);
   readonly save = output<CatalogChangeCommand>();
   readonly dismissed = output();
+  private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly injector = inject(Injector);
+  protected readonly sections = OfferEditorSection;
+  protected readonly section = signal<OfferEditorSection>(OfferEditorSection.Studio);
+  protected readonly validationAttempt = signal(0);
   protected readonly draft = signal(offerDraft(null));
   protected readonly fields = form(this.draft);
   protected readonly submitted = signal(false);
@@ -80,6 +96,19 @@ export class OfferEditor implements OnInit {
   protected readonly statuses = computed(() =>
     this.options('statuses', editableStatuses(this.item()?.status)),
   );
+  constructor() {
+    effect(() => {
+      const fields = Object.keys(this.failure()?.fieldErrors ?? {});
+      if (fields.length)
+        untracked(() => {
+          this.revealInvalid(fields);
+        });
+    });
+  }
+  protected changeSection(section: string): void {
+    const target = Object.values(OfferEditorSection).find((entry) => entry === section);
+    if (target) this.section.set(target);
+  }
   ngOnInit(): void {
     this.draft.set(offerDraft(this.item()));
   }
@@ -102,8 +131,32 @@ export class OfferEditor implements OnInit {
   protected submit(event: Event): void {
     event.preventDefault();
     this.submitted.set(true);
-    const command = this.assessment().command;
+    const { errors, command } = this.assessment();
+    this.revealInvalid(Object.keys(errors));
     if (command && !this.busy() && !this.blocked()) this.save.emit(command);
+  }
+  private revealInvalid(fields: ReadonlyArray<string>): void {
+    const target = firstInvalidOfferSection(fields, this.section());
+    if (!target) return;
+    this.section.set(target);
+    if (target === OfferEditorSection.Studio) {
+      this.validationAttempt.update((value) => value + 1);
+      return;
+    }
+    afterNextRender(
+      () => {
+        const panel = this.root.nativeElement.querySelector<HTMLElement>(
+          '[data-editor-section="' + target + '"]',
+        );
+        const selector =
+          ':is(input, textarea, select, button, [role="combobox"])[aria-invalid="true"]:not(:disabled)';
+        const first = Array.from(panel?.querySelectorAll<HTMLElement>(selector) ?? []).find(
+          (element) => element.getClientRects().length > 0,
+        );
+        (first ?? panel?.querySelector<HTMLElement>('[data-editor-error]'))?.focus();
+      },
+      { injector: this.injector },
+    );
   }
   private options(group: string, values: ReadonlyArray<string>): Array<SelectItem> {
     this.language.activeLanguage();

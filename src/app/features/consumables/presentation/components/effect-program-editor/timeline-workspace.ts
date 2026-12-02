@@ -8,10 +8,18 @@ export class TimelineWorkspace {
   private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly selection = signal<{ index: number; path: TimelinePath } | null>(null);
+  private readonly cue = signal(0);
+  readonly activeCue = this.cue.asReadonly();
   readonly selected = this.selection.asReadonly();
 
   clear(): void {
     this.selection.set(null);
+  }
+
+  selectCue(index: number): void {
+    if (this.activeCue() === index) return;
+    this.cue.set(index);
+    this.clear();
   }
 
   select(index: number, path: TimelinePath): void {
@@ -21,6 +29,25 @@ export class TimelineWorkspace {
 
   jumpToStage(index: number): void {
     this.reveal(`[data-timeline-stage="${String(index)}"]`);
+  }
+
+  focusNavigation(index: number): void {
+    this.reveal(`[data-timeline-nav="${String(index)}"]`);
+  }
+
+  focusInvalidCue(index: number): void {
+    afterNextRender(
+      () => {
+        const root = this.root.nativeElement;
+        const cue = root.querySelector<HTMLElement>(`[data-timeline-cue="${String(index)}"]`);
+        const fields = cue?.querySelectorAll<HTMLElement>(
+          ':is(input, select, button, [role="combobox"]):is([aria-invalid="true"], [data-matches-spartan-invalid="true"]):not(:disabled)',
+        );
+        const invalid = Array.from(fields ?? []).find((field) => field.getClientRects().length > 0);
+        (invalid ?? root.querySelector<HTMLElement>('[data-editor-error]'))?.focus();
+      },
+      { injector: this.injector },
+    );
   }
 
   selectedKey(index: number): string | null {
@@ -37,9 +64,9 @@ export class TimelineWorkspace {
     afterNextRender(
       () => {
         const element = this.root.nativeElement.querySelector<HTMLElement>(selector);
-        const control = element?.querySelector<HTMLElement>(
-          'app-select button, [data-timeline-focus]',
-        );
+        const control = element?.matches('button')
+          ? element
+          : element?.querySelector<HTMLElement>('app-select button, [data-timeline-focus]');
         if (!control) return;
         control.focus({ preventScroll: true });
         const reducedMotion = control.ownerDocument.defaultView?.matchMedia(
