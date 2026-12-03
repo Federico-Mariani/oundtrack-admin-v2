@@ -1,0 +1,15 @@
+<button
+  hlmBtn
+  type="button"
+  [variant]="active() ? 'default' : 'outline'"
+  [size]="size()"
+  [disabled]="disabled()"
+  [attr.aria-expanded]="active()"
+  [attr.aria-controls]="active() ? controls() : null"
+  class="max-w-full transition-none"
+>
+  @if (icon(); as name) {
+    <ng-icon [name]="name" data-icon="inline-start" aria-hidden="true" />
+  }
+  <span class="truncate">{{ text() }}</span>
+</button>

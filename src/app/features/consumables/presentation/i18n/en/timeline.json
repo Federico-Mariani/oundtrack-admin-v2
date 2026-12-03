@@ -151,8 +151,8 @@
     "structureButton": "Order and groups",
     "programButton": "Consumable settings",
     "eventOrder": "Event position",
-    "moveEventEarlier": "Move event left",
-    "moveEventLater": "Move event right",
+    "moveEventEarlier": "Move earlier",
+    "moveEventLater": "Move later",
     "triggerHelp": "Choose what starts this event. If you enter a delay, the countdown starts at that moment.",
     "conditionsHelp": "Leave a condition on “Any” if you do not want it to act as a filter.",
     "programHelp": "These fields apply to the whole consumable. The type determines whether it attacks or defends. Priority decides which effect takes precedence when two incompatible effects overlap.",
@@ -160,7 +160,10 @@
     "inspectorLabel": "Properties",
     "scopeClip": "Selected effect",
     "scopeConsumable": "Whole consumable",
-    "inspectorEmpty": "Select an effect on the timeline, or open the consumable or event settings. Their properties appear here without moving the graph."
+    "inspectorEmpty": "Select an effect on the timeline, or open the consumable or event settings. Their properties appear here without moving the graph.",
+    "eventButton": "Event settings",
+    "activationTab": "Activation",
+    "structureTab": "Sequence"
   },
   "picker": {
     "close": "Close effect picker",
