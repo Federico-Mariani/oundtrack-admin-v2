@@ -5,6 +5,8 @@ import {
   type TimelineDurationBounds,
 } from '../../view-models/timeline-duration.view-model';
 
+import { clipDragDuration } from './timeline-snap';
+
 interface DragSession {
   readonly pointer: number;
   readonly origin: number;
@@ -12,6 +14,8 @@ interface DragSession {
   readonly msPerPixel: number;
   readonly key: string;
   readonly bounds: TimelineDurationBounds;
+  readonly startMs: number;
+  readonly gridMs: number;
 }
 
 export interface ClipDurationChange {
@@ -31,6 +35,8 @@ export class TimelineDurationGesture {
     durationMs: number,
     msPerPixel: number,
     bounds: TimelineDurationBounds,
+    startMs: number,
+    gridMs: number,
   ): void {
     if (event.button !== 0 || !event.isPrimary || this.session || !Number.isFinite(msPerPixel))
       return;
@@ -45,19 +51,21 @@ export class TimelineDurationGesture {
       msPerPixel,
       key,
       bounds,
+      startMs,
+      gridMs,
     };
   }
 
   update(event: PointerEvent): void {
     const session = this.session;
     if (event.pointerId !== session?.pointer) return;
-    this.draft.set({ key: session.key, durationMs: this.atPosition(session, event.clientX) });
+    this.draft.set({ key: session.key, durationMs: this.atPosition(session, event) });
   }
 
   finish(event: PointerEvent): number | undefined {
     const session = this.session;
     if (event.pointerId !== session?.pointer) return undefined;
-    const durationMs = this.atPosition(session, event.clientX);
+    const durationMs = this.atPosition(session, event);
     this.cancel(event);
     return durationMs !== session.durationMs ? durationMs : undefined;
   }
@@ -68,9 +76,15 @@ export class TimelineDurationGesture {
     this.draft.set(null);
   }
 
-  private atPosition(session: DragSession, clientX: number): number {
+  private atPosition(session: DragSession, event: PointerEvent): number {
     return fitTimelineDuration(
-      session.durationMs + (clientX - session.origin) * session.msPerPixel,
+      clipDragDuration(
+        session.durationMs,
+        session.startMs,
+        (event.clientX - session.origin) * session.msPerPixel,
+        session.gridMs,
+        event.altKey,
+      ),
       session.bounds,
     );
   }

@@ -5,6 +5,8 @@ import { timelinePathKey } from '../../view-models/effect-timeline.view-model';
 
 @Injectable()
 export class TimelineWorkspace {
+  private static nextId = 0;
+  readonly inspectorId = 'timeline-inspector-' + String(TimelineWorkspace.nextId++);
   private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   private readonly selection = signal<{ index: number; path: TimelinePath } | null>(null);
@@ -24,7 +26,6 @@ export class TimelineWorkspace {
 
   select(index: number, path: TimelinePath): void {
     this.selection.set({ index, path });
-    this.reveal(`[data-timeline-inspector="${String(index)}"]`);
   }
 
   jumpToStage(index: number): void {
@@ -64,7 +65,7 @@ export class TimelineWorkspace {
   }
 
   focusPanel(): void {
-    this.reveal('[data-timeline-panel]');
+    this.reveal('[data-timeline-panel]', undefined, false);
   }
 
   focusPanelControl(panel: string): void {
@@ -76,8 +77,8 @@ export class TimelineWorkspace {
       () => {
         const root = this.root.nativeElement;
         const cue = root.querySelector<HTMLElement>(`[data-timeline-cue="${String(index)}"]`);
-        const panel = root.querySelector<HTMLElement>('[data-timeline-panel]');
-        const fields = (cue ?? panel)?.querySelectorAll<HTMLElement>(
+        const inspector = root.ownerDocument.getElementById(this.inspectorId);
+        const fields = (inspector ?? cue)?.querySelectorAll<HTMLElement>(
           ':is(input, select, button, [role="combobox"]):is([aria-invalid="true"], [data-matches-spartan-invalid="true"]):not(:disabled)',
         );
         const invalid = Array.from(fields ?? []).find((field) => field.getClientRects().length > 0);
@@ -97,12 +98,15 @@ export class TimelineWorkspace {
     return selection?.index === index ? timelineEntryAt(root, selection.path) : undefined;
   }
 
-  private reveal(selector: string, fallback?: string): void {
+  private reveal(selector: string, fallback?: string, scroll = true): void {
     afterNextRender(
       () => {
         const root = this.root.nativeElement;
         const element =
           root.querySelector<HTMLElement>(selector) ??
+          root.ownerDocument
+            .getElementById(this.inspectorId)
+            ?.querySelector<HTMLElement>(selector) ??
           (fallback ? root.querySelector<HTMLElement>(fallback) : null);
         const control = element?.matches('button')
           ? element
@@ -110,6 +114,11 @@ export class TimelineWorkspace {
               'app-select button, [data-timeline-focus], [data-timeline-empty] button',
             );
         if (!control) return;
+        if (!scroll) {
+          control.closest('aside, [data-slot="sheet-content"]')?.scrollTo({ top: 0 });
+          control.focus({ preventScroll: true });
+          return;
+        }
         control.focus({ preventScroll: true });
         const reducedMotion = control.ownerDocument.defaultView?.matchMedia(
           '(prefers-reduced-motion: reduce)',

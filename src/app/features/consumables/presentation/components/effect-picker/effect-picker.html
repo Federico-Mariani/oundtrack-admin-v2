@@ -1,24 +1,27 @@
-<button
-  #trigger
-  hlmBtn
-  type="button"
-  variant="outline"
-  size="sm"
-  [disabled]="disabled()"
-  [attr.aria-invalid]="invalid() || null"
-  [class.border-destructive]="invalid()"
-  [attr.aria-expanded]="open()"
-  [attr.aria-controls]="open() ? id : null"
-  (click)="toggle()"
->
-  <ng-icon [name]="open() ? 'lucideX' : 'lucidePlus'" aria-hidden="true" />
-  {{ open() ? closeLabel() : addLabel() }}
-</button>
+@if (!embedded()) {
+  <button
+    #trigger
+    hlmBtn
+    type="button"
+    variant="outline"
+    size="sm"
+    [disabled]="disabled()"
+    [attr.aria-invalid]="invalid() || null"
+    [class.border-destructive]="invalid()"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="open() ? id : null"
+    (click)="toggle()"
+  >
+    <ng-icon [name]="open() ? 'lucideX' : 'lucidePlus'" aria-hidden="true" />
+    {{ open() ? closeLabel() : addLabel() }}
+  </button>
+}
 
-@if (open()) {
+@if (open() || embedded()) {
   <div
     [id]="id"
-    class="@container/picker mt-3 min-w-0 space-y-4 rounded-lg border bg-background p-4 sm:p-5"
+    class="@container/picker min-w-0 space-y-4"
+    [class]="embedded() ? '' : 'mt-3 rounded-lg border bg-background p-4 sm:p-5'"
   >
     <div #search>
       <app-text-input

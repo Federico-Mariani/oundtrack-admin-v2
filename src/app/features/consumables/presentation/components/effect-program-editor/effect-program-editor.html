@@ -24,128 +24,440 @@
       }
     </div>
   }
-  @if (active()) {
-    <div class="flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
-      <div class="min-w-0 flex-1 space-y-1">
-        <h3 class="text-base font-semibold">{{ t('workspace.events') }}</h3>
-        <p class="max-w-prose text-sm leading-relaxed text-muted-foreground">
-          {{ t('workspace.eventsHelp') }}
-        </p>
-      </div>
-      <app-button
-        [attr.data-timeline-panel-control]="panels.Program"
-        type="button"
-        [variant]="panel() === panels.Program ? 'secondary' : 'outline'"
-        [text]="t('workspace.programButton')"
-        [disabled]="disabled()"
-        (click)="openPanel(panels.Program)"
-      />
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0 space-y-1">
+      <h3 class="text-base font-semibold">{{ t('workspace.canvasTitle') }}</h3>
+      <p class="max-w-prose text-sm text-muted-foreground">{{ t('workspace.eventsHelp') }}</p>
     </div>
-    <div class="grid min-w-0 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
-      <div
-        appTimelineEventOverflow
-        #overflow="timelineEventOverflow"
-        role="group"
-        [attr.aria-label]="t('workspace.events')"
-        class="w-fit min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-lg bg-muted/50 scroll-pe-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        [class]="
-          overflow.hasMore() ? '[mask-image:linear-gradient(to_left,transparent,black_2rem)]' : ''
-        "
-      >
-        <div class="flex w-max min-w-full items-center gap-1 p-1">
-          @for (cue of program().cues; track $index) {
-            <button
-              type="button"
-              [attr.data-timeline-stage]="$index"
-              [attr.aria-pressed]="workspace.activeCue() === $index"
-              class="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-md px-3 py-1 text-start text-sm font-medium text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
-              (click)="switchEvent($index)"
+    <app-button
+      [attr.data-timeline-panel-control]="panels.Program"
+      type="button"
+      [variant]="panel() === panels.Program ? 'secondary' : 'outline'"
+      [text]="t('workspace.programButton')"
+      [disabled]="disabled()"
+      (click)="openPanel(panels.Program)"
+    />
+  </div>
+  <div class="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div class="min-w-0 space-y-5">
+      @for (eventIndex of [workspace.activeCue()]; track eventIndex) {
+        @if (active(); as cue) {
+          @let index = eventIndex;
+          @let trigger = value(cue['trigger']);
+          @let root = node(cue['timeline']);
+          <section
+            aria-label="{{ t('workspace.events') }}"
+            class="min-w-0 space-y-3 rounded-lg border p-4"
+          >
+            <h4 class="text-sm font-semibold">{{ t('workspace.events') }}</h4>
+            <div class="grid min-w-0 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+              <div
+                appTimelineEventOverflow
+                #overflow="timelineEventOverflow"
+                role="group"
+                [attr.aria-label]="t('workspace.events')"
+                class="w-fit min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-lg bg-muted/50 scroll-pe-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                [class]="
+                  overflow.hasMore()
+                    ? '[mask-image:linear-gradient(to_left,transparent,black_2rem)]'
+                    : ''
+                "
+              >
+                <div class="flex w-max min-w-full items-center gap-1 p-1">
+                  @for (cue of program().cues; track $index) {
+                    <button
+                      type="button"
+                      [attr.data-timeline-stage]="$index"
+                      [attr.aria-pressed]="workspace.activeCue() === $index"
+                      class="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-md px-3 py-1 text-start text-sm font-medium text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
+                      (click)="switchEvent($index)"
+                    >
+                      {{ eventLabel(cue, $index, t) }}
+                    </button>
+                  }
+                </div>
+              </div>
+              <div class="flex items-center justify-end gap-2">
+                <app-button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  [text]="t('addCue')"
+                  [disabled]="disabled() || program().cues.length >= 1024"
+                  (click)="addCue()"
+                />
+              </div>
+            </div>
+            <div
+              role="group"
+              [attr.aria-label]="t('workspace.selectedActions')"
+              class="flex min-w-0 flex-wrap items-center justify-between gap-3"
             >
-              {{ eventLabel(cue, $index, t) }}
-            </button>
-          }
-        </div>
-      </div>
-      <div class="flex items-center justify-end gap-2">
-        <app-button
-          type="button"
-          variant="outline"
-          size="sm"
-          [text]="t('addCue')"
-          [disabled]="disabled() || program().cues.length >= 1024"
-          (click)="addCue()"
-        />
-        <app-icon-button
-          data-timeline-remove
-          icon="lucideTrash2"
-          variant="ghost"
-          size="icon-sm"
-          class="text-destructive"
-          [ariaLabel]="t('removeCue')"
-          [title]="t('removeCue')"
-          [disabled]="disabled()"
-          (click)="requestCueRemoval()"
-        />
-      </div>
-    </div>
-    <div
-      role="group"
-      [attr.aria-label]="t('workspace.selectedActions')"
-      class="flex min-w-0 flex-wrap items-center justify-between gap-3"
-    >
-      <div class="flex min-w-0 flex-wrap items-center gap-2">
-        <app-button
-          [attr.data-timeline-panel-control]="panels.Trigger"
-          type="button"
-          size="sm"
-          [variant]="panel() === panels.Trigger ? 'secondary' : 'outline'"
-          [text]="t('workspace.triggerButton')"
-          [disabled]="disabled()"
-          (click)="openPanel(panels.Trigger)"
-        />
-        @if (active()?.['trigger'] !== triggers.Assignment) {
-          <app-button
-            [attr.data-timeline-panel-control]="panels.Structure"
-            type="button"
-            size="sm"
-            [variant]="panel() === panels.Structure ? 'secondary' : 'outline'"
-            [text]="t('workspace.structureButton')"
-            [disabled]="disabled()"
-            (click)="openPanel(panels.Structure)"
-          />
+              <div class="flex min-w-0 flex-wrap items-center gap-2">
+                <app-button
+                  [attr.data-timeline-panel-control]="panels.Trigger"
+                  type="button"
+                  size="sm"
+                  [variant]="panel() === panels.Trigger ? 'secondary' : 'outline'"
+                  [text]="t('workspace.triggerButton')"
+                  [disabled]="disabled()"
+                  (click)="openPanel(panels.Trigger)"
+                />
+                <app-button
+                  [attr.data-timeline-panel-control]="panels.Structure"
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  [text]="t(trigger === triggers.Assignment ? 'rule' : 'workspace.structureButton')"
+                  [disabled]="disabled()"
+                  (click)="openPanel(panels.Structure)"
+                />
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-muted-foreground">{{ t('workspace.eventOrder') }}</span>
+                <app-icon-button
+                  icon="lucideArrowLeft"
+                  size="icon-sm"
+                  [ariaLabel]="t('workspace.moveEventEarlier')"
+                  [title]="t('workspace.moveEventEarlier')"
+                  [disabled]="disabled() || workspace.activeCue() === 0"
+                  (click)="moveCue(-1)"
+                />
+                <app-icon-button
+                  icon="lucideArrowRight"
+                  size="icon-sm"
+                  [ariaLabel]="t('workspace.moveEventLater')"
+                  [title]="t('workspace.moveEventLater')"
+                  [disabled]="disabled() || workspace.activeCue() >= program().cues.length - 1"
+                  (click)="moveCue(1)"
+                />
+                <app-icon-button
+                  data-timeline-remove
+                  icon="lucideTrash2"
+                  variant="ghost"
+                  size="icon-sm"
+                  class="text-destructive"
+                  [ariaLabel]="t('removeCue')"
+                  [title]="t('removeCue')"
+                  [disabled]="disabled()"
+                  (click)="requestCueRemoval()"
+                />
+              </div>
+            </div>
+          </section>
+          <section [attr.data-timeline-cue]="index" class="min-w-0 space-y-4">
+            @if (trigger !== triggers.Assignment) {
+              <app-effect-timeline-preview
+                [timeline]="root"
+                [offset]="number(cue['atMs'])"
+                [selectedKey]="workspace.selectedKey(index)"
+                [durationLimits]="durationLimits()"
+                [disabled]="disabled()"
+                (clipRemoved)="removeClip(index, $event)"
+                (durationChanged)="changeClipDuration(index, $event)"
+                (clipSelected)="selectBlock(index, $event)"
+                (clipEditRequested)="editClip(index, $event)"
+              >
+                <div timelineActions class="flex flex-wrap gap-2">
+                  <app-button
+                    [attr.data-timeline-panel-control]="panels.Picker"
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    [text]="t('workspace.addStep')"
+                    [disabled]="disabled()"
+                    (click)="openPanel(panels.Picker)"
+                  />
+                  <app-button
+                    [attr.data-timeline-panel-control]="panels.Clip"
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    class="lg:hidden"
+                    [text]="t('workspace.editParameters')"
+                    [disabled]="disabled() || !selectedNode()"
+                    (click)="openPanel(panels.Clip)"
+                  />
+                </div>
+              </app-effect-timeline-preview>
+              @if (removableDraft(); as removal) {
+                <div
+                  class="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/40 px-4 py-2"
+                >
+                  <p role="status" class="text-sm">{{ t('workspace.clipRemoved') }}</p>
+                  <app-button
+                    data-timeline-undo
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    [text]="t('workspace.undoRemoval')"
+                    [disabled]="disabled()"
+                    (click)="undoRemoveClip(removal)"
+                  />
+                </div>
+              }
+            } @else {
+              <p class="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
+                {{ t('workspace.assignmentHelp') }}
+              </p>
+            }
+          </section>
+        } @else {
+          <div
+            class="grid min-h-44 place-content-center rounded-lg border border-dashed bg-muted/20 p-5 text-center"
+          >
+            <p class="font-semibold">{{ t('workspace.emptyTitle') }}</p>
+            <p class="mt-1 text-sm text-muted-foreground">{{ t('empty') }}</p>
+            <app-button
+              data-timeline-empty
+              type="button"
+              size="sm"
+              class="mt-3"
+              [text]="t('addCue')"
+              [disabled]="disabled()"
+              (click)="addCue()"
+            />
+          </div>
         }
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="text-xs text-muted-foreground">{{ t('workspace.eventOrder') }}</span>
-        <app-icon-button
-          icon="lucideArrowLeft"
-          size="icon-sm"
-          [ariaLabel]="t('workspace.moveEventEarlier')"
-          [title]="t('workspace.moveEventEarlier')"
-          [disabled]="disabled() || workspace.activeCue() === 0"
-          (click)="moveCue(-1)"
-        />
-        <app-icon-button
-          icon="lucideArrowRight"
-          size="icon-sm"
-          [ariaLabel]="t('workspace.moveEventLater')"
-          [title]="t('workspace.moveEventLater')"
-          [disabled]="disabled() || workspace.activeCue() >= program().cues.length - 1"
-          (click)="moveCue(1)"
-        />
-      </div>
+      }
     </div>
-  }
-  @for (eventIndex of [workspace.activeCue()]; track eventIndex) {
-    @if (active(); as cue) {
-      @let index = eventIndex;
-      @let trigger = value(cue['trigger']);
-      @let root = node(cue['timeline']);
-      @let selectedPath =
-        workspace.selected()?.index === index ? workspace.selected()?.path : undefined;
-      @let selectedNode = workspace.selectedNode(index, root);
-      <section [attr.data-timeline-cue]="index" class="flex min-w-0 flex-col gap-5">
-        @if (pendingRemoval()) {
+    @if (wideInspector()) {
+      <aside
+        [attr.aria-label]="t('workspace.inspectorLabel')"
+        class="h-[min(30rem,62dvh)] min-w-0 overflow-y-auto overscroll-contain rounded-lg border bg-muted/20 p-5"
+      >
+        <ng-container [ngTemplateOutlet]="inspectorBody" />
+      </aside>
+    } @else {
+      <app-editor-inspector-sheet
+        [open]="mobileInspector()"
+        [label]="t('workspace.inspectorLabel')"
+        [content]="inspectorBody"
+        (dismissed)="onSheetDismissed()"
+      />
+    }
+  </div>
+
+  <ng-template #inspectorBody>
+    @let current = panel();
+    @let index = workspace.activeCue();
+    @let cue = active();
+    @let trigger = value(cue?.['trigger']);
+    @let root = node(cue?.['timeline']);
+    <div [id]="workspace.inspectorId" data-timeline-panel class="min-w-0 space-y-5">
+      @if (current) {
+        <div class="flex items-start justify-between gap-2">
+          <div class="min-w-0 space-y-1">
+            <p class="text-xs font-medium text-muted-foreground">
+              @switch (current) {
+                @case (panels.Program) {
+                  {{ t('workspace.scopeConsumable') }}
+                }
+                @case (panels.Clip) {
+                  {{ t('workspace.scopeClip') }}
+                }
+                @default {
+                  @if (cue) {
+                    {{ eventLabel(cue, index, t) }}
+                  }
+                }
+              }
+            </p>
+            <h4 tabindex="-1" data-timeline-focus class="text-base font-semibold">
+              @switch (current) {
+                @case (panels.Program) {
+                  {{ t('workspace.programSettings') }}
+                }
+                @case (panels.Trigger) {
+                  {{ t('workspace.cueSettings') }}
+                }
+                @case (panels.Structure) {
+                  {{ t(trigger === triggers.Assignment ? 'rule' : 'workspace.structure') }}
+                }
+                @case (panels.Picker) {
+                  {{ t('workspace.addStep') }}
+                }
+                @case (panels.Remove) {
+                  {{ t('removeCue') }}
+                }
+                @case (panels.Clip) {
+                  @if (selectedNode(); as selected) {
+                    {{ stepLabel(selected, t) }}
+                  }
+                }
+              }
+            </h4>
+          </div>
+          <app-icon-button
+            icon="lucideX"
+            variant="ghost"
+            size="icon-sm"
+            [ariaLabel]="t('workspace.closePanel')"
+            [title]="t('workspace.closePanel')"
+            (click)="closePanel()"
+          />
+        </div>
+        @switch (current) {
+          @case (panels.Picker) {
+            <app-effect-picker
+              [embedded]="true"
+              [items]="timelineActions(trigger, t)"
+              [disabled]="disabled()"
+              [addLabel]="t('workspace.addStep')"
+              [closeLabel]="t('picker.close')"
+              [searchLabel]="t('picker.search')"
+              [emptyLabel]="t('picker.empty')"
+              [categoryLabels]="pickerCategories"
+              (picked)="addTimelineStep(index, trigger, $event)"
+            />
+          }
+          @case (panels.Clip) {
+            @if (selectedNode(); as entry) {
+              @if (workspace.selected()?.path; as path) {
+                @if (cue) {
+                  <p class="text-sm text-muted-foreground">{{ eventLabel(cue, index, t) }}</p>
+                }
+                <ng-container
+                  *ngTemplateOutlet="parameters; context: { entry, trigger, index, path }"
+                />
+                <app-button
+                  type="button"
+                  variant="outline"
+                  buttonClass="text-destructive"
+                  [text]="t('workspace.removeClip')"
+                  [disabled]="disabled()"
+                  (click)="removeClip(index, path)"
+                />
+              }
+            }
+          }
+
+          @case (panels.Trigger) {
+            @if (cue) {
+              <p class="text-sm leading-relaxed text-muted-foreground">
+                {{ t('workspace.triggerHelp') }}
+              </p>
+              <div class="grid gap-4">
+                <app-select
+                  [ariaLabel]="t('trigger')"
+                  [showLabel]="true"
+                  [comfortable]="true"
+                  [disabled]="disabled()"
+                  data-timeline-trigger
+                  [value]="pendingTrigger() ?? trigger"
+                  [items]="[
+                    { value: triggers.Round, label: t('round') },
+                    { value: triggers.Hint, label: t('hint') },
+                    { value: triggers.Assignment, label: t('assignment') },
+                  ]"
+                  (valueChange)="requestTrigger(index, cue, $event)"
+                />
+                @if (trigger !== triggers.Assignment) {
+                  <app-effect-program-field
+                    [root]="definition().schema"
+                    [schema]="offsetSchema()"
+                    [value]="cue['atMs']"
+                    [label]="t('fields.atMs')"
+                    [optional]="true"
+                    [disabled]="disabled()"
+                    [submitted]="submitted()"
+                    (valueChange)="setCueField(index, 'atMs', $event)"
+                  />
+                }
+              </div>
+              @if (pendingTrigger()) {
+                <div
+                  data-timeline-trigger-confirmation
+                  class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/40 p-3"
+                >
+                  <p role="alert" class="text-sm">{{ t('workspace.triggerWarning') }}</p>
+                  <div class="flex flex-wrap gap-2">
+                    <app-button
+                      type="button"
+                      variant="outline"
+                      [text]="t('workspace.keepTrigger')"
+                      (click)="cancelTrigger()"
+                    />
+                    <app-button
+                      type="button"
+                      variant="destructive"
+                      [disabled]="disabled()"
+                      [text]="t('workspace.confirmTrigger')"
+                      (click)="confirmTrigger(index, cue)"
+                    />
+                  </div>
+                </div>
+              }
+              @if (trigger !== triggers.Assignment) {
+                <div class="space-y-2">
+                  <p class="text-sm font-medium">{{ t('conditions') }}</p>
+                  <p class="text-sm text-muted-foreground">{{ t('workspace.conditionsHelp') }}</p>
+                  <div class="grid gap-4">
+                    @for (field of conditions(); track field.key) {
+                      @if (field.key !== 'hintType' || trigger === triggers.Hint) {
+                        <app-effect-program-field
+                          [root]="definition().schema"
+                          [schema]="field.schema"
+                          [value]="node(cue['when'])[field.key]"
+                          [label]="t('fields.' + field.key)"
+                          [optional]="true"
+                          [disabled]="disabled()"
+                          [submitted]="submitted()"
+                          (valueChange)="setCueField(index, field.key, $event, true)"
+                        />
+                      }
+                    }
+                  </div>
+                </div>
+              }
+            }
+          }
+          @case (panels.Structure) {
+            @if (cue) {
+              <p class="text-sm leading-relaxed text-muted-foreground">
+                {{
+                  t(
+                    trigger === triggers.Assignment
+                      ? 'workspace.assignmentHelp'
+                      : 'workspace.structureHelp'
+                  )
+                }}
+              </p>
+              <ng-container
+                *ngTemplateOutlet="
+                  timeline;
+                  context: { entry: root, trigger, index, path: [], start: number(cue['atMs']) }
+                "
+              />
+            }
+          }
+          @case (panels.Program) {
+            <p class="text-sm leading-relaxed text-muted-foreground">
+              {{ t('workspace.programHelp') }}
+            </p>
+            <div class="grid gap-4">
+              <app-effect-program-field
+                [root]="definition().schema"
+                [schema]="fields()['category']"
+                [label]="t('category')"
+                [value]="program().category"
+                [disabled]="disabled()"
+                [submitted]="submitted()"
+                (valueChange)="chooseCategory($event)"
+              />
+              <app-effect-program-field
+                [root]="definition().schema"
+                [schema]="fields()['priority']"
+                [label]="t('priority')"
+                [value]="program().priority"
+                [disabled]="disabled()"
+                [submitted]="submitted()"
+                (valueChange)="choosePriority($event)"
+              />
+            </div>
+          }
+        }
+        @if (current === panels.Remove) {
           <div
             role="alert"
             data-timeline-remove-confirmation
@@ -157,7 +469,7 @@
                 type="button"
                 variant="outline"
                 [text]="t('workspace.keepEvent')"
-                (click)="cancelCueRemoval()"
+                (click)="closePanel()"
               />
               <app-button
                 type="button"
@@ -169,268 +481,14 @@
             </div>
           </div>
         }
-        @if (panel(); as current) {
-          <div
-            data-timeline-panel
-            class="min-w-0 space-y-5 rounded-lg border bg-muted/25 p-5 sm:p-6"
-          >
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4
-                tabindex="-1"
-                data-timeline-focus
-                class="text-sm font-semibold focus-visible:outline-ring"
-              >
-                @switch (current) {
-                  @case (panels.Trigger) {
-                    {{ t('workspace.cueSettings') }}
-                  }
-                  @case (panels.Structure) {
-                    {{ t('workspace.structure') }}
-                  }
-                  @case (panels.Program) {
-                    {{ t('workspace.programSettings') }}
-                  }
-                }
-              </h4>
-              <app-button
-                type="button"
-                size="sm"
-                variant="ghost"
-                [text]="t('workspace.closePanel')"
-                (click)="closePanel()"
-              />
-            </div>
-            @switch (current) {
-              @case (panels.Trigger) {
-                <p class="text-sm leading-relaxed text-muted-foreground">
-                  {{ t('workspace.triggerHelp') }}
-                </p>
-                <div class="grid gap-4 sm:grid-cols-2">
-                  <app-select
-                    [ariaLabel]="t('trigger')"
-                    [showLabel]="true"
-                    [comfortable]="true"
-                    [disabled]="disabled()"
-                    data-timeline-trigger
-                    [value]="pendingTrigger() ?? trigger"
-                    [items]="[
-                      { value: triggers.Round, label: t('round') },
-                      { value: triggers.Hint, label: t('hint') },
-                      { value: triggers.Assignment, label: t('assignment') },
-                    ]"
-                    (valueChange)="requestTrigger(index, cue, $event)"
-                  />
-                  @if (trigger !== triggers.Assignment) {
-                    <app-effect-program-field
-                      [root]="definition().schema"
-                      [schema]="offsetSchema()"
-                      [value]="cue['atMs']"
-                      [label]="t('fields.atMs')"
-                      [optional]="true"
-                      [disabled]="disabled()"
-                      [submitted]="submitted()"
-                      (valueChange)="setCueField(index, 'atMs', $event)"
-                    />
-                  }
-                </div>
-                @if (pendingTrigger()) {
-                  <div
-                    data-timeline-trigger-confirmation
-                    class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/40 p-3"
-                  >
-                    <p role="alert" class="text-sm">{{ t('workspace.triggerWarning') }}</p>
-                    <div class="flex flex-wrap gap-2">
-                      <app-button
-                        type="button"
-                        variant="outline"
-                        [text]="t('workspace.keepTrigger')"
-                        (click)="cancelTrigger()"
-                      />
-                      <app-button
-                        type="button"
-                        variant="destructive"
-                        [disabled]="disabled()"
-                        [text]="t('workspace.confirmTrigger')"
-                        (click)="confirmTrigger(index, cue)"
-                      />
-                    </div>
-                  </div>
-                }
-                @if (trigger !== triggers.Assignment) {
-                  <div class="space-y-2">
-                    <p class="text-sm font-medium">{{ t('conditions') }}</p>
-                    <p class="text-sm text-muted-foreground">{{ t('workspace.conditionsHelp') }}</p>
-                    <div class="grid gap-4 sm:grid-cols-2">
-                      @for (field of conditions(); track field.key) {
-                        @if (field.key !== 'hintType' || trigger === triggers.Hint) {
-                          <app-effect-program-field
-                            [root]="definition().schema"
-                            [schema]="field.schema"
-                            [value]="node(cue['when'])[field.key]"
-                            [label]="t('fields.' + field.key)"
-                            [optional]="true"
-                            [disabled]="disabled()"
-                            [submitted]="submitted()"
-                            (valueChange)="setCueField(index, field.key, $event, true)"
-                          />
-                        }
-                      }
-                    </div>
-                  </div>
-                }
-              }
-              @case (panels.Structure) {
-                @if (trigger !== triggers.Assignment) {
-                  <p class="text-xs text-muted-foreground">{{ t('workspace.structureHelp') }}</p>
-                  <ng-container
-                    *ngTemplateOutlet="
-                      timeline;
-                      context: { entry: root, trigger, index, path: [], start: number(cue['atMs']) }
-                    "
-                  />
-                }
-              }
-              @case (panels.Program) {
-                <p class="text-sm leading-relaxed text-muted-foreground">
-                  {{ t('workspace.programHelp') }}
-                </p>
-                <div class="grid gap-4 sm:grid-cols-2">
-                  <app-effect-program-field
-                    [root]="definition().schema"
-                    [schema]="fields()['category']"
-                    [label]="t('category')"
-                    [value]="program().category"
-                    [disabled]="disabled()"
-                    [submitted]="submitted()"
-                    (valueChange)="chooseCategory($event)"
-                  />
-                  <app-effect-program-field
-                    [root]="definition().schema"
-                    [schema]="fields()['priority']"
-                    [label]="t('priority')"
-                    [value]="program().priority"
-                    [disabled]="disabled()"
-                    [submitted]="submitted()"
-                    (valueChange)="choosePriority($event)"
-                  />
-                </div>
-              }
-            }
-          </div>
-        }
-        @if (trigger !== triggers.Assignment) {
-          <app-effect-timeline-preview
-            [timeline]="root"
-            [offset]="number(cue['atMs'])"
-            [selectedKey]="workspace.selectedKey(index)"
-            [durationLimits]="durationLimits()"
-            [disabled]="disabled()"
-            (clipRemoved)="removeClip(index, $event)"
-            (durationChanged)="changeClipDuration(index, $event)"
-            (clipSelected)="selectBlock(index, $event)"
-          >
-            <app-effect-picker
-              timelineActions
-              [items]="timelineActions(trigger, t)"
-              [disabled]="disabled()"
-              [addLabel]="t('workspace.addStep')"
-              [closeLabel]="t('picker.close')"
-              [searchLabel]="t('picker.search')"
-              [emptyLabel]="t('picker.empty')"
-              [categoryLabels]="pickerCategories"
-              (picked)="addTimelineStep(index, trigger, $event)"
-            />
-          </app-effect-timeline-preview>
-          @if (removableDraft(); as removal) {
-            <div
-              class="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/40 px-4 py-2"
-            >
-              <p role="status" class="text-sm">{{ t('workspace.clipRemoved') }}</p>
-              <app-button
-                data-timeline-undo
-                type="button"
-                variant="outline"
-                size="sm"
-                [text]="t('workspace.undoRemoval')"
-                [disabled]="disabled()"
-                (click)="undoRemoveClip(removal)"
-              />
-            </div>
-          }
-          @if (selectedNode && selectedPath && !panel()) {
-            <div
-              [attr.data-timeline-inspector]="index"
-              class="@container min-w-0 space-y-5 rounded-lg border bg-muted/25 p-5 sm:p-6 motion-safe:transition-opacity motion-safe:starting:opacity-0"
-            >
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div class="min-w-0 space-y-1">
-                  <p class="text-xs font-medium text-muted-foreground">
-                    {{ t('workspace.parameters') }}
-                  </p>
-                  <h4
-                    tabindex="-1"
-                    data-timeline-focus
-                    class="text-base font-semibold focus-visible:outline-ring"
-                  >
-                    {{ stepLabel(selectedNode, t) }}
-                  </h4>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  <app-button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    buttonClass="text-destructive"
-                    [text]="t('workspace.removeClip')"
-                    [disabled]="disabled()"
-                    (click)="removeClip(index, selectedPath)"
-                  />
-                  <app-button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    [text]="t('workspace.closeInspector')"
-                    (click)="closeInspector(index)"
-                  />
-                </div>
-              </div>
-              <ng-container
-                *ngTemplateOutlet="
-                  parameters;
-                  context: { entry: selectedNode, trigger, index, path: selectedPath }
-                "
-              />
-            </div>
-          }
-        } @else {
-          <p class="text-sm text-muted-foreground">{{ t('workspace.assignmentHelp') }}</p>
-          <ng-container
-            *ngTemplateOutlet="
-              timeline;
-              context: { entry: root, trigger, index, path: [], start: 0 }
-            "
-          />
-        }
-      </section>
-    } @else {
-      <div
-        class="grid min-h-44 place-content-center rounded-lg border border-dashed bg-muted/20 p-5 text-center"
-      >
-        <p class="font-semibold">{{ t('workspace.emptyTitle') }}</p>
-        <p class="mt-1 text-sm text-muted-foreground">{{ t('empty') }}</p>
-        <app-button
-          data-timeline-empty
-          type="button"
-          size="sm"
-          class="mt-3"
-          [text]="t('addCue')"
-          [disabled]="disabled()"
-          (click)="addCue()"
-        />
-      </div>
-    }
-  }
-
+      } @else {
+        <h4 class="text-base font-semibold">{{ t('workspace.inspectorLabel') }}</h4>
+        <p class="text-sm leading-relaxed text-muted-foreground">
+          {{ t('workspace.inspectorEmpty') }}
+        </p>
+      }
+    </div>
+  </ng-template>
   <ng-template
     #timeline
     let-entry="entry"

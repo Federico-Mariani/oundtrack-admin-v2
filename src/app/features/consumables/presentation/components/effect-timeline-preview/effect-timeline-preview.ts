@@ -21,6 +21,8 @@ import {
 } from '../../view-models/timeline-duration.view-model';
 import { TimelineDurationGesture, type ClipDurationChange } from './timeline-duration-gesture';
 
+import { RULER_SNAP_DIVISIONS, snapTimelinePosition } from './timeline-snap';
+
 const ClipAction = { Edit: 'edit', Remove: 'remove' } as const;
 type ClipAction = (typeof ClipAction)[keyof typeof ClipAction];
 
@@ -63,6 +65,7 @@ export class EffectTimelinePreview {
   readonly selectedKey = input<string | null>(null);
   readonly disabled = input(false);
   readonly clipSelected = output<TimelinePath>();
+  readonly clipEditRequested = output<TimelinePath>();
   readonly clipRemoved = output<TimelinePath>();
   readonly durationChanged = output<ClipDurationChange>();
   readonly durationLimits = input<ReadonlyMap<string, TimelineDurationBounds>>(new Map());
@@ -72,11 +75,16 @@ export class EffectTimelinePreview {
   private readonly playheadMs = signal(0);
   protected readonly cursorMs = computed(() => Math.min(this.playheadMs(), this.view().duration));
   protected readonly cursorPercent = computed(() => (this.cursorMs() / this.view().duration) * 100);
-  protected readonly cursor = computed(() => Math.round(this.cursorPercent() * 10));
+  protected readonly snapDivisions = RULER_SNAP_DIVISIONS;
+  protected readonly minorTicks = Array.from({ length: RULER_SNAP_DIVISIONS }, (_, index) => index);
+  private readonly snapGrid = computed(() => this.view().duration / RULER_SNAP_DIVISIONS);
+  protected readonly cursor = computed(() => Math.round(this.cursorMs() / this.snapGrid()));
 
   protected moveCursor(event: Event): void {
-    if (event.target instanceof HTMLInputElement)
-      this.playheadMs.set((event.target.valueAsNumber / 1000) * this.view().duration);
+    if (event.target instanceof HTMLInputElement && !this.disabled())
+      this.playheadMs.set(
+        snapTimelinePosition(event.target.valueAsNumber * this.snapGrid(), this.snapGrid()),
+      );
   }
 
   protected selectClip(path: TimelinePath, start: number): void {
@@ -94,8 +102,10 @@ export class EffectTimelinePreview {
 
   protected chooseClipAction(action: ClipAction, path: TimelinePath, start: number): void {
     if (this.disabled()) return;
-    if (action === ClipAction.Edit) this.selectClip(path, start);
-    else this.clipRemoved.emit(path);
+    if (action === ClipAction.Edit) {
+      this.selectClip(path, start);
+      this.clipEditRequested.emit(path);
+    } else this.clipRemoved.emit(path);
   }
 
   protected durationAt(key: string, durationMs: number): number {
@@ -112,6 +122,7 @@ export class EffectTimelinePreview {
     event: PointerEvent,
     key: string,
     durationMs: number,
+    startMs: number,
     track: HTMLElement,
     bounds: TimelineDurationBounds,
   ): void {
@@ -122,6 +133,8 @@ export class EffectTimelinePreview {
         durationMs,
         this.view().duration / track.getBoundingClientRect().width,
         bounds,
+        startMs,
+        this.snapGrid(),
       );
     }
   }

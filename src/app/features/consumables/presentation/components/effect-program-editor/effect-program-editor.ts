@@ -1,3 +1,6 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -11,9 +14,10 @@ import {
   untracked,
 } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
-import { lucideArrowLeft, lucideArrowRight, lucideTrash2 } from '@ng-icons/lucide';
+import { lucideArrowLeft, lucideArrowRight, lucideTrash2, lucideX } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Button } from '@shared/ui/button/button';
+import { EditorInspectorSheet } from '@shared/ui/editor-inspector-sheet/editor-inspector-sheet';
 import { IconButton } from '@shared/ui/icon-button/icon-button';
 import { Select } from '@shared/ui/select/select';
 import type {
@@ -64,6 +68,9 @@ const EditorPanel = {
   Trigger: 'trigger',
   Structure: 'structure',
   Program: 'program',
+  Picker: 'picker',
+  Clip: 'clip',
+  Remove: 'remove',
 } as const;
 type EditorPanel = (typeof EditorPanel)[keyof typeof EditorPanel];
 
@@ -87,6 +94,7 @@ interface TimelineEditorField {
     NgTemplateOutlet,
     TranslocoDirective,
     IconButton,
+    EditorInspectorSheet,
     TimelineEventOverflow,
     Button,
     Select,
@@ -94,7 +102,10 @@ interface TimelineEditorField {
     EffectProgramField,
     EffectTimelinePreview,
   ],
-  providers: [TimelineWorkspace, provideIcons({ lucideArrowLeft, lucideArrowRight, lucideTrash2 })],
+  providers: [
+    TimelineWorkspace,
+    provideIcons({ lucideArrowLeft, lucideArrowRight, lucideTrash2, lucideX }),
+  ],
   templateUrl: './effect-program-editor.html',
 })
 export class EffectProgramEditor {
@@ -107,7 +118,18 @@ export class EffectProgramEditor {
   readonly programChange = output<EffectProgram>();
   protected readonly workspace = inject(TimelineWorkspace);
   protected readonly active = computed(() => this.program().cues.at(this.workspace.activeCue()));
-  protected readonly pendingRemoval = signal(false);
+  private readonly viewport = inject(BreakpointObserver);
+  protected readonly wideInspector = toSignal(
+    this.viewport.observe('(min-width: 64rem)').pipe(map(({ matches }) => matches)),
+    { initialValue: this.viewport.isMatched('(min-width: 64rem)') },
+  );
+  protected readonly mobileInspector = signal(false);
+  protected readonly selectedNode = computed(() => {
+    const active = this.active();
+    return active
+      ? this.workspace.selectedNode(this.workspace.activeCue(), timelineNode(active['timeline']))
+      : undefined;
+  });
   private readonly lastRemoved = signal<RemovedTimelineStep | null>(null);
   protected readonly removableDraft = computed(() => {
     const removal = this.lastRemoved();
@@ -166,7 +188,7 @@ export class EffectProgramEditor {
     if (index !== this.workspace.activeCue()) this.activateCue(index);
   }
   private activateCue(index: number): void {
-    this.pendingRemoval.set(false);
+    this.mobileInspector.set(false);
     this.pendingTrigger.set(null);
     this.panel.set(null);
     this.workspace.selectCue(index);
@@ -185,15 +207,30 @@ export class EffectProgramEditor {
   }
   protected selectBlock(index: number, path: TimelinePath): void {
     this.pendingTrigger.set(null);
-    this.panel.set(null);
+    this.panel.set(EditorPanel.Clip);
     this.workspace.select(index, path);
   }
-  protected closePanel(): void {
+
+  protected editClip(index: number, path: TimelinePath): void {
+    this.selectBlock(index, path);
+    this.openPanel(EditorPanel.Clip);
+  }
+
+  protected closePanel(restoreFocus = true): void {
     const current = this.panel();
     this.pendingTrigger.set(null);
+    this.mobileInspector.set(false);
     this.panel.set(null);
-    if (current) this.workspace.focusPanelControl(current);
+    if (restoreFocus && current && this.wideInspector()) {
+      if (current === EditorPanel.Remove) this.workspace.focusRemoveEvent();
+      else this.workspace.focusPanelControl(current);
+    }
   }
+
+  protected onSheetDismissed(): void {
+    if (!this.wideInspector() && this.mobileInspector()) this.closePanel(false);
+  }
+
   protected eventLabel(
     cue: ProgramObject,
     index: number,
@@ -205,15 +242,11 @@ export class EffectProgramEditor {
   }
   protected openPanel(panel: EditorPanel): void {
     if (this.disabled()) return;
-    if (this.panel() === panel) {
-      this.closePanel();
-      return;
-    }
-    this.pendingRemoval.set(false);
     this.pendingTrigger.set(null);
-    this.workspace.clear();
     this.panel.set(panel);
-    this.workspace.focusPanel();
+    if (!this.wideInspector()) this.mobileInspector.set(true);
+    else if (panel === EditorPanel.Remove) this.workspace.focusRemovalConfirmation();
+    else this.workspace.focusPanel();
   }
 
   protected moveCue(offset: -1 | 1): void {
@@ -223,20 +256,16 @@ export class EffectProgramEditor {
   }
 
   protected requestCueRemoval(): void {
-    if (this.disabled() || !this.active()) return;
-    this.pendingTrigger.set(null);
-    this.pendingRemoval.set(true);
-    this.workspace.focusRemovalConfirmation();
-  }
-
-  protected cancelCueRemoval(): void {
-    this.pendingRemoval.set(false);
-    this.workspace.focusRemoveEvent();
+    if (this.active()) this.openPanel(EditorPanel.Remove);
   }
 
   protected confirmCueRemoval(index: number): void {
-    if (this.disabled() || !this.pendingRemoval() || index !== this.workspace.activeCue()) return;
-    this.pendingRemoval.set(false);
+    if (
+      this.disabled() ||
+      this.panel() !== EditorPanel.Remove ||
+      index !== this.workspace.activeCue()
+    )
+      return;
     this.arrangeCue(index, 0);
     this.workspace.focusNavigation(this.workspace.activeCue());
   }
@@ -247,7 +276,7 @@ export class EffectProgramEditor {
     const panel = invalidTimelinePanel(program, definition, index);
     if (index >= 0) this.activateCue(index);
     this.workspace.clear();
-    this.panel.set(panel);
+    if (panel) this.openPanel(panel);
     this.workspace.focusInvalidCue(panel === EditorPanel.Program ? -1 : index);
   }
   protected group(node: ProgramObject): (typeof TimelineGroups)[number] | undefined {
@@ -334,11 +363,6 @@ export class EffectProgramEditor {
     this.workspace.jumpToStage(index);
   }
   protected readonly pathKey = timelinePathKey;
-  protected closeInspector(index: number): void {
-    const key = this.workspace.selectedKey(index);
-    this.workspace.clear();
-    this.workspace.focusClip(index, key);
-  }
   protected addTimelineStep(index: number, trigger: string, operation: string): void {
     if (!operation || trigger === EffectTrigger.Assignment || !this.selectable(trigger, operation))
       return;
@@ -348,6 +372,7 @@ export class EffectProgramEditor {
     const { timeline, path } = appendTimelineStep(timelineNode(cue['timeline']), step);
     this.updateCue(index, (current) => ({ ...current, timeline }));
     this.selectBlock(index, path);
+    this.workspace.focusPanel();
   }
   protected changeClipDuration(index: number, change: ClipDurationChange): void {
     const root = timelineNode(this.program().cues.at(index)?.['timeline']);
@@ -373,6 +398,7 @@ export class EffectProgramEditor {
     const after = removeTimelineStep(before, path);
     if (before === after) return;
     this.workspace.clear();
+    this.closePanel(false);
     this.lastRemoved.set({ index, path, before, after });
     this.updateCue(index, (cue) => ({ ...cue, timeline: after }));
     this.workspace.focusRemovalUndo();

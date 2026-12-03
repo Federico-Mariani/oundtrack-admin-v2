@@ -7,22 +7,25 @@
       <p class="text-sm font-semibold">{{ t('preview.title') }}</p>
       <p class="text-xs text-muted-foreground">{{ t('preview.help') }}</p>
     </div>
-    @if (view().rails.length) {
-      <div class="ml-auto flex flex-wrap gap-1.5 font-mono text-xs tabular-nums">
-        <p class="rounded-md border bg-background px-2 py-1">
-          {{ t('preview.length', { seconds: format.decimal(view().end / 1000) }) }}
-        </p>
-        <p class="rounded-md border bg-background px-2 py-1">
-          {{ t('preview.cursor', { seconds: format.decimal(cursorMs() / 1000) }) }}
-        </p>
-        @if (gesture.preview(); as resize) {
-          <p class="rounded-md border bg-background px-2 py-1">
-            {{ t('workspace.durationPreview', { duration: resize.durationMs }) }}
-          </p>
-        }
-      </div>
-    }
   </div>
+  @if (view().rails.length) {
+    @let endText = t('preview.length', { seconds: format.decimal(view().end / 1000) });
+    @let cursorText = t('preview.cursor', { seconds: format.decimal(cursorMs() / 1000) });
+    @let resize = gesture.preview();
+    @let positionText =
+      resize ? t('workspace.durationPreview', { duration: resize.durationMs }) : cursorText;
+    <div
+      data-timeline-readouts
+      class="mt-4 grid grid-cols-2 gap-2 px-5 font-mono text-xs leading-5 tabular-nums sm:px-6"
+    >
+      <p class="min-w-0 truncate rounded-md border bg-background px-2 py-1" [title]="endText">
+        {{ endText }}
+      </p>
+      <p class="min-w-0 truncate rounded-md border bg-background px-2 py-1" [title]="positionText">
+        {{ positionText }}
+      </p>
+    </div>
+  }
   <div class="px-5 pt-4 sm:px-6"><ng-content select="[timelineActions]" /></div>
   <ng-template #clipMenu let-path="path" let-start="start">
     <app-action-menu [items]="clipActions(t)" (selected)="chooseClipAction($event, path, start)" />
@@ -33,7 +36,8 @@
         <input
           type="range"
           min="0"
-          max="1000"
+          [max]="snapDivisions"
+          [disabled]="disabled()"
           step="1"
           [value]="cursor()"
           [attr.aria-label]="t('preview.scrub')"
@@ -49,6 +53,14 @@
         >
           @for (tick of view().ticks.slice(0, 4); track tick) {
             <span class="truncate border-s ps-1">{{ format.decimal(tick / 1000) }} s</span>
+          }
+        </div>
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-x-0 bottom-0 grid h-1.5 grid-cols-16"
+        >
+          @for (tick of minorTicks; track tick) {
+            <span class="border-s border-muted-foreground/35"></span>
           }
         </div>
         <span
@@ -119,7 +131,9 @@
                     [attr.aria-valuemax]="limits.maximum"
                     [attr.aria-valuenow]="durationMs"
                     [attr.aria-valuetext]="durationMs + ' ms'"
-                    (pointerdown)="startResize($event, clip.key, durationMs, railTrack, limits)"
+                    (pointerdown)="
+                      startResize($event, clip.key, durationMs, clip.start, railTrack, limits)
+                    "
                     (pointermove)="gesture.update($event)"
                     (pointerup)="finishResize($event, clip.path)"
                     (pointercancel)="gesture.cancel($event)"

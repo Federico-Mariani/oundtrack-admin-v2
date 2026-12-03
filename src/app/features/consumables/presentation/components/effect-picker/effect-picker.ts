@@ -54,6 +54,7 @@ export class EffectPicker {
   readonly disabled = input(false);
   readonly invalid = input(false);
   readonly restoreFocusOnPick = input(false);
+  readonly embedded = input(false);
   readonly picked = output<string>();
   private readonly injector = inject(Injector);
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
