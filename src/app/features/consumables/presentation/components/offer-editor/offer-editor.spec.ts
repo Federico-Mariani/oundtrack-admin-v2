@@ -101,7 +101,7 @@ describe('Consumable editor workspace', () => {
       useValue: { isMatched: () => true, observe: () => of({ matches: true, breakpoints: {} }) },
     });
     const offer = consumableFixture();
-    const timeline: { sequence: ProgramObject[] } = {
+    const timeline: { sequence: ReadonlyArray<ProgramObject> } = {
       sequence: [
         { waitMs: 200 },
         { op: 'audio.lowPass', durationMs: 1000, params: { value: 700 } },
