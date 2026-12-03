@@ -67,6 +67,10 @@ export class TimelineWorkspace {
     this.reveal('[data-timeline-panel]');
   }
 
+  focusPanelControl(panel: string): void {
+    this.reveal(`[data-timeline-panel-control="${panel}"] button`);
+  }
+
   focusInvalidCue(index: number): void {
     afterNextRender(
       () => {

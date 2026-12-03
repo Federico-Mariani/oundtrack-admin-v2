@@ -11,14 +11,11 @@ import {
   untracked,
 } from '@angular/core';
 import { provideIcons } from '@ng-icons/core';
-import { lucideTrash2 } from '@ng-icons/lucide';
+import { lucideArrowLeft, lucideArrowRight, lucideTrash2 } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { ActionMenuButton } from '@shared/ui/action-menu/action-menu-button';
-import type { ActionMenuItem } from '@shared/ui/action-menu/action-menu-item';
 import { Button } from '@shared/ui/button/button';
 import { IconButton } from '@shared/ui/icon-button/icon-button';
 import { Select } from '@shared/ui/select/select';
-import type { SelectItem } from '@shared/interfaces/select-item';
 import type {
   EffectDefinition,
   ProgramSchema,
@@ -51,7 +48,7 @@ import {
 } from '../../forms/effect-timeline.form';
 import { firstInvalidCue, invalidTimelinePanel } from '../../view-models/invalid-cue.view-model';
 import { timelinePathKey } from '../../view-models/effect-timeline.view-model';
-import { EffectPicker } from '../effect-picker/effect-picker';
+import { EffectPicker, type EffectPickerItem } from '../effect-picker/effect-picker';
 import { EffectProgramField } from '../effect-program-field/effect-program-field';
 import { TimelineWorkspace } from './timeline-workspace';
 import { TimelineEventOverflow } from './timeline-event-overflow';
@@ -63,15 +60,12 @@ import {
   type TimelineDurationBounds,
 } from '../../view-models/timeline-duration.view-model';
 
-const CueAction = {
+const EditorPanel = {
   Trigger: 'trigger',
   Structure: 'structure',
   Program: 'program',
-  Earlier: 'earlier',
-  Later: 'later',
-  Remove: 'remove',
 } as const;
-type CueAction = (typeof CueAction)[keyof typeof CueAction];
+type EditorPanel = (typeof EditorPanel)[keyof typeof EditorPanel];
 
 interface RemovedTimelineStep {
   readonly index: number;
@@ -92,7 +86,6 @@ interface TimelineEditorField {
   imports: [
     NgTemplateOutlet,
     TranslocoDirective,
-    ActionMenuButton,
     IconButton,
     TimelineEventOverflow,
     Button,
@@ -101,7 +94,7 @@ interface TimelineEditorField {
     EffectProgramField,
     EffectTimelinePreview,
   ],
-  providers: [TimelineWorkspace, provideIcons({ lucideTrash2 })],
+  providers: [TimelineWorkspace, provideIcons({ lucideArrowLeft, lucideArrowRight, lucideTrash2 })],
   templateUrl: './effect-program-editor.html',
 })
 export class EffectProgramEditor {
@@ -136,8 +129,8 @@ export class EffectProgramEditor {
     return limits;
   });
   protected readonly pendingTrigger = signal<string | null>(null);
-  protected readonly action = CueAction;
-  protected readonly panel = signal<CueAction | null>(null);
+  protected readonly panels = EditorPanel;
+  protected readonly panel = signal<EditorPanel | null>(null);
   protected readonly triggers = EffectTrigger;
   protected readonly fields = computed(() => this.definition().schema.properties ?? {});
   protected readonly conditions = computed(() => {
@@ -195,10 +188,11 @@ export class EffectProgramEditor {
     this.panel.set(null);
     this.workspace.select(index, path);
   }
-  protected closePanel(index: number): void {
+  protected closePanel(): void {
+    const current = this.panel();
     this.pendingTrigger.set(null);
     this.panel.set(null);
-    this.workspace.focusNavigation(index);
+    if (current) this.workspace.focusPanelControl(current);
   }
   protected eventLabel(
     cue: ProgramObject,
@@ -209,35 +203,25 @@ export class EffectProgramEditor {
       t('cue', { number: index + 1 }) + ' · ' + this.triggerLabel(this.value(cue['trigger']), t)
     );
   }
-  protected cueMenu(index: number, t: (key: string) => string): Array<ActionMenuItem<CueAction>> {
-    return [
-      { value: CueAction.Trigger, label: t('workspace.cueSettings') },
-      ...(this.active()?.['trigger'] === EffectTrigger.Assignment
-        ? []
-        : [{ value: CueAction.Structure, label: t('workspace.structure') }]),
-      { value: CueAction.Program, label: t('workspace.programSettings') },
-      { value: CueAction.Earlier, label: t('up'), disabled: index === 0 },
-      {
-        value: CueAction.Later,
-        label: t('down'),
-        disabled: index >= this.program().cues.length - 1,
-      },
-      { value: CueAction.Remove, label: t('removeCue'), destructive: true },
-    ];
-  }
-  protected chooseCueAction(index: number, action: CueAction): void {
-    this.pendingTrigger.set(null);
-    if (action === CueAction.Remove) {
-      this.requestCueRemoval();
-    } else if (action === CueAction.Earlier || action === CueAction.Later) {
-      this.arrangeCue(index, action === CueAction.Earlier ? -1 : 1);
-    } else {
-      this.pendingRemoval.set(false);
-      this.workspace.clear();
-      this.panel.set(action);
-      this.workspace.focusPanel();
+  protected openPanel(panel: EditorPanel): void {
+    if (this.disabled()) return;
+    if (this.panel() === panel) {
+      this.closePanel();
+      return;
     }
+    this.pendingRemoval.set(false);
+    this.pendingTrigger.set(null);
+    this.workspace.clear();
+    this.panel.set(panel);
+    this.workspace.focusPanel();
   }
+
+  protected moveCue(offset: -1 | 1): void {
+    if (this.disabled()) return;
+    this.arrangeCue(this.workspace.activeCue(), offset);
+    this.workspace.focusNavigation(this.workspace.activeCue());
+  }
+
   protected requestCueRemoval(): void {
     if (this.disabled() || !this.active()) return;
     this.pendingTrigger.set(null);
@@ -264,7 +248,7 @@ export class EffectProgramEditor {
     if (index >= 0) this.activateCue(index);
     this.workspace.clear();
     this.panel.set(panel);
-    this.workspace.focusInvalidCue(panel === CueAction.Program ? -1 : index);
+    this.workspace.focusInvalidCue(panel === EditorPanel.Program ? -1 : index);
   }
   protected group(node: ProgramObject): (typeof TimelineGroups)[number] | undefined {
     return TimelineGroups.find((group) => Object.hasOwn(node, group));
@@ -275,18 +259,27 @@ export class EffectProgramEditor {
       (Object.hasOwn(node, 'waitMs') ? TimelineKind.Wait : this.value(node['op']))
     );
   }
-  protected options(trigger: string, t: (key: string) => string): Array<SelectItem> {
+  protected options(trigger: string, t: (key: string) => string): Array<EffectPickerItem> {
     return [
       ...(trigger === EffectTrigger.Assignment
         ? []
         : [
-            { value: TimelineKind.Sequence, label: t('sequence') },
-            { value: TimelineKind.Parallel, label: t('parallel') },
-            { value: TimelineKind.Wait, label: t('wait') },
+            {
+              value: TimelineKind.Sequence,
+              label: t('sequence'),
+              description: t('picker.sequenceHelp'),
+            },
+            {
+              value: TimelineKind.Parallel,
+              label: t('parallel'),
+              description: t('picker.parallelHelp'),
+            },
+            { value: TimelineKind.Wait, label: t('wait'), description: t('picker.waitHelp') },
           ]),
       ...(this.variants()[trigger] ?? []).map(({ id }) => ({
         value: id,
         label: this.label('operations.' + id.replace('.', '_'), id, t),
+        description: this.label('operationHelp.' + id.replace('.', '_'), '', t),
       })),
     ];
   }
@@ -398,7 +391,7 @@ export class EffectProgramEditor {
     if (kind === TimelineKind.Sequence || kind === TimelineKind.Parallel) return t(kind);
     return this.label('operations.' + kind.replace('.', '_'), kind, t);
   }
-  protected timelineActions(trigger: string, t: (key: string) => string): Array<SelectItem> {
+  protected timelineActions(trigger: string, t: (key: string) => string): Array<EffectPickerItem> {
     return this.options(trigger, t).filter(
       ({ value }) => value !== TimelineKind.Sequence && value !== TimelineKind.Parallel,
     );

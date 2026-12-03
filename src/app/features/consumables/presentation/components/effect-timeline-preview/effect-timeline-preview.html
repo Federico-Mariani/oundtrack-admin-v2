@@ -2,7 +2,7 @@
   *transloco="let t; prefix: 'consumables.timeline'"
   class="min-w-0 overflow-hidden rounded-lg border bg-background"
 >
-  <div class="flex flex-wrap items-center justify-between gap-3 px-4 pt-4">
+  <div class="flex flex-wrap items-center justify-between gap-4 px-5 pt-5 sm:px-6 sm:pt-6">
     <div class="min-w-0">
       <p class="text-sm font-semibold">{{ t('preview.title') }}</p>
       <p class="text-xs text-muted-foreground">{{ t('preview.help') }}</p>
@@ -23,12 +23,12 @@
       </div>
     }
   </div>
-  <div class="px-4 pt-3"><ng-content select="[timelineActions]" /></div>
+  <div class="px-5 pt-4 sm:px-6"><ng-content select="[timelineActions]" /></div>
   <ng-template #clipMenu let-path="path" let-start="start">
     <app-action-menu [items]="clipActions(t)" (selected)="chooseClipAction($event, path, start)" />
   </ng-template>
   @if (view().rails.length) {
-    <div class="space-y-2 p-4">
+    <div class="space-y-3 p-5 sm:p-6">
       <div class="relative">
         <input
           type="range"
@@ -156,7 +156,7 @@
       </ul>
     </div>
   } @else {
-    <p class="m-4 rounded-md border border-dashed p-4 text-sm text-muted-foreground">
+    <p class="m-5 rounded-md border border-dashed p-5 sm:m-6 text-sm text-muted-foreground">
       {{ t('preview.empty') }}
     </p>
   }

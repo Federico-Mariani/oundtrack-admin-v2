@@ -18,10 +18,14 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import type { SelectItem } from '@shared/interfaces/select-item';
 import { TextInput } from '@shared/ui/text-input/text-input';
 
+export interface EffectPickerItem extends SelectItem {
+  readonly description?: string;
+}
+
 interface EffectGroup {
   readonly key: string;
   readonly label: string;
-  readonly items: ReadonlyArray<SelectItem>;
+  readonly items: ReadonlyArray<EffectPickerItem>;
 }
 
 function searchable(value: string): string {
@@ -41,7 +45,7 @@ function searchable(value: string): string {
 })
 export class EffectPicker {
   private static nextId = 0;
-  readonly items = input.required<ReadonlyArray<SelectItem>>();
+  readonly items = input.required<ReadonlyArray<EffectPickerItem>>();
   readonly addLabel = input.required<string>();
   readonly closeLabel = input.required<string>();
   readonly searchLabel = input.required<string>();
@@ -69,13 +73,16 @@ export class EffectPicker {
         item,
         key,
         category,
-        text: searchable([item.label, category, item.value].join(' ')),
+        text: searchable([item.label, item.description, category, item.value].join(' ')),
       };
     });
   });
   protected readonly groups = computed<ReadonlyArray<EffectGroup>>(() => {
     const tokens = searchable(this.query().trim()).split(/\s+/u).filter(Boolean);
-    const groups = new Map<string, { key: string; label: string; items: Array<SelectItem> }>();
+    const groups = new Map<
+      string,
+      { key: string; label: string; items: Array<EffectPickerItem> }
+    >();
     for (const { item, key, category, text } of this.catalog()) {
       if (!tokens.every((token) => text.includes(token))) continue;
       const group = groups.get(key);
@@ -120,7 +127,7 @@ export class EffectPicker {
     if (groups.length === 1 && group?.items.length === 1 && item) this.pick(item);
   }
 
-  protected pick(item: SelectItem): void {
+  protected pick(item: EffectPickerItem): void {
     if (this.disabled()) return;
     this.close(this.restoreFocusOnPick());
     this.picked.emit(item.value);

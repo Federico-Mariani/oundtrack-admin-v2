@@ -21,7 +21,8 @@
   </div>
   @for (tab of tabs(); track tab.value()) {
     <div
-      class="min-w-0 rounded-b-lg border border-t-0 border-border bg-popover p-4 sm:p-6"
+      class="min-w-0 rounded-b-lg border border-t-0 border-border bg-popover"
+      [class]="comfortable() ? 'p-5 sm:p-8' : 'p-4 sm:p-6'"
       [hlmTabsContent]="tab.value()"
     >
       <ng-container [ngTemplateOutlet]="tab.template" />

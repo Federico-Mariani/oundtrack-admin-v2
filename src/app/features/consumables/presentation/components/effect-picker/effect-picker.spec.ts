@@ -47,6 +47,25 @@ describe('Effect picker', () => {
     expect(root.querySelector('[role="status"]')?.textContent).toContain('Nessun effetto');
   });
 
+  it('searches the plain-language effect description and announces it on the result', async () => {
+    const { fixture, root, fill } = await setup();
+    fixture.componentRef.setInput('items', [
+      {
+        value: 'audio.lowPass',
+        label: 'Filtro passa-basso',
+        description: 'Rende il brano ovattato.',
+      },
+    ]);
+    await fixture.whenStable();
+    await fill('ovattato');
+    const result = root.querySelector<HTMLButtonElement>('[role="group"] button')!;
+    const description = result.getAttribute('aria-describedby');
+    expect(result.getAttribute('aria-label')).toBe('Filtro passa-basso');
+    expect(root.ownerDocument.getElementById(description ?? '')?.textContent.trim()).toBe(
+      'Rende il brano ovattato.',
+    );
+  });
+
   it('does not submit the enclosing form on Enter and picks a unique result', async () => {
     const { fixture, root, trigger, search, picked, fill } = await setup();
     const enter = () =>

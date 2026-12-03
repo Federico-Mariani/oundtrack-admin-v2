@@ -12,5 +12,6 @@ import { TabContent } from './tab-content';
 export class Tabs {
   readonly value = model.required<string>();
   readonly label = input.required<string>();
+  readonly comfortable = input(false);
   protected readonly tabs = contentChildren(TabContent);
 }

@@ -12,7 +12,7 @@
     "archive": "Archive consumable"
   },
   "descriptions": {
-    "create": "Set up the effects, offer and translations, then save them together.",
+    "create": "A consumable is a game item that can change a match, for example by altering the audio or hiding a hint. Set when it applies, how players buy it, and what they will read.",
     "edit": "Update the effects, offer and translations. Existing orders keep their original terms.",
     "icon": "Upload, replace or detach the shop icon.",
     "archive": "Check the item before confirming."

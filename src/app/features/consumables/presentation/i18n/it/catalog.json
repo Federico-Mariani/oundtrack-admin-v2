@@ -12,7 +12,7 @@
     "archive": "Archivia consumabile"
   },
   "descriptions": {
-    "create": "Imposta effetti, offerta e traduzioni, poi salva tutto insieme.",
+    "create": "Un consumabile è un articolo di gioco che può modificare una partita, per esempio cambiando l’audio o nascondendo un indizio. Imposta quando agisce, come si acquista e cosa leggeranno i giocatori.",
     "edit": "Modifica effetti, offerta e traduzioni. Gli ordini già emessi mantengono le condizioni originali.",
     "icon": "Carica, sostituisci o rimuovi l’icona del negozio.",
     "archive": "Controlla l’articolo prima di confermare."

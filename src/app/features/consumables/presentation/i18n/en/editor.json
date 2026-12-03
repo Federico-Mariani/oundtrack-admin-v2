@@ -1,11 +1,11 @@
 {
-  "identity": "Identity",
-  "identityHelp": "Choose a permanent identifier. The code cannot be changed after creation.",
+  "identity": "Internal code",
+  "identityHelp": "This identifies the consumable in the catalog. Players do not see it, and you cannot change it after creation.",
   "code": "Unique code",
   "codeHelp": "2–64 characters. Start with a lowercase letter; numbers and underscores are allowed.",
   "codeExample": "e.g. low_pass_filter",
   "offer": "Shop offer",
-  "offerHelp": "Lower position numbers appear first. Drafts are not visible in the shop.",
+  "offerHelp": "Set the price in coins and the position in the shop: lower numbers appear first. Choose Draft to save the item without making it available for purchase.",
   "price": "Price in coins",
   "order": "Position in the shop",
   "rarity": "Rarity",
@@ -13,12 +13,12 @@
   "availability": "Availability window",
   "start": "Available from",
   "end": "Available until",
-  "windowHelp": "Local time ({{zone}}). Leave blank for no limit. The end time is exclusive.",
+  "windowHelp": "Choose when the item can be purchased. Leave either date blank for no limit. The offer stops at the end time. Time zone: {{zone}}.",
   "english": "English · required",
-  "englishHelp": "Used when a translation is unavailable.",
+  "englishHelp": "English is shown when a translation is missing.",
   "englishNameExample": "e.g. Muffled Sound",
   "italian": "Italian · optional",
-  "italianHelp": "Fill in both fields or leave them blank to use English.",
+  "italianHelp": "Fill in both the name and description, or leave both blank to display the English text.",
   "italianNameExample": "e.g. Suono ovattato",
   "name": "Name shown to players",
   "description": "Effect description for players",
@@ -49,5 +49,6 @@
     "offer": "Offer",
     "languages": "Translations",
     "invalid": "Needs attention"
-  }
+  },
+  "playerCopyHelp": "Write a short name and explain what players will notice. For example: “The soundtrack sounds muffled for 3 seconds.”"
 }

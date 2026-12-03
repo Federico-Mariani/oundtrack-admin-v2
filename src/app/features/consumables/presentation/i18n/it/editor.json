@@ -1,11 +1,11 @@
 {
-  "identity": "Identità",
-  "identityHelp": "Scegli un identificativo permanente. Il codice non si può cambiare dopo la creazione.",
+  "identity": "Codice interno",
+  "identityHelp": "Serve a riconoscere il consumabile nel catalogo. Non viene mostrato ai giocatori e non si può cambiare dopo la creazione.",
   "code": "Codice univoco",
   "codeHelp": "Da 2 a 64 caratteri. Inizia con una lettera minuscola; sono ammessi numeri e trattini bassi.",
   "codeExample": "es. filtro_passa_basso",
   "offer": "Offerta nel negozio",
-  "offerHelp": "I numeri più bassi compaiono prima. Le bozze non sono visibili nel negozio.",
+  "offerHelp": "Imposta quante monete costa e dove compare nel negozio: i numeri più bassi vengono mostrati prima. Usa Bozza per salvarlo senza renderlo acquistabile.",
   "price": "Prezzo in monete",
   "order": "Posizione nel negozio",
   "rarity": "Rarità",
@@ -13,12 +13,12 @@
   "availability": "Periodo di disponibilità",
   "start": "Inizio disponibilità",
   "end": "Fine disponibilità",
-  "windowHelp": "Orari locali ({{zone}}). Lascia vuoto per non impostare un limite. La fine è esclusa.",
+  "windowHelp": "Scegli quando può essere acquistato. Lascia vuota una data se non vuoi un limite. All’orario di fine l’offerta smette di essere acquistabile. Fuso orario: {{zone}}.",
   "english": "Inglese · obbligatorio",
-  "englishHelp": "Si usa quando una traduzione non è disponibile.",
+  "englishHelp": "L’inglese è il testo di riserva quando manca una traduzione.",
   "englishNameExample": "es. Muffled Sound",
   "italian": "Italiano · facoltativo",
-  "italianHelp": "Compila entrambi i campi o lasciali vuoti per usare l’inglese.",
+  "italianHelp": "Compila nome e descrizione oppure lascia entrambi vuoti: verrà mostrato il testo in inglese.",
   "italianNameExample": "es. Suono ovattato",
   "name": "Nome mostrato ai giocatori",
   "description": "Descrizione dell’effetto per i giocatori",
@@ -49,5 +49,6 @@
     "offer": "Offerta",
     "languages": "Traduzioni",
     "invalid": "Da correggere"
-  }
+  },
+  "playerCopyHelp": "Scrivi un nome breve e spiega cosa noterà chi gioca. Per esempio: «La colonna sonora si sente ovattata per 3 secondi»."
 }
