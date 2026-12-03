@@ -175,14 +175,15 @@ infrastructure → domain / application ports
 I confini sono **vincoli**, non suggerimenti: sono verificati da ESLint (`eslint.config.mjs` + `eslint/*.mjs`). Le
 regole dettagliate e vincolanti vivono in `.junie/rules/`:
 
-| File                                 | Ambito                                                 |
-| ------------------------------------ | ------------------------------------------------------ |
-| `.junie/rules/architecture.md`       | Layer, regola delle dipendenze, public API, alias      |
-| `.junie/rules/ngrx.md`               | Convenzioni NgRx, facades, request state, concorrenza  |
-| `.junie/rules/angular-typescript.md` | API Angular moderne, TypeScript strict, organizzazione |
-| `.junie/rules/routing.md`            | Routing feature-owned: path, navigazione, guard, lazy  |
-| `.junie/rules/testing.md`            | Cosa testare, dove e come                              |
-| `.junie/rules/quality-gates.md`      | Comandi che devono passare prima di chiudere un task   |
+| File                                                       | Ambito                                                          |
+| ---------------------------------------------------------- | --------------------------------------------------------------- |
+| `.junie/rules/architecture.md`                             | Layer, regola delle dipendenze, public API, alias               |
+| `.junie/rules/ngrx.md`                                     | Convenzioni NgRx, facades, request state, concorrenza           |
+| `.junie/rules/angular-typescript.md`                       | API Angular moderne, TypeScript strict, organizzazione          |
+| `.junie/rules/routing.md`                                  | Routing feature-owned: path, navigazione, guard, lazy           |
+| `.junie/rules/testing.md`                                  | Cosa testare, dove e come                                       |
+| [Interfacce della dashboard](.junie/rules/dashboard-ui.md) | Layout, spaziature, componenti, accessibilità e verifica visiva |
+| `.junie/rules/quality-gates.md`                            | Comandi che devono passare prima di chiudere un task            |
 
 ## Struttura del progetto
 
@@ -256,3 +257,7 @@ La generazione della sessione cambia durante login, logout, ripristino e scadenz
 Un refresh token scaduto, un rinnovo rifiutato con 401/403 o un secondo 401 sul token aggiornato fanno scadere la sessione. Il layout protetto rimanda al login. Errori di rete e del server propagano l'errore senza cancellare la sessione; una richiesta successiva può tentare nuovamente. Al riavvio, una sessione con refresh token ancora valido viene ripristinata anche se l'access token è scaduto.
 
 I test di integrazione usano store ed effect reali con backend HTTP simulato e coprono concorrenza, rotazione, persistenza, replay, errori e logout durante il rinnovo. Il coordinamento riguarda la singola istanza dell'applicazione, non schede browser diverse.
+
+## Economia del gioco
+
+La [guida ai consumabili e alle operazioni sulle monete](docs/consumables-economy.md) descrive il catalogo, i caricamenti delle icone, i rimborsi e la riconciliazione dei portafogli.

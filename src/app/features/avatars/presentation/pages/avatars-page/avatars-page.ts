@@ -1,3 +1,4 @@
+import { PageHeader } from '@shared/ui/page-header/page-header';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,8 +8,8 @@ import {
 } from '@angular/core';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideUserRound, lucidePlus, lucideRefreshCw } from '@ng-icons/lucide';
+import { provideIcons } from '@ng-icons/core';
+import { lucideUserRound, lucidePlus } from '@ng-icons/lucide';
 import { NotificationService } from '@app/core/notifications/notification.service';
 import { Button } from '@shared/ui/button/button';
 import { ModalService } from '@shared/ui/modal/modal.service';
@@ -19,8 +20,8 @@ import { AvatarsTable } from '../../components/avatars-table/avatars-table';
 @Component({
   selector: 'app-avatars-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, NgIcon, Button, AvatarsTable],
-  providers: [provideIcons({ lucideUserRound, lucidePlus, lucideRefreshCw })],
+  imports: [PageHeader, TranslocoDirective, Button, AvatarsTable],
+  providers: [provideIcons({ lucideUserRound, lucidePlus })],
   templateUrl: './avatars-page.html',
 })
 export class AvatarsPage {

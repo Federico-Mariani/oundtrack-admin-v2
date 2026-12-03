@@ -14,11 +14,12 @@ export class TextInput {
   private static nextId = 0;
   readonly formField = input.required<Field<string>>();
   readonly label = input<string>();
+  readonly ariaLabel = input<string>();
   readonly hint = input('');
   readonly comfortable = input(false);
   readonly messages = input<ReadonlyArray<string>>([]);
   readonly placeholder = input('');
-  readonly type = input<'text' | 'search'>('text');
+  readonly type = input<'text' | 'search' | 'datetime-local'>('text');
   readonly inputMode = input<'text' | 'numeric' | 'search'>('text');
   protected readonly id = `text-input-${String(TextInput.nextId++)}`;
   protected readonly errors = computed(() => {

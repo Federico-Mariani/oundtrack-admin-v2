@@ -13,12 +13,19 @@
     "createOne": "Create one"
   },
   "tvSeries": {
-    "label": "Tv series",
+    "label": "TV series",
     "all": "All",
     "createOne": "Create one"
   },
   "logout": "Log out",
   "navigation": "Main navigation",
   "toggleSection": "Toggle {{section}} menu",
-  "avatars": "Avatars"
+  "avatars": "Avatars",
+  "economy": "Economy",
+  "consumables": "Consumables",
+  "economyOperations": "Coin operations",
+  "toggleSidebar": "Toggle navigation",
+  "language": "Dashboard language",
+  "useDarkTheme": "Use dark theme",
+  "useLightTheme": "Use light theme"
 }

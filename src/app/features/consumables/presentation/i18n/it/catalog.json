@@ -1,0 +1,47 @@
+{
+  "title": "Consumabili",
+  "description": "Gestisci gli articoli del negozio, i loro effetti e i periodi di disponibilità.",
+  "retry": "Riprova",
+  "search": "Cerca nel catalogo",
+  "searchHint": "Nome, codice o ID",
+  "loadFailed": "Impossibile caricare il catalogo.",
+  "titles": {
+    "create": "Nuovo consumabile",
+    "edit": "Dettaglio consumabile",
+    "icon": "Icona del consumabile",
+    "archive": "Archivia consumabile"
+  },
+  "descriptions": {
+    "create": "Prepara nome, descrizione e immagine. Poi definisci i dati tecnici e costruisci la timeline degli effetti.",
+    "edit": "Modifica effetti, offerta e traduzioni. Gli ordini già emessi mantengono le condizioni originali.",
+    "icon": "Carica, sostituisci o rimuovi l’icona del negozio.",
+    "archive": "Controlla l’articolo prima di confermare."
+  },
+  "loading": "Caricamento dei dati…",
+  "revision": "Revisione {{version}}",
+  "created": "Creato il",
+  "updated": "Ultima modifica",
+  "cancel": "Annulla",
+  "stale": "Il server ha rifiutato la revisione. Il modulo conserva le tue modifiche. Ricaricando sostituirai la bozza con i dati più recenti.",
+  "reloadRevision": "Scarta la bozza e ricarica",
+  "duplicate": "Il codice potrebbe essere già utilizzato. Controlla il catalogo prima di riprovare.",
+  "unsupported": "Non è disponibile una definizione di effetto compatibile. Aggiorna il registro o verifica la versione dell’Admin.",
+  "changeFailed": "Operazione non riuscita. Consulta i dettagli nella finestra.",
+  "archive": "Conferma archiviazione",
+  "archiveWarning": "L’archiviazione è definitiva. L’articolo non sarà più acquistabile e il codice resterà riservato. Le unità già acquistate rimarranno utilizzabili.",
+  "saved": {
+    "create": "Consumabile creato.",
+    "edit": "Modifiche salvate.",
+    "icon": "Icona aggiornata.",
+    "archive": "Consumabile archiviato."
+  },
+  "record": "Dati del catalogo",
+  "identifier": "ID consumabile",
+  "versions": "Schema {{schema}} · Protocollo {{protocol}}",
+  "artwork": {
+    "savedItem": "Consumabile salvato. Ora viene associata l’immagine scelta.",
+    "failed": "Il consumabile è stato creato, ma l’immagine non è stata associata. Puoi riprovare senza creare un duplicato.",
+    "retry": "Riprova il caricamento",
+    "finishWithout": "Chiudi senza immagine"
+  }
+}

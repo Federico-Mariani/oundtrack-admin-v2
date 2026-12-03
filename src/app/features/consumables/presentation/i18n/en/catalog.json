@@ -1,0 +1,47 @@
+{
+  "title": "Consumables",
+  "description": "Manage shop items, their effects and offer windows.",
+  "retry": "Try again",
+  "search": "Search catalog",
+  "searchHint": "Name, code or ID",
+  "loadFailed": "Could not load the catalog.",
+  "titles": {
+    "create": "New consumable",
+    "edit": "Consumable details",
+    "icon": "Consumable icon",
+    "archive": "Archive consumable"
+  },
+  "descriptions": {
+    "create": "Start with the name, description and image. Then set the technical details and build the effect timeline.",
+    "edit": "Update the effects, offer and translations. Existing orders keep their original terms.",
+    "icon": "Upload, replace or detach the shop icon.",
+    "archive": "Check the item before confirming."
+  },
+  "loading": "Loading details…",
+  "revision": "Revision {{version}}",
+  "created": "Created",
+  "updated": "Last updated",
+  "cancel": "Cancel",
+  "stale": "The server rejected this revision. Your draft is still here. Reloading will replace it with the latest saved data.",
+  "reloadRevision": "Discard draft and reload",
+  "duplicate": "This code may already be in use. Check the catalog before trying again.",
+  "unsupported": "No compatible effect definition is available. Refresh the registry or check the Admin version.",
+  "changeFailed": "Operation failed. See the details in the dialog.",
+  "archive": "Confirm archive",
+  "archiveWarning": "Archiving is permanent. The item can no longer be purchased and its code remains reserved. Previously purchased units can still be used.",
+  "saved": {
+    "create": "Consumable created.",
+    "edit": "Changes saved.",
+    "icon": "Icon updated.",
+    "archive": "Consumable archived."
+  },
+  "record": "Catalog record",
+  "identifier": "Consumable ID",
+  "versions": "Schema {{schema}} · Protocol {{protocol}}",
+  "artwork": {
+    "savedItem": "Consumable saved. The selected image is being attached.",
+    "failed": "The consumable was created, but the image could not be attached. You can retry without creating a duplicate.",
+    "retry": "Retry image upload",
+    "finishWithout": "Close without an image"
+  }
+}

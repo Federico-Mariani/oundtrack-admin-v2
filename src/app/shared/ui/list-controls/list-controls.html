@@ -2,7 +2,8 @@
   <app-text-input
     class="min-w-0 max-w-64 flex-1"
     [formField]="search()"
-    [placeholder]="t('search')"
+    [ariaLabel]="searchLabel() ?? t('search')"
+    [placeholder]="searchPlaceholder() ?? t('search')"
     type="search"
     inputMode="search"
   />

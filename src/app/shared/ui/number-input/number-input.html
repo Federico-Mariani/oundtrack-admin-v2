@@ -1,8 +1,14 @@
-<div class="space-y-1">
-  <label class="block text-xs font-medium text-muted-foreground" [for]="id">{{ label() }}</label>
+<div [class]="comfortable() ? 'space-y-2.5' : 'space-y-1'">
+  <label
+    class="block font-medium"
+    [class]="comfortable() ? 'text-sm' : 'text-xs text-muted-foreground'"
+    [for]="id"
+    >{{ label() }}</label
+  >
   <input
     hlmInput
-    class="h-9 w-full"
+    class="w-full min-w-0"
+    [class]="comfortable() ? 'h-11' : 'h-9'"
     type="number"
     inputmode="numeric"
     step="1"

@@ -1,5 +1,6 @@
 import type { Signal, WritableSignal } from '@angular/core';
 export interface ImageSelectionControl {
+  readonly accept: string;
   readonly fileKey: Signal<string | null>;
   readonly name: Signal<string>;
   readonly size: Signal<string>;

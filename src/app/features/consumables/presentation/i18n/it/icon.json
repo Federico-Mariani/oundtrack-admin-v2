@@ -1,0 +1,29 @@
+{
+  "image": {
+    "title": "Nuova icona",
+    "shared": "Scegli un file PNG o WebP. L’icona verrà associata solo dopo la verifica del server.",
+    "preview": "Anteprima della nuova icona",
+    "removeSelection": "Rimuovi il file selezionato",
+    "replace": "Trascina qui la nuova icona",
+    "drop": "Trascina qui l’icona",
+    "formats": "Un file PNG o WebP, massimo 2 MiB.",
+    "browse": "Seleziona il file",
+    "checking": "Verifica dell’immagine…",
+    "invalid": "Scegli un PNG o WebP valido, di massimo 2 MiB.",
+    "single": "Seleziona un solo file.",
+    "required": "Seleziona un’icona."
+  },
+  "imageUnavailable": "Anteprima non disponibile",
+  "current": "Chiave dell’icona attuale",
+  "upload": "Salva icona",
+  "detach": "Rimuovi l’icona attuale",
+  "confirmDetach": "Conferma rimozione",
+  "detachPrompt": "Vuoi scollegare l’icona attuale da questo consumabile?",
+  "back": "Mantieni icona",
+  "cancel": "Chiudi",
+  "phases": {
+    "preparing": "Preparazione caricamento…",
+    "uploading": "Caricamento file…",
+    "confirming": "Verifica e conferma…"
+  }
+}

@@ -14,8 +14,10 @@
     [id]="id"
     [formField]="formField()"
     [type]="type()"
+    [attr.step]="type() === 'datetime-local' ? 'any' : null"
     [attr.inputmode]="inputMode()"
     [placeholder]="placeholder()"
+    [attr.aria-label]="ariaLabel()"
     [attr.aria-invalid]="errors().length > 0"
     [attr.aria-describedby]="
       (hint() ? id + '-hint ' : '') + (errors().length ? id + '-errors' : '')

@@ -20,7 +20,8 @@ A task that modifies code is **not complete** until every applicable command bel
 2. `npm run lint:fix` then `npm run format`.
 3. `npm run quality`.
 4. `npm test` and `npm run build` when the change touches runtime code, tests or configuration.
-5. Report the real results. Never declare success with a failing command.
+5. For UI changes, complete the [dashboard UI review](dashboard-ui.md#before-submitting-a-ui-change) in the running app. Lint, type checks and tests cannot verify visual consistency.
+6. Report the real results. Never declare success with a failing command.
 
 ## ESLint policy
 

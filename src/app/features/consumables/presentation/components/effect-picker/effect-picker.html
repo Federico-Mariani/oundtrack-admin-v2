@@ -1,0 +1,79 @@
+@if (!embedded()) {
+  <button
+    #trigger
+    hlmBtn
+    type="button"
+    variant="outline"
+    size="sm"
+    [disabled]="disabled()"
+    [attr.aria-invalid]="invalid() || null"
+    [class.border-destructive]="invalid()"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="open() ? id : null"
+    (click)="toggle()"
+  >
+    <ng-icon [name]="open() ? 'lucideX' : 'lucidePlus'" aria-hidden="true" />
+    {{ open() ? closeLabel() : addLabel() }}
+  </button>
+}
+
+@if (open() || embedded()) {
+  <div
+    [id]="id"
+    class="@container/picker min-w-0 space-y-4"
+    [class]="embedded() ? '' : 'mt-3 rounded-lg border bg-background p-4 sm:p-5'"
+  >
+    <div #search>
+      <app-text-input
+        [formField]="searchField"
+        [label]="searchLabel()"
+        type="search"
+        inputMode="search"
+        (keydown.arrowdown)="focusFirstResult($event)"
+        (keydown.enter)="pickFromSearch($event)"
+      />
+    </div>
+    <div #results class="max-h-64 space-y-3 overflow-y-auto pe-1">
+      @for (group of groups(); track group.key) {
+        <div role="group" [attr.aria-label]="group.label" class="space-y-1">
+          <p aria-hidden="true" class="px-2 text-xs font-medium text-muted-foreground">
+            {{ group.label }}
+          </p>
+          <div class="@sm/picker:grid-cols-2 grid gap-1">
+            @for (item of group.items; track item.value) {
+              <button
+                hlmBtn
+                type="button"
+                variant="ghost"
+                class="h-auto min-h-10 min-w-0 items-start justify-start gap-2 px-3 py-2 text-start whitespace-normal"
+                [disabled]="disabled()"
+                [attr.aria-label]="item.label"
+                [attr.aria-describedby]="item.description ? id + '-' + item.value : null"
+                (click)="pick(item)"
+              >
+                <ng-icon
+                  [name]="icon(item.value)"
+                  class="mt-0.5 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <span class="min-w-0 space-y-1">
+                  <span class="block font-medium">{{ item.label }}</span>
+                  @if (item.description) {
+                    <span
+                      [id]="id + '-' + item.value"
+                      class="block text-xs leading-relaxed text-muted-foreground"
+                    >
+                      {{ item.description }}
+                    </span>
+                  }
+                </span>
+              </button>
+            }
+          </div>
+        </div>
+      } @empty {
+        <p role="status" class="px-2 py-2 text-sm text-muted-foreground">{{ emptyLabel() }}</p>
+      }
+    </div>
+  </div>
+}

@@ -1,0 +1,44 @@
+<app-form-panel
+  *transloco="let t; prefix: 'consumables.operations'"
+  [title]="t('wallet')"
+  [description]="t('walletHelp')"
+>
+  <form novalidate appFocusInvalidOnSubmit class="grid gap-5" (submit)="verify($event)">
+    <app-text-input
+      [comfortable]="true"
+      [label]="t('userId')"
+      [formField]="fields.id"
+      [messages]="submitted() && !id() ? [t('invalidId')] : []"
+    />
+    <app-button
+      type="submit"
+      buttonClass="h-11 w-full"
+      [text]="t('verify')"
+      [loading]="request.isLoading() && requestedId() === id()"
+    />
+  </form>
+  @if (requestedId() === id()) {
+    @if (request.error(); as error) {
+      <p role="alert" class="text-sm text-destructive">
+        {{ error.message || (errorKey(error) | transloco) }}
+      </p>
+    }
+    @if (audit(); as a) {
+      <div role="status" class="grid gap-4">
+        <h3 class="font-semibold" [class.text-destructive]="!a.reconciled">
+          {{ t(a.reconciled ? 'matched' : 'discrepancy') }}
+        </h3>
+        @if (!a.reconciled) {
+          <p class="text-sm">{{ t('blocked') }}</p>
+        }
+        <app-detail-list
+          [entries]="[
+            { label: t('balance'), value: format.integer(a.balance) },
+            { label: t('ledgerBalance'), value: format.integer(a.latestBalance) },
+            { label: t('ledgerSum'), value: format.integer(a.ledgerSum) },
+          ]"
+        />
+      </div>
+    }
+  }
+</app-form-panel>

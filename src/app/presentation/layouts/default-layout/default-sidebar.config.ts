@@ -1,3 +1,4 @@
+import { CONSUMABLES_NAVIGATION } from '@features/consumables';
 import { AVATARS_NAVIGATION } from '@features/avatars';
 import { MOVIES_NAVIGATION } from '@features/movies';
 import type { SidebarGroup } from '../../ui/sidebar/sidebar-group';
@@ -41,6 +42,24 @@ export const DEFAULT_SIDEBAR_GROUPS: ReadonlyArray<SidebarGroup> = [
         icon: 'lucideTv',
         commands: TV_SERIES_NAVIGATION.root(),
         exact: false,
+      },
+    ],
+  },
+  {
+    id: 'economy',
+    labelKey: 'sidebar.menu.economy',
+    items: [
+      {
+        id: 'consumables',
+        labelKey: 'sidebar.menu.consumables',
+        icon: 'lucidePackage',
+        commands: CONSUMABLES_NAVIGATION.root(),
+      },
+      {
+        id: 'economy-operations',
+        labelKey: 'sidebar.menu.economyOperations',
+        icon: 'lucideCoins',
+        commands: CONSUMABLES_NAVIGATION.operations(),
       },
     ],
   },

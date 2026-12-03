@@ -4,15 +4,16 @@ This is an Angular 22 application built with Clean Architecture, pragmatic DDD a
 NgRx Global Store (`createFeature` / `createActionGroup` / `createReducer` / functional
 effects / facades). The detailed, **mandatory** project rules live in `.junie/rules/`:
 
-| File                                 | Scope                                                     |
-| ------------------------------------ | --------------------------------------------------------- |
-| `.junie/rules/architecture.md`       | Layers, dependency rule, feature public API, aliases      |
-| `.junie/rules/ngrx.md`               | NgRx conventions, facades, request state, concurrency     |
-| `.junie/rules/angular-typescript.md` | Modern Angular APIs, strict TypeScript, file organization |
-| `.junie/rules/routing.md`            | Feature-owned routing: paths, navigation, guards, lazy    |
-| `.junie/rules/testing.md`            | What to test, where, and how                              |
-| `.junie/rules/i18n.md`               | Transloco i18n: feature-owned scopes, JSON, boundaries    |
-| `.junie/rules/quality-gates.md`      | Commands that must pass before a task is complete         |
+| File                                                | Scope                                                     |
+| --------------------------------------------------- | --------------------------------------------------------- |
+| `.junie/rules/architecture.md`                      | Layers, dependency rule, feature public API, aliases      |
+| `.junie/rules/ngrx.md`                              | NgRx conventions, facades, request state, concurrency     |
+| `.junie/rules/angular-typescript.md`                | Modern Angular APIs, strict TypeScript, file organization |
+| `.junie/rules/routing.md`                           | Feature-owned routing: paths, navigation, guards, lazy    |
+| `.junie/rules/testing.md`                           | What to test, where, and how                              |
+| `.junie/rules/i18n.md`                              | Transloco i18n: feature-owned scopes, JSON, boundaries    |
+| [Dashboard UI and UX](.junie/rules/dashboard-ui.md) | Visual consistency, spacing, interaction and review       |
+| `.junie/rules/quality-gates.md`                     | Commands that must pass before a task is complete         |
 
 ## Non-negotiables
 
@@ -40,11 +41,8 @@ of them fails because of your changes.
 
 ## Styling and pull requests
 
-- Use Tailwind utility classes for layout and visual styling. Create component CSS files only for specialized styling that needs dedicated CSS, such as browser-specific range-input pseudo-elements.
-- For every UI task, inspect and reuse existing app components first. Wrap Spartan primitives in focused, reusable app components under `shared/ui` before using new controls in feature templates.
-- Use readable section spacing and consistent padding in dialogs. Soundtrack forms use full-width primary and secondary actions, not compact buttons crowded into a corner.
-- File selection must support both keyboard-accessible browsing and drag and drop, with a dashed target, inline errors and a Spartan Attachment-based file summary. Keep file validation and upload workflows outside the reusable presentation control.
-- Do not add CSS/SCSS files or inline style blocks for ordinary UI work; use Tailwind classes. Dedicated CSS requires a concrete behavior that utilities cannot express.
+- Every new or changed Admin interface must follow the [dashboard UI and UX rules](.junie/rules/dashboard-ui.md). Use the nearest existing screen and shared components as the reference for layout, padding, typography, controls and interaction states. This applies to small edits and bug fixes as well as new features.
+- Use Tailwind utilities and the app’s reusable Spartan components. Review the rendered result as described in the [UI review checklist](.junie/rules/dashboard-ui.md#before-submitting-a-ui-change).
 - Write pull request titles and descriptions in English.
 
 ## State conventions

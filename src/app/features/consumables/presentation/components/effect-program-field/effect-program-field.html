@@ -1,0 +1,41 @@
+<ng-container *transloco="let t; prefix: 'consumables.timeline'">
+  @if (schema().enum || schema().type === 'boolean') {
+    <app-select
+      [items]="options(t)"
+      [ariaLabel]="label()"
+      [showLabel]="true"
+      [comfortable]="true"
+      [disabled]="disabled()"
+      [invalid]="invalid()"
+      [describedBy]="invalid() ? id + '-error' : undefined"
+      [value]="fieldValue()"
+      (valueChange)="select($event)"
+    />
+  } @else {
+    <label class="mb-2.5 block text-sm font-medium" [for]="id">{{ label() }}</label>
+    <input
+      hlmInput
+      [id]="id"
+      type="text"
+      [attr.inputmode]="numeric() ? 'decimal' : 'text'"
+      [forceInvalid]="invalid()"
+      [attr.aria-invalid]="invalid() || null"
+      [attr.aria-errormessage]="invalid() ? id + '-error' : null"
+      [attr.aria-describedby]="id + '-help' + (invalid() ? ' ' + id + '-error' : '')"
+      [disabled]="disabled()"
+      [value]="fieldValue()"
+      (input)="update($event)"
+      class="h-11 w-full"
+    />
+    <p [id]="id + '-help'" class="mt-1 text-xs text-muted-foreground">
+      @if (schema().type === 'array') {
+        {{ t('integerList') }}
+      } @else if (numeric() && readableRange()) {
+        {{ t('range', { min: schema().minimum ?? '−∞', max: schema().maximum ?? '∞' }) }}
+      }
+    </p>
+  }
+  @if (invalid()) {
+    <p [id]="id + '-error'" class="mt-1 text-xs text-destructive">{{ t('invalidField') }}</p>
+  }
+</ng-container>

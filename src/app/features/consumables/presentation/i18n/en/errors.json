@@ -1,0 +1,12 @@
+{
+  "network": "Connection failed. Try again.",
+  "bad-request": "Check the submitted values.",
+  "validation": "The data does not meet the server rules.",
+  "unauthorized": "Session expired. Sign in again.",
+  "forbidden": "You do not have permission for this operation.",
+  "not-found": "Resource not found. Check the identifier.",
+  "conflict": "The operation conflicts with the current state.",
+  "expired": "The upload expired. Start a new upload.",
+  "server": "The service is unavailable. Try again.",
+  "unknown": "The operation could not be completed."
+}

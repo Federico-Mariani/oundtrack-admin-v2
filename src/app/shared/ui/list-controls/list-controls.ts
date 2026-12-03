@@ -39,6 +39,8 @@ export class ListControls {
   private readonly viewContainerRef = inject(ViewContainerRef);
   readonly search = input.required<Field<string>>();
   readonly fields = input.required<ReadonlyArray<ListFilterField>>();
+  readonly searchLabel = input<string>();
+  readonly searchPlaceholder = input<string>();
   readonly activeCount = input(0);
   readonly resetFilters = output();
   private filtersRef: BrnDialogRef<void> | undefined;

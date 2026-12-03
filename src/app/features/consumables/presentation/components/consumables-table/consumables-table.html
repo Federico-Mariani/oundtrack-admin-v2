@@ -1,0 +1,26 @@
+<ng-container *transloco="let t; prefix: 'consumables.catalog'">
+  <ng-template #filters
+    ><app-list-controls
+      [search]="fields.query"
+      [searchLabel]="t('search')"
+      [searchPlaceholder]="t('searchHint')"
+      [fields]="filterFields()"
+      [activeCount]="activeCount()"
+      (resetFilters)="clearFilters()"
+  /></ng-template>
+  @if (columns().length) {
+    <app-data-table
+      [data]="rows()"
+      [columns]="columns()"
+      [getRowId]="rowId"
+      [remote]="remote()"
+      [caption]="t('title')"
+      [loading]="loading()"
+      [errorMessage]="error()"
+      [controls]="filters"
+      [showPagination]="false"
+      (retry)="retry.emit()"
+      (resetQuery)="clearFilters()"
+    />
+  }
+</ng-container>

@@ -1,0 +1,12 @@
+{
+  "network": "Connessione non riuscita. Riprova.",
+  "bad-request": "Controlla i valori inseriti.",
+  "validation": "I dati non rispettano i vincoli del server.",
+  "unauthorized": "Sessione scaduta. Accedi nuovamente.",
+  "forbidden": "Non hai i permessi per questa operazione.",
+  "not-found": "Risorsa non trovata. Verifica l’identificativo.",
+  "conflict": "Operazione in conflitto con lo stato attuale.",
+  "expired": "Il caricamento è scaduto. Avvia un nuovo caricamento.",
+  "server": "Il servizio non è disponibile. Riprova.",
+  "unknown": "Impossibile completare l’operazione."
+}

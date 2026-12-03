@@ -12,6 +12,7 @@ import type { SelectItem } from '@shared/interfaces/select-item';
 
 @Component({
   selector: 'app-select',
+  host: { class: 'block min-w-0' },
   templateUrl: './select.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
@@ -30,6 +31,8 @@ export class Select {
   protected readonly triggerId = `app-select-${String(Select.nextId++)}`;
   readonly items = input.required<Array<SelectItem>>();
   readonly disabled = input(false);
+  readonly comfortable = input(false);
+  readonly showLabel = input(false);
   readonly invalid = input(false);
   readonly describedBy = input<string>();
   readonly blurred = output();

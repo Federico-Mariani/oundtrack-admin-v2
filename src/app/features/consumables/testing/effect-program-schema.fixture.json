@@ -1,0 +1,730 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Oundtrack consumable program v2",
+  "type": "object",
+  "properties": {
+    "category": {
+      "enum": ["attack", "defense"]
+    },
+    "priority": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "cues": {
+      "type": "array",
+      "maxItems": 1024,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/cue"
+          },
+          {
+            "$ref": "#/$defs/assignmentCue"
+          }
+        ]
+      },
+      "minItems": 1
+    }
+  },
+  "required": ["category", "priority", "cues"],
+  "additionalProperties": false,
+  "$defs": {
+    "time": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740
+    },
+    "amount": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "hintType": {
+      "enum": ["actor", "year", "frame", "quote", "plot"]
+    },
+    "cue": {
+      "type": "object",
+      "properties": {
+        "trigger": {
+          "enum": ["round.started", "hint.unlocked"]
+        },
+        "when": {
+          "type": "object",
+          "properties": {
+            "hasPosters": {
+              "type": "boolean"
+            },
+            "hasHints": {
+              "type": "boolean"
+            },
+            "hintType": {
+              "$ref": "#/$defs/hintType"
+            },
+            "remainingAtMostMs": {
+              "$ref": "#/$defs/time"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "timeline": {
+          "$ref": "#/$defs/node"
+        },
+        "atMs": {
+          "$ref": "#/$defs/time"
+        }
+      },
+      "required": ["trigger", "timeline"],
+      "additionalProperties": false,
+      "if": {
+        "properties": {
+          "trigger": {
+            "const": "round.started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "when": {
+            "not": {
+              "required": ["hintType"]
+            }
+          }
+        }
+      }
+    },
+    "node": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "waitMs": {
+              "$ref": "#/$defs/time"
+            }
+          },
+          "required": ["waitMs"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "sequence": {
+              "type": "array",
+              "maxItems": 1024,
+              "items": {
+                "$ref": "#/$defs/node"
+              }
+            }
+          },
+          "required": ["sequence"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "parallel": {
+              "type": "array",
+              "maxItems": 1024,
+              "items": {
+                "$ref": "#/$defs/node"
+              }
+            }
+          },
+          "required": ["parallel"],
+          "additionalProperties": false
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "audio.gain"
+            },
+            "params": {
+              "$ref": "#/$defs/amountParams"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "audio.speed"
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 0.1,
+                  "maximum": 8
+                }
+              },
+              "required": ["value"],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "audio.tremolo"
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "depth": {
+                  "$ref": "#/$defs/amount"
+                },
+                "periodMs": {
+                  "$ref": "#/$defs/time",
+                  "minimum": 100
+                }
+              },
+              "required": ["depth", "periodMs"],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "poster.blur"
+            },
+            "params": {
+              "$ref": "#/$defs/amountParams"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "poster.mirror"
+            },
+            "params": {
+              "$ref": "#/$defs/flagParams"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "poster.opacity"
+            },
+            "params": {
+              "$ref": "#/$defs/amountParams"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "poster.desaturate"
+            },
+            "params": {
+              "$ref": "#/$defs/amountParams"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "poster.pixelate"
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "columns": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 256
+                }
+              },
+              "required": ["columns"],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "poster.crop"
+            },
+            "params": {
+              "$ref": "#/$defs/cropParams"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "poster.reveal"
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "steps": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 64
+                }
+              },
+              "required": ["steps"],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "hints.iconOpacity"
+            },
+            "params": {
+              "$ref": "#/$defs/amountParams"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "hints.imageBlur"
+            },
+            "params": {
+              "$ref": "#/$defs/amountParams"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "hints.maskWords"
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "hintType": {
+                  "enum": ["plot", "quote"]
+                },
+                "wordIndexes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 1024,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647
+                  }
+                }
+              },
+              "required": ["hintType", "wordIndexes"],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "hints.frameTiles"
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "rows": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8
+                },
+                "columns": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 8
+                }
+              },
+              "required": ["rows", "columns"],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "hints.actorCrop"
+            },
+            "params": {
+              "$ref": "#/$defs/cropParams"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "timer.hideDigits"
+            },
+            "params": {
+              "$ref": "#/$defs/flagParams"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "timer.hideProgress"
+            },
+            "params": {
+              "$ref": "#/$defs/flagParams"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "defense.protect"
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "group": {
+                  "enum": ["audio", "poster", "hints", "timer"]
+                }
+              },
+              "required": ["group"],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "defense.protectHint"
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "hintType": {
+                  "$ref": "#/$defs/hintType"
+                }
+              },
+              "required": ["hintType"],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "audio.lowPass"
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 10,
+                  "maximum": 8000
+                }
+              },
+              "required": ["value"],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "audio.highPass"
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": 10,
+                  "maximum": 8000
+                }
+              },
+              "required": ["value"],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "audio.telephone"
+            },
+            "params": {
+              "$ref": "#/$defs/flagParams"
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "audio.echo"
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "delayMs": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3000
+                },
+                "feedback": {
+                  "type": "number",
+                  "minimum": 0.001,
+                  "maximum": 0.99
+                },
+                "mix": {
+                  "$ref": "#/$defs/amount"
+                }
+              },
+              "required": ["delayMs", "feedback", "mix"],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "$ref": "#/$defs/operation",
+          "properties": {
+            "op": {
+              "const": "audio.pitch"
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "minimum": -12,
+                  "maximum": 12
+                }
+              },
+              "required": ["value"],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "choices.shuffle"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/time"
+            },
+            "params": {
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          },
+          "required": ["op", "durationMs", "params"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "choices.blackout"
+            },
+            "durationMs": {
+              "$ref": "#/$defs/time"
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "unlockAfterMs": {
+                  "$ref": "#/$defs/time"
+                },
+                "revealEveryMs": {
+                  "$ref": "#/$defs/time"
+                }
+              },
+              "required": ["unlockAfterMs", "revealEveryMs"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["op", "durationMs", "params"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "timer.shorten"
+            },
+            "durationMs": {
+              "const": 0
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "byMs": {
+                  "$ref": "#/$defs/time"
+                }
+              },
+              "required": ["byMs"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["op", "durationMs", "params"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "operation": {
+      "type": "object",
+      "properties": {
+        "op": {
+          "type": "string"
+        },
+        "durationMs": {
+          "$ref": "#/$defs/time"
+        },
+        "params": {
+          "type": "object"
+        }
+      },
+      "required": ["op", "durationMs", "params"],
+      "additionalProperties": false
+    },
+    "amountParams": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "$ref": "#/$defs/amount"
+        }
+      },
+      "required": ["value"],
+      "additionalProperties": false
+    },
+    "flagParams": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "cropParams": {
+      "type": "object",
+      "properties": {
+        "zoom": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 32
+        },
+        "x": {
+          "$ref": "#/$defs/amount"
+        },
+        "y": {
+          "$ref": "#/$defs/amount"
+        }
+      },
+      "required": ["zoom", "x", "y"],
+      "additionalProperties": false
+    },
+    "rule": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "choices.shuffle"
+            }
+          },
+          "required": ["op"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "choices.blackout"
+            },
+            "unlockAfterMs": {
+              "$ref": "#/$defs/time"
+            },
+            "revealEveryMs": {
+              "$ref": "#/$defs/time"
+            }
+          },
+          "required": ["op", "unlockAfterMs", "revealEveryMs"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "timer.shorten"
+            },
+            "byMs": {
+              "$ref": "#/$defs/time"
+            }
+          },
+          "required": ["op", "byMs"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "defense.clearAssignment"
+            },
+            "targetCode": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,63}$"
+            }
+          },
+          "required": ["op", "targetCode"],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "op": {
+              "const": "defense.shieldNext"
+            }
+          },
+          "required": ["op"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "assignmentCue": {
+      "type": "object",
+      "properties": {
+        "trigger": {
+          "const": "match.assigned"
+        },
+        "timeline": {
+          "$ref": "#/$defs/rule"
+        }
+      },
+      "required": ["trigger", "timeline"],
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,8 +1,7 @@
 <div class="min-w-0 space-y-1">
-  <span class="block text-xs font-medium text-muted-foreground" [class.sr-only]="hideLabel()">{{
-    label()
-  }}</span
-  ><app-select
+  <app-select
+    [showLabel]="!hideLabel()"
+    [comfortable]="comfortable()"
     [items]="items()"
     [disabled]="disabled() || formField()().disabled()"
     [invalid]="errors().length > 0"

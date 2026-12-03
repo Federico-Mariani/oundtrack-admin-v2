@@ -1,0 +1,29 @@
+{
+  "image": {
+    "title": "New icon",
+    "shared": "Choose a PNG or WebP file. The icon is attached only after server verification.",
+    "preview": "New icon preview",
+    "removeSelection": "Remove selected file",
+    "replace": "Drop a replacement icon here",
+    "drop": "Drop the icon here",
+    "formats": "One PNG or WebP file, up to 2 MiB.",
+    "browse": "Choose file",
+    "checking": "Checking image…",
+    "invalid": "Choose a valid PNG or WebP up to 2 MiB.",
+    "single": "Choose one file.",
+    "required": "Choose an icon."
+  },
+  "imageUnavailable": "Preview unavailable",
+  "current": "Current icon key",
+  "upload": "Save icon",
+  "detach": "Remove current icon",
+  "confirmDetach": "Confirm removal",
+  "detachPrompt": "Detach the current icon from this consumable?",
+  "back": "Keep icon",
+  "cancel": "Close",
+  "phases": {
+    "preparing": "Preparing upload…",
+    "uploading": "Uploading file…",
+    "confirming": "Verifying and confirming…"
+  }
+}

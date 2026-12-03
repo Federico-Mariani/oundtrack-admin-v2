@@ -4,7 +4,7 @@
   "home": "Home",
   "entities": "Entità",
   "gameCategories": {
-    "label": "Categories di gioco",
+    "label": "Categorie di gioco",
     "all": "Tutte"
   },
   "movies": {
@@ -13,12 +13,19 @@
     "createOne": "Creane uno"
   },
   "tvSeries": {
-    "label": "Serie tv",
+    "label": "Serie TV",
     "all": "Tutte",
     "createOne": "Creane una"
   },
   "logout": "Esci",
   "navigation": "Navigazione principale",
   "toggleSection": "Apri o chiudi il menu {{section}}",
-  "avatars": "Avatar"
+  "avatars": "Avatar",
+  "economy": "Economia",
+  "consumables": "Consumabili",
+  "economyOperations": "Operazioni monete",
+  "toggleSidebar": "Apri o chiudi la navigazione",
+  "language": "Lingua della dashboard",
+  "useDarkTheme": "Attiva il tema scuro",
+  "useLightTheme": "Attiva il tema chiaro"
 }

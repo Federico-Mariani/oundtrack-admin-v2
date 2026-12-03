@@ -1,8 +1,8 @@
 {
-  "title": "Serie tv",
-  "description": "Consulta e cerca la serie tv nel catalogo.",
+  "title": "Serie TV",
+  "description": "Consulta e cerca le serie TV nel catalogo.",
   "refresh": "Aggiorna",
-  "loadFailed": "Impossibile caricare la serie tv. Riprova.",
+  "loadFailed": "Impossibile caricare le serie TV. Riprova.",
   "copied": "Identificativo copiato.",
   "copyFailed": "Impossibile copiare l’identificativo.",
   "create": "Nuova serie TV"

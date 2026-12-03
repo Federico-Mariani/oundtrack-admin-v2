@@ -1,0 +1,263 @@
+<form
+  *transloco="let t; prefix: 'consumables.editor'"
+  novalidate
+  (submit)="submit($event)"
+  [attr.aria-busy]="busy()"
+  class="grid min-w-0 gap-5"
+>
+  <app-tabs
+    [comfortable]="true"
+    [label]="t('sections.label')"
+    [value]="section()"
+    (valueChange)="changeSection($event)"
+  >
+    <ng-template
+      [appTabContent]="sections.Languages"
+      [label]="creating() ? '1. ' + t('sections.languages') : t('sections.languages')"
+      [statusLabel]="invalidSections().has(sections.Languages) ? t('sections.invalid') : ''"
+    >
+      <div [attr.data-editor-section]="sections.Languages">
+        <h3 data-offer-step-heading tabindex="-1" class="sr-only">{{ t('sections.languages') }}</h3>
+        <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-9">
+          <p class="max-w-prose text-sm leading-relaxed text-muted-foreground">
+            {{ t('playerCopyHelp') }}
+          </p>
+          <div class="grid min-w-0 gap-9 lg:grid-cols-2">
+            <app-form-section [title]="t('english')" [description]="t('englishHelp')">
+              <app-text-input
+                [comfortable]="true"
+                [formField]="fields.englishName"
+                [label]="t('name')"
+                [placeholder]="t('englishNameExample')"
+                [messages]="messages('englishName', 'translations.0.name')"
+              />
+              <app-textarea
+                [formField]="fields.englishDescription"
+                [label]="t('description')"
+                [messages]="messages('englishDescription', 'translations.0.description')"
+              />
+            </app-form-section>
+            <app-form-section [title]="t('italian')" [description]="t('italianHelp')">
+              <app-text-input
+                [comfortable]="true"
+                [formField]="fields.italianName"
+                [label]="t('name')"
+                [placeholder]="t('italianNameExample')"
+                [messages]="messages('italianName', 'translations.1.name')"
+              />
+              <app-textarea
+                [formField]="fields.italianDescription"
+                [label]="t('description')"
+                [messages]="messages('italianDescription', 'translations.1.description')"
+              />
+            </app-form-section>
+          </div>
+          @if (artwork(); as image) {
+            <div class="space-y-3">
+              <p class="text-sm text-muted-foreground">{{ t('workflow.imageHelp') }}</p>
+              <app-image-upload-field
+                translationPrefix="consumables.icon"
+                previewClass="mx-auto aspect-square size-32 rounded-md bg-muted"
+                [selection]="image"
+                [required]="false"
+                [disabled]="busy() || blocked()"
+              />
+              @if (artworkInvalid()) {
+                <app-button
+                  data-artwork-recovery
+                  variant="outline"
+                  size="sm"
+                  [text]="t('workflow.discardImage')"
+                  [disabled]="busy() || blocked()"
+                  (click)="image.remove()"
+                />
+              }
+            </div>
+          }
+        </fieldset>
+      </div>
+    </ng-template>
+    <ng-template
+      [appTabContent]="sections.Offer"
+      [label]="creating() ? '2. ' + t('sections.offer') : t('sections.offer')"
+      [statusLabel]="invalidSections().has(sections.Offer) ? t('sections.invalid') : ''"
+    >
+      <div [attr.data-editor-section]="sections.Offer">
+        <h3 data-offer-step-heading tabindex="-1" class="sr-only">{{ t('sections.offer') }}</h3>
+        <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-9">
+          @if (!item()) {
+            <app-form-section [title]="t('identity')" [description]="t('identityHelp')">
+              <app-text-input
+                [comfortable]="true"
+                [formField]="fields.code"
+                [label]="t('code')"
+                [hint]="t('codeHelp')"
+                [placeholder]="t('codeExample')"
+                [messages]="messages('code')"
+              />
+            </app-form-section>
+          }
+          <app-form-section [title]="t('offer')" [description]="t('offerHelp')">
+            <div class="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+              <app-number-input
+                [comfortable]="true"
+                [formField]="fields.coinPrice"
+                [label]="t('price')"
+                [min]="0"
+                [max]="limit"
+                [messages]="messages('coinPrice')"
+              />
+              <app-number-input
+                [comfortable]="true"
+                [formField]="fields.displayOrder"
+                [label]="t('order')"
+                [min]="0"
+                [max]="limit"
+                [messages]="messages('displayOrder')"
+              />
+              <app-select-field
+                [comfortable]="true"
+                [formField]="fields.rarity"
+                [messages]="messages('rarity')"
+                [label]="t('rarity')"
+                [items]="rarities()"
+                [disabled]="busy() || blocked()"
+              />
+              <app-select-field
+                [comfortable]="true"
+                [formField]="fields.status"
+                [messages]="messages('status')"
+                [label]="t('status')"
+                [items]="statuses()"
+                [disabled]="busy() || blocked() || statuses().length < 2"
+              />
+            </div>
+          </app-form-section>
+          <app-form-section [title]="t('workflow.rules')" [description]="t('workflow.rulesHelp')">
+            <div class="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+              <app-effect-program-field
+                [root]="definitions().schema"
+                [schema]="draftProgramFields()['category']"
+                [label]="t('workflow.category')"
+                [value]="draft().program.category"
+                [disabled]="busy() || blocked()"
+                [submitted]="showTechnicalErrors()"
+                (valueChange)="setCategory($event)"
+              />
+              <app-effect-program-field
+                [root]="definitions().schema"
+                [schema]="draftProgramFields()['priority']"
+                [label]="t('workflow.priority')"
+                [value]="draft().program.priority"
+                [disabled]="busy() || blocked()"
+                [submitted]="showTechnicalErrors()"
+                (valueChange)="setPriority($event)"
+              />
+            </div>
+          </app-form-section>
+          <app-form-section
+            [title]="t('availability')"
+            [description]="t('windowHelp', { zone: timeZone })"
+          >
+            <div class="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+              <app-text-input
+                [comfortable]="true"
+                type="datetime-local"
+                [formField]="fields.startsAt"
+                [label]="t('start')"
+                [messages]="messages('startsAt')"
+              />
+              <app-text-input
+                [comfortable]="true"
+                type="datetime-local"
+                [formField]="fields.endsAt"
+                [label]="t('end')"
+                [messages]="messages('endsAt')"
+              />
+            </div>
+          </app-form-section>
+          @if (item(); as record) {
+            <app-form-section [title]="'consumables.catalog.record' | transloco">
+              <app-detail-list
+                [entries]="[
+                  {
+                    label: 'consumables.catalog.identifier' | transloco,
+                    value: record.id,
+                    wide: true,
+                    identifier: true,
+                  },
+                  {
+                    label: 'consumables.catalog.created' | transloco,
+                    value: format.timestamp(record.createdAt),
+                  },
+                  {
+                    label: 'consumables.catalog.updated' | transloco,
+                    value: format.timestamp(record.updatedAt),
+                  },
+                ]"
+              />
+              @if (definitions(); as effect) {
+                <p class="text-xs text-muted-foreground">
+                  {{
+                    'consumables.catalog.versions'
+                      | transloco
+                        : { schema: effect.schemaVersion, protocol: effect.protocolVersion }
+                  }}
+                </p>
+              }
+            </app-form-section>
+          }
+        </fieldset>
+      </div>
+    </ng-template>
+    <ng-template
+      [appTabContent]="sections.Studio"
+      [label]="creating() ? '3. ' + t('sections.studio') : t('sections.studio')"
+      [statusLabel]="invalidSections().has(sections.Studio) ? t('sections.invalid') : ''"
+    >
+      <div [attr.data-editor-section]="sections.Studio">
+        <h3 data-offer-step-heading tabindex="-1" class="sr-only">{{ t('sections.studio') }}</h3>
+        <app-effect-program-editor
+          [definition]="definitions()"
+          [showProgramSettings]="!creating()"
+          [program]="draft().program"
+          [disabled]="busy() || blocked()"
+          [submitted]="submitted()"
+          [validationAttempt]="validationAttempt()"
+          [messages]="messages('program')"
+          (programChange)="setProgram($event)"
+        />
+      </div>
+    </ng-template>
+  </app-tabs>
+  <div class="grid gap-3" [class.grid-cols-2]="!creating() || lastStep()">
+    @if (creating() && stepIndex() > 0) {
+      <app-button
+        [class.col-span-2]="lastStep()"
+        variant="outline"
+        [text]="t('workflow.back')"
+        [disabled]="busy() || blocked()"
+        buttonClass="h-11 w-full"
+        (click)="goBack()"
+      />
+    }
+    <app-button
+      type="submit"
+      [text]="
+        creating() && !lastStep()
+          ? t(section() === sections.Languages ? 'workflow.nextTechnical' : 'workflow.nextTimeline')
+          : t('save')
+      "
+      [loading]="busy()"
+      [disabled]="blocked() || unchanged() || !!artwork()?.checking()"
+      buttonClass="h-11 w-full"
+    />
+    <app-button
+      variant="ghost"
+      [text]="t('cancel')"
+      [disabled]="busy()"
+      buttonClass="h-11 w-full"
+      (click)="dismissed.emit()"
+    />
+  </div>
+</form>
