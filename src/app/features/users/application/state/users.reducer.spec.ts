@@ -31,6 +31,18 @@ const stats: GameStatistics = {
 };
 
 describe('Player support request isolation', () => {
+  it('keeps an independent request pending when the other one succeeds', () => {
+    const id = 'player';
+    const wallet = usersReducer(initialUsersState, UsersEconomyActions.requested({ id }));
+    const both = usersReducer(wallet, UsersInventoryActions.requested({ id }));
+
+    expect(both.inventoryRequest.status).toBe(RequestStatus.Pending);
+    expect(both.economyRequest.status).toBe(RequestStatus.Pending);
+    const received = usersReducer(both, UsersInventoryActions.succeeded({ result: [] }));
+    expect(received.inventoryRequest.status).toBe(RequestStatus.Success);
+    expect(received.economyRequest.status).toBe(RequestStatus.Pending);
+  });
+
   it('keeps progression readable while the match history is unavailable', () => {
     const overview = {
       progression: { level: 1, totalXp: 0, maximumLevel: 20 },
