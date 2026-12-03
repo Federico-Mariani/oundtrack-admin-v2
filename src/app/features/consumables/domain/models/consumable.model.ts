@@ -16,6 +16,7 @@ export interface Consumable {
   readonly startsAt: number | null;
   readonly endsAt: number | null;
   readonly iconKey: string | null;
+  readonly iconUrl: string | null;
   readonly createdAt: number;
   readonly updatedAt: number;
   readonly translations: ReadonlyArray<CatalogTranslation>;

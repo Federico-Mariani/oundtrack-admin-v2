@@ -38,6 +38,7 @@ import {
   type CatalogDialogParams,
 } from '../../view-models/catalog-dialog-mode.view-model';
 import { operationErrorKey } from '../../view-models/operation-error.view-model';
+import { ConsumableArtwork } from '../consumable-artwork/consumable-artwork';
 import { OfferEditor } from '../offer-editor/offer-editor';
 import { ConsumableIconEditor } from '../consumable-icon-editor/consumable-icon-editor';
 @Component({
@@ -50,6 +51,7 @@ import { ConsumableIconEditor } from '../consumable-icon-editor/consumable-icon-
     ModalFrame,
     Button,
     OfferEditor,
+    ConsumableArtwork,
     ConsumableIconEditor,
     UploadProgress,
   ],

@@ -5,6 +5,7 @@ import type { NewOffer, OfferRevision } from '../../application/commands/catalog
 export function toConsumable(dto: CatalogItemDto): Consumable {
   return {
     ...dto,
+    iconUrl: dto.iconUrl ?? null,
     translations: dto.translations.map((t) => ({ ...t, locale: fromApiLocale(t.locale) })),
   };
 }

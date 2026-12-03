@@ -56,6 +56,7 @@ export const consumableFixture = (): Consumable => ({
   startsAt: Date.UTC(2026, 1, 1, 8, 2, 3, 456),
   endsAt: null,
   iconKey: 'consumables/existing.png',
+  iconUrl: null,
   program: programFixture(),
   createdAt: 1,
   updatedAt: 2,

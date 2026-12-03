@@ -2,6 +2,7 @@ import { createColumnHelper, flexRenderComponent, type ColumnDef } from '@tansta
 import type { SupportedLocale } from '@shared/localization/supported-locale';
 import { ActionMenuButton } from '@shared/ui/action-menu/action-menu-button';
 import type { ActionMenuItem } from '@shared/ui/action-menu/action-menu-item';
+import { ConsumableNameCell } from '../consumable-name-cell/consumable-name-cell';
 import { consumableName } from '../../view-models/consumable-name.view-model';
 import { LanguageTags } from '@shared/ui/language-tags/language-tags';
 import type { DataTableFeatures } from '@shared/ui/data-table/data-table-features';
@@ -41,7 +42,10 @@ export function catalogColumns(
       header: labels.name,
       minSize: 165,
       enableHiding: false,
-      cell: ({ row: { original } }) => consumableName(original, locale),
+      cell: ({ row: { original } }) =>
+        flexRenderComponent(ConsumableNameCell, {
+          inputs: { name: consumableName(original, locale), iconUrl: original.iconUrl },
+        }),
     }),
     column.accessor('code', { header: labels.code, minSize: 140 }),
     column.accessor('coinPrice', {

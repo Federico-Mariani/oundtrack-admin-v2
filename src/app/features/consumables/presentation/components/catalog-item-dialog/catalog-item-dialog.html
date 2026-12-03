@@ -64,13 +64,16 @@
     </div>
   } @else {
     @if (item(); as current) {
-      <div class="mb-6 min-w-0 space-y-1">
-        <h3 class="font-semibold [overflow-wrap:anywhere]">{{ name() }}</h3>
-        <p class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
-          <span class="font-mono [overflow-wrap:anywhere]">{{ current.code }}</span>
-          <span>{{ t('revision', { version: current.version }) }}</span>
-          <span>{{ 'consumables.table.statuses.' + current.status | transloco }}</span>
-        </p>
+      <div class="mb-6 flex min-w-0 items-center gap-4">
+        <app-consumable-artwork [src]="current.iconUrl" [prominent]="true" />
+        <div class="min-w-0 space-y-1">
+          <h3 class="font-semibold [overflow-wrap:anywhere]">{{ name() }}</h3>
+          <p class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <span class="font-mono [overflow-wrap:anywhere]">{{ current.code }}</span>
+            <span>{{ t('revision', { version: current.version }) }}</span>
+            <span>{{ 'consumables.table.statuses.' + current.status | transloco }}</span>
+          </p>
+        </div>
       </div>
     }
     @if (failure(); as error) {
