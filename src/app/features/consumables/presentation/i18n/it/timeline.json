@@ -101,7 +101,7 @@
   },
   "preview": {
     "title": "Timeline interattiva",
-    "help": "I passaggi sovrapposti occupano corsie diverse. Seleziona un blocco per modificarlo.",
+    "help": "Seleziona un blocco per modificarlo. Trascina il bordo destro per cambiarne la durata.",
     "length": "Fine · {{seconds}} s",
     "cursor": "Cursore · {{seconds}} s",
     "scrub": "Sposta il cursore della timeline",
@@ -137,6 +137,35 @@
     "triggerWarning": "Cambiare attivazione rimuoverà gli effetti, le regole o le condizioni non compatibili con il nuovo evento.",
     "keepTrigger": "Mantieni attivazione",
     "confirmTrigger": "Cambia attivazione",
-    "closePanel": "Chiudi"
+    "closePanel": "Chiudi",
+    "parameters": "Parametri del blocco",
+    "removeClip": "Rimuovi dalla timeline",
+    "editParameters": "Modifica parametri",
+    "resizeClip": "Durata: {{effect}}",
+    "resizeHelp": "Trascina per regolare la durata. Con la tastiera, usa le frecce.",
+    "durationPreview": "Durata · {{duration}} ms",
+    "clipRemoved": "Blocco rimosso dalla bozza.",
+    "undoRemoval": "Annulla rimozione"
+  },
+  "picker": {
+    "close": "Chiudi ricerca effetti",
+    "search": "Cerca un effetto",
+    "empty": "Nessun effetto corrispondente.",
+    "choices": "Risposte",
+    "groups": "Gruppi",
+    "replace": "Sostituisci passaggio"
+  },
+  "operationValues": {
+    "audio_gain": "Livello audio",
+    "audio_speed": "Velocità di riproduzione (×)",
+    "audio_lowPass": "Frequenza di taglio (Hz)",
+    "audio_highPass": "Frequenza di taglio (Hz)",
+    "audio_pitch": "Variazione di tonalità (semitoni)",
+    "poster_opacity": "Opacità del poster",
+    "poster_blur": "Intensità della sfocatura",
+    "poster_mirror": "Intensità del riflesso",
+    "poster_desaturate": "Intensità della desaturazione",
+    "hints_iconOpacity": "Opacità dell’icona",
+    "hints_imageBlur": "Intensità della sfocatura"
   }
 }

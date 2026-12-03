@@ -2,14 +2,10 @@
   *transloco="let t; prefix: 'consumables.editor'"
   novalidate
   (submit)="submit($event)"
-  class="space-y-4"
+  [attr.aria-busy]="busy()"
+  class="grid min-w-0 gap-5"
 >
-  <app-tabs
-    frameless
-    [label]="t('sections.label')"
-    [value]="section()"
-    (valueChange)="changeSection($event)"
-  >
+  <app-tabs [label]="t('sections.label')" [value]="section()" (valueChange)="changeSection($event)">
     <ng-template
       [appTabContent]="sections.Studio"
       [label]="t('sections.studio')"
@@ -35,17 +31,18 @@
       <div [attr.data-editor-section]="sections.Offer">
         <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-8">
           @if (!item()) {
-            <app-form-section [title]="t('identity')">
+            <app-form-section [title]="t('identity')" [description]="t('identityHelp')">
               <app-text-input
                 [comfortable]="true"
                 [formField]="fields.code"
                 [label]="t('code')"
                 [hint]="t('codeHelp')"
+                [placeholder]="t('codeExample')"
                 [messages]="messages('code')"
               />
             </app-form-section>
           }
-          <app-form-section [title]="t('offer')">
+          <app-form-section [title]="t('offer')" [description]="t('offerHelp')">
             <div class="grid gap-4 sm:grid-cols-2">
               <app-number-input
                 [comfortable]="true"
@@ -143,39 +140,41 @@
     >
       <div [attr.data-editor-section]="sections.Languages">
         <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-8">
-          <app-form-section [title]="t('english')">
-            <app-text-input
-              [comfortable]="true"
-              [formField]="fields.englishName"
-              [label]="t('name')"
-              [messages]="messages('englishName', 'translations.0.name')"
-            />
-            <app-textarea
-              [formField]="fields.englishDescription"
-              [label]="t('description')"
-              [messages]="messages('englishDescription', 'translations.0.description')"
-            />
-          </app-form-section>
-          <app-form-section [title]="t('italian')" [description]="t('italianHelp')">
-            <app-text-input
-              [comfortable]="true"
-              [formField]="fields.italianName"
-              [label]="t('name')"
-              [messages]="messages('italianName', 'translations.1.name')"
-            />
-            <app-textarea
-              [formField]="fields.italianDescription"
-              [label]="t('description')"
-              [messages]="messages('italianDescription', 'translations.1.description')"
-            />
-          </app-form-section>
+          <div class="grid min-w-0 gap-8 lg:grid-cols-2">
+            <app-form-section [title]="t('english')" [description]="t('englishHelp')">
+              <app-text-input
+                [comfortable]="true"
+                [formField]="fields.englishName"
+                [label]="t('name')"
+                [placeholder]="t('englishNameExample')"
+                [messages]="messages('englishName', 'translations.0.name')"
+              />
+              <app-textarea
+                [formField]="fields.englishDescription"
+                [label]="t('description')"
+                [messages]="messages('englishDescription', 'translations.0.description')"
+              />
+            </app-form-section>
+            <app-form-section [title]="t('italian')" [description]="t('italianHelp')">
+              <app-text-input
+                [comfortable]="true"
+                [formField]="fields.italianName"
+                [label]="t('name')"
+                [placeholder]="t('italianNameExample')"
+                [messages]="messages('italianName', 'translations.1.name')"
+              />
+              <app-textarea
+                [formField]="fields.italianDescription"
+                [label]="t('description')"
+                [messages]="messages('italianDescription', 'translations.1.description')"
+              />
+            </app-form-section>
+          </div>
         </fieldset>
       </div>
     </ng-template>
   </app-tabs>
-  <div
-    class="sticky -bottom-6 z-20 -mx-6 grid gap-2 border-t bg-popover px-6 pt-3 pb-6 sm:-bottom-8 sm:-mx-8 sm:flex sm:justify-end sm:px-8 sm:pb-8"
-  >
+  <div class="grid gap-3 sm:flex sm:justify-end">
     <app-button
       type="submit"
       [text]="t('save')"

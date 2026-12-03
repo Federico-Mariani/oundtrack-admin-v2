@@ -1,4 +1,17 @@
 <div *transloco="let t; prefix: 'consumables.timeline'" class="min-w-0 space-y-4">
+  @let pickerCategories =
+    {
+      audio: t('values.audio'),
+      poster: t('values.poster'),
+      hints: t('values.hints'),
+      timer: t('values.timer'),
+      choices: t('picker.choices'),
+      defense: t('values.defense'),
+      other: t('preview.families.other'),
+      waitMs: t('wait'),
+      sequence: t('picker.groups'),
+      parallel: t('picker.groups'),
+    };
   @if (messages().length) {
     <div
       role="alert"
@@ -56,7 +69,7 @@
       @let selectedPath =
         workspace.selected()?.index === index ? workspace.selected()?.path : undefined;
       @let selectedNode = workspace.selectedNode(index, root);
-      <section [attr.data-timeline-cue]="index" class="min-w-0 space-y-3">
+      <section [attr.data-timeline-cue]="index" class="flex min-w-0 flex-col gap-5">
         @if (pendingRemoval()) {
           <div
             role="alert"
@@ -85,40 +98,76 @@
             [timeline]="root"
             [offset]="number(cue['atMs'])"
             [selectedKey]="workspace.selectedKey(index)"
+            [durationLimits]="durationLimits()"
+            [disabled]="disabled()"
+            (clipRemoved)="removeClip(index, $event)"
+            (durationChanged)="changeClipDuration(index, $event)"
             (clipSelected)="selectBlock(index, $event)"
           >
-            @for (count of [children(root).length]; track count) {
-              <app-select
-                timelineActions
-                [ariaLabel]="t('workspace.addStep')"
-                [placeholder]="t('workspace.addStep')"
-                [disabled]="disabled()"
-                [value]="''"
-                [items]="timelineActions(trigger, t)"
-                (valueChange)="addTimelineStep(index, trigger, $event)"
-              />
-            }
+            <app-effect-picker
+              timelineActions
+              [items]="timelineActions(trigger, t)"
+              [disabled]="disabled()"
+              [addLabel]="t('workspace.addStep')"
+              [closeLabel]="t('picker.close')"
+              [searchLabel]="t('picker.search')"
+              [emptyLabel]="t('picker.empty')"
+              [categoryLabels]="pickerCategories"
+              (picked)="addTimelineStep(index, trigger, $event)"
+            />
           </app-effect-timeline-preview>
+          @if (removableDraft(); as removal) {
+            <div
+              class="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/40 px-4 py-2"
+            >
+              <p role="status" class="text-sm">{{ t('workspace.clipRemoved') }}</p>
+              <app-button
+                data-timeline-undo
+                type="button"
+                variant="outline"
+                size="sm"
+                [text]="t('workspace.undoRemoval')"
+                [disabled]="disabled()"
+                (click)="undoRemoveClip(removal)"
+              />
+            </div>
+          }
           @if (selectedNode && selectedPath && !panel()) {
             <div
               [attr.data-timeline-inspector]="index"
-              class="@container min-w-0 rounded-md bg-muted/40 p-3 motion-safe:transition-opacity motion-safe:starting:opacity-0"
+              class="@container min-w-0 space-y-4 rounded-lg border bg-muted/25 p-4 sm:p-5 motion-safe:transition-opacity motion-safe:starting:opacity-0"
             >
-              <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <h4
-                  tabindex="-1"
-                  data-timeline-focus
-                  class="text-sm font-semibold focus-visible:outline-ring"
-                >
-                  {{ stepLabel(selectedNode, t) }}
-                </h4>
-                <app-button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  [text]="t('workspace.closeInspector')"
-                  (click)="closeInspector(index)"
-                />
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="min-w-0 space-y-1">
+                  <p class="text-xs font-medium text-muted-foreground">
+                    {{ t('workspace.parameters') }}
+                  </p>
+                  <h4
+                    tabindex="-1"
+                    data-timeline-focus
+                    class="text-base font-semibold focus-visible:outline-ring"
+                  >
+                    {{ stepLabel(selectedNode, t) }}
+                  </h4>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <app-button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    buttonClass="text-destructive"
+                    [text]="t('workspace.removeClip')"
+                    [disabled]="disabled()"
+                    (click)="removeClip(index, selectedPath)"
+                  />
+                  <app-button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    [text]="t('workspace.closeInspector')"
+                    (click)="closeInspector(index)"
+                  />
+                </div>
               </div>
               <ng-container
                 *ngTemplateOutlet="
@@ -308,17 +357,29 @@
     @let groupKind = group(entry);
     @let entries = children(entry);
     <div class="min-w-0 space-y-3">
-      <app-select
-        [ariaLabel]="trigger === triggers.Assignment ? t('rule') : t('step')"
-        [showLabel]="true"
-        [comfortable]="true"
-        [disabled]="disabled()"
-        [invalid]="submitted() && (!nodeKind || !selectable(trigger, nodeKind))"
-        [value]="nodeKind"
-        [placeholder]="t('chooseStep')"
-        [items]="options(trigger, t)"
-        (valueChange)="replaceNode(index, path, trigger, $event)"
-      />
+      <div class="space-y-2">
+        <p class="text-sm font-medium">
+          {{ trigger === triggers.Assignment ? t('rule') : t('step') }}
+        </p>
+        @if (nodeKind) {
+          <p class="text-sm text-muted-foreground">{{ stepLabel(entry, t) }}</p>
+        }
+        <app-effect-picker
+          [items]="options(trigger, t)"
+          [disabled]="disabled()"
+          [restoreFocusOnPick]="true"
+          [invalid]="submitted() && (!nodeKind || !selectable(trigger, nodeKind))"
+          [addLabel]="nodeKind ? t('picker.replace') : t('chooseStep')"
+          [closeLabel]="t('picker.close')"
+          [searchLabel]="t('picker.search')"
+          [emptyLabel]="t('picker.empty')"
+          [categoryLabels]="pickerCategories"
+          (picked)="replaceNode(index, path, trigger, $event)"
+        />
+        @if (submitted() && (!nodeKind || !selectable(trigger, nodeKind))) {
+          <p class="text-xs text-destructive">{{ t('invalidField') }}</p>
+        }
+      </div>
       @if (trigger !== triggers.Assignment) {
         <p class="font-mono text-xs tabular-nums text-muted-foreground">
           {{ t('timeRange', { start: start, end: start + length(entry) }) }}
@@ -392,13 +453,13 @@
     let-index="index"
     let-path="path"
   >
-    <div class="grid gap-4 @sm:grid-cols-2">
+    <div class="grid gap-5 @md:grid-cols-2">
       @for (field of nodeFields(entry, trigger); track field.key) {
         <app-effect-program-field
           [root]="definition().schema"
           [schema]="field.schema"
           [value]="field.inParams ? node(entry['params'])[field.key] : entry[field.key]"
-          [label]="fieldLabel(field.key, t)"
+          [label]="fieldLabel(entry, field.key, t)"
           [disabled]="disabled()"
           [submitted]="submitted()"
           (valueChange)="setNodeField(index, path, field.key, $event, field.inParams)"

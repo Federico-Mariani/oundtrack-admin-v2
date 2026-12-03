@@ -8,6 +8,7 @@ import {
   moveTimelineEntry,
   newTimelineNode,
   parseTimelineNumber,
+  removeTimelineStep,
   requiresTriggerConfirmation,
   timelineChoices,
   timelineLength,
@@ -48,6 +49,15 @@ describe('Composable effect authoring', () => {
     expect(moveTimelineEntry([1, 2, 3], 0, -1)).toEqual([1, 2, 3]);
     expect(programIssue(cues(next), definition)).toBeNull();
   });
+  it('removes just the requested nested clip, or empties a single-clip cue', () => {
+    const original: ProgramObject = { sequence: [{ parallel: [filter, { waitMs: 200 }] }] };
+    expect(removeTimelineStep(original, [0, 0])).toEqual({
+      sequence: [{ parallel: [{ waitMs: 200 }] }],
+    });
+    expect(removeTimelineStep(original, [0, 2])).toBe(original);
+    expect(removeTimelineStep(filter, [])).toEqual({ sequence: [] });
+  });
+
   it('appends a step without flattening an existing parallel group', () => {
     const original: ProgramObject = { parallel: [filter, { waitMs: 100 }] };
     const next = appendTimelineStep(original, { waitMs: 300 });

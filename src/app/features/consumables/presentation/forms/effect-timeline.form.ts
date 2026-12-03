@@ -83,6 +83,18 @@ export function appendTimelineStep(
   return { timeline: { sequence: [...prior, step] }, path: [prior.length] };
 }
 
+export function removeTimelineStep(root: ProgramObject, path: TimelinePath): ProgramObject {
+  if (!timelineEntryAt(root, path)) return root;
+  if (!path.length) return { sequence: [] };
+  const last = path[path.length - 1];
+  return editTimeline(root, path.slice(0, -1), (parent) => {
+    const group = TimelineGroups.find((key) => Array.isArray(parent[key]));
+    return group
+      ? { ...parent, [group]: timelineChildren(parent).filter((_, index) => index !== last) }
+      : parent;
+  });
+}
+
 export function moveTimelineEntry<T>(
   entries: ReadonlyArray<T>,
   index: number,

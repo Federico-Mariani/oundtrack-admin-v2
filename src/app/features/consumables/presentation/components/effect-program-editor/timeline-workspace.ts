@@ -43,6 +43,10 @@ export class TimelineWorkspace {
     this.reveal(`[data-timeline-clip="${key}"]`, `[data-timeline-stage="${String(index)}"]`);
   }
 
+  focusRemovalUndo(): void {
+    this.reveal('[data-timeline-undo] button');
+  }
+
   focusTriggerConfirmation(): void {
     this.reveal('[data-timeline-trigger-confirmation] button');
   }

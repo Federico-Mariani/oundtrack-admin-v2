@@ -101,7 +101,7 @@
   },
   "preview": {
     "title": "Interactive timeline",
-    "help": "Overlapping steps use separate lanes. Select a clip to edit it.",
+    "help": "Select a clip to edit it. Drag the right edge to change its duration.",
     "length": "End · {{seconds}} s",
     "cursor": "Cursor · {{seconds}} s",
     "scrub": "Move the timeline cursor",
@@ -137,6 +137,35 @@
     "triggerWarning": "Changing the trigger will remove effects, rules or conditions that cannot carry over to the new event.",
     "keepTrigger": "Keep trigger",
     "confirmTrigger": "Change trigger",
-    "closePanel": "Close"
+    "closePanel": "Close",
+    "parameters": "Clip parameters",
+    "removeClip": "Remove from timeline",
+    "editParameters": "Edit parameters",
+    "resizeClip": "Duration: {{effect}}",
+    "resizeHelp": "Drag to adjust the duration. With the keyboard, use the arrows.",
+    "durationPreview": "Duration · {{duration}} ms",
+    "clipRemoved": "Clip removed from the draft.",
+    "undoRemoval": "Undo removal"
+  },
+  "picker": {
+    "close": "Close effect picker",
+    "search": "Search effects",
+    "empty": "No matching effects.",
+    "choices": "Answers",
+    "groups": "Groups",
+    "replace": "Replace step"
+  },
+  "operationValues": {
+    "audio_gain": "Audio level",
+    "audio_speed": "Playback speed (×)",
+    "audio_lowPass": "Cutoff frequency (Hz)",
+    "audio_highPass": "Cutoff frequency (Hz)",
+    "audio_pitch": "Pitch shift (semitones)",
+    "poster_opacity": "Poster opacity",
+    "poster_blur": "Blur strength",
+    "poster_mirror": "Mirror strength",
+    "poster_desaturate": "Desaturation strength",
+    "hints_iconOpacity": "Icon opacity",
+    "hints_imageBlur": "Blur strength"
   }
 }

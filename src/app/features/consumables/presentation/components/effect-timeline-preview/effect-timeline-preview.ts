@@ -8,10 +8,21 @@ import {
   signal,
 } from '@angular/core';
 import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
+import { HlmContextMenuTrigger } from '@spartan-ng/helm/context-menu';
+import { ActionMenu } from '@shared/ui/action-menu/action-menu';
+import type { ActionMenuItem } from '@shared/ui/action-menu/action-menu-item';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { ProgramObject } from '../../../domain/models/effect-program.model';
 import type { TimelinePath } from '../../forms/effect-timeline.form';
 import { effectTimelineView } from '../../view-models/effect-timeline.view-model';
+import {
+  fitTimelineDuration,
+  type TimelineDurationBounds,
+} from '../../view-models/timeline-duration.view-model';
+import { TimelineDurationGesture, type ClipDurationChange } from './timeline-duration-gesture';
+
+const ClipAction = { Edit: 'edit', Remove: 'remove' } as const;
+type ClipAction = (typeof ClipAction)[keyof typeof ClipAction];
 
 const EffectFamily = {
   Audio: 'audio',
@@ -42,7 +53,8 @@ const clipTones: Readonly<Record<EffectFamily, string>> = {
 @Component({
   selector: 'app-effect-timeline-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective],
+  imports: [TranslocoDirective, HlmContextMenuTrigger, ActionMenu],
+  providers: [TimelineDurationGesture],
   templateUrl: './effect-timeline-preview.html',
 })
 export class EffectTimelinePreview {
@@ -51,6 +63,10 @@ export class EffectTimelinePreview {
   readonly selectedKey = input<string | null>(null);
   readonly disabled = input(false);
   readonly clipSelected = output<TimelinePath>();
+  readonly clipRemoved = output<TimelinePath>();
+  readonly durationChanged = output<ClipDurationChange>();
+  readonly durationLimits = input<ReadonlyMap<string, TimelineDurationBounds>>(new Map());
+  protected readonly gesture = inject(TimelineDurationGesture);
   protected readonly view = computed(() => effectTimelineView(this.timeline(), this.offset()));
   protected readonly format = inject(LocaleFormatService);
   private readonly playheadMs = signal(0);
@@ -64,8 +80,88 @@ export class EffectTimelinePreview {
   }
 
   protected selectClip(path: TimelinePath, start: number): void {
+    if (this.disabled()) return;
     this.playheadMs.set(start);
     this.clipSelected.emit(path);
+  }
+
+  protected clipActions(t: (key: string) => string): ReadonlyArray<ActionMenuItem<ClipAction>> {
+    return [
+      { value: ClipAction.Edit, label: t('workspace.editParameters') },
+      { value: ClipAction.Remove, label: t('workspace.removeClip'), destructive: true },
+    ];
+  }
+
+  protected chooseClipAction(action: ClipAction, path: TimelinePath, start: number): void {
+    if (this.disabled()) return;
+    if (action === ClipAction.Edit) this.selectClip(path, start);
+    else this.clipRemoved.emit(path);
+  }
+
+  protected durationAt(key: string, durationMs: number): number {
+    const preview = this.gesture.preview();
+    return preview?.key === key ? preview.durationMs : durationMs;
+  }
+
+  protected previewWidth(key: string, durationMs: number, left: number, width: number): number {
+    if (this.gesture.preview()?.key !== key) return width;
+    return Math.min(100 - left, Math.max(4, (durationMs / this.view().duration) * 100));
+  }
+
+  protected startResize(
+    event: PointerEvent,
+    key: string,
+    durationMs: number,
+    track: HTMLElement,
+    bounds: TimelineDurationBounds,
+  ): void {
+    if (!this.disabled()) {
+      this.gesture.begin(
+        event,
+        key,
+        durationMs,
+        this.view().duration / track.getBoundingClientRect().width,
+        bounds,
+      );
+    }
+  }
+
+  protected finishResize(event: PointerEvent, path: TimelinePath): void {
+    const durationMs = this.gesture.finish(event);
+    if (!this.disabled() && durationMs !== undefined)
+      this.durationChanged.emit({ path, durationMs });
+  }
+
+  protected resizeFromKeyboard(
+    event: KeyboardEvent,
+    path: TimelinePath,
+    durationMs: number,
+    bounds: TimelineDurationBounds,
+  ): void {
+    if (this.disabled()) return;
+    const step = event.shiftKey ? 1000 : 100;
+    let value: number;
+    switch (event.key) {
+      case 'ArrowLeft':
+      case 'ArrowDown':
+        value = durationMs - step;
+        break;
+      case 'ArrowRight':
+      case 'ArrowUp':
+        value = durationMs + step;
+        break;
+      case 'Home':
+        value = bounds.minimum;
+        break;
+      case 'End':
+        value = bounds.maximum;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    const next = fitTimelineDuration(value, bounds);
+    if (next !== durationMs) this.durationChanged.emit({ path, durationMs: next });
   }
 
   protected readonly families = computed(() => [
