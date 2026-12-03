@@ -12,8 +12,8 @@
     "archive": "Archive consumable"
   },
   "descriptions": {
-    "create": "Set up the offer. After saving, use the row menu to add an icon.",
-    "edit": "Edit the offer and its translations. Existing orders keep their original terms.",
+    "create": "Set up the effects, offer and translations, then save them together.",
+    "edit": "Update the effects, offer and translations. Existing orders keep their original terms.",
     "icon": "Upload, replace or detach the shop icon.",
     "archive": "Check the item before confirming."
   },

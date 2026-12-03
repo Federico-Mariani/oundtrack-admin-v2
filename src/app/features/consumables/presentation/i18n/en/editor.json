@@ -38,9 +38,10 @@
   "timeline": "Effect timeline",
   "timelineHelp": "Combine conditions, delays, sequences and parallel effects. Times are relative to each trigger.",
   "sections": {
-    "menu": "Consumable details",
-    "studio": "Back to timeline",
-    "offer": "Shop offer",
-    "languages": "Languages"
+    "label": "Editor sections",
+    "studio": "Timeline",
+    "offer": "Offer",
+    "languages": "Translations",
+    "invalid": "Needs attention"
   }
 }

@@ -126,7 +126,10 @@ export class EffectProgramEditor {
       });
     });
   }
-  protected activateCue(index: number): void {
+  protected switchEvent(index: number): void {
+    if (index !== this.workspace.activeCue()) this.activateCue(index);
+  }
+  private activateCue(index: number): void {
     this.pendingRemoval.set(false);
     this.pendingTrigger.set(null);
     this.panel.set(null);
@@ -144,19 +147,6 @@ export class EffectProgramEditor {
         return t('trigger');
     }
   }
-  protected eventOptions(
-    t: (key: string, params?: Record<string, number>) => string,
-  ): Array<SelectItem> {
-    return this.program().cues.map((cue, index) => ({
-      value: String(index),
-      label: this.eventLabel(cue, index, t),
-    }));
-  }
-  protected pickEvent(value: string): void {
-    const index = Number(value);
-    if (Number.isInteger(index) && index >= 0 && index < this.program().cues.length)
-      this.activateCue(index);
-  }
   protected selectBlock(index: number, path: TimelinePath): void {
     this.pendingTrigger.set(null);
     this.panel.set(null);
@@ -167,7 +157,7 @@ export class EffectProgramEditor {
     this.panel.set(null);
     this.workspace.focusNavigation(index);
   }
-  private eventLabel(
+  protected eventLabel(
     cue: ProgramObject,
     index: number,
     t: (key: string, params?: Record<string, number>) => string,

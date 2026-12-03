@@ -11,35 +11,43 @@
       }
     </div>
   }
-  <div
-    class="flex min-w-0 flex-wrap items-center gap-2"
-    [attr.data-timeline-stage]="workspace.activeCue()"
-  >
-    @if (active()) {
-      <app-select
-        class="min-w-0 flex-1 sm:max-w-72"
-        [ariaLabel]="t('workspace.activeEvent')"
-        [value]="workspace.activeCue().toString()"
-        [items]="eventOptions(t)"
-        (valueChange)="pickEvent($event)"
-      />
-      <app-button
-        type="button"
-        variant="outline"
-        size="sm"
-        [text]="t('addCue')"
-        [disabled]="disabled() || program().cues.length >= 1024"
-        (click)="addCue()"
-      />
-      <app-action-menu-button
-        [label]="t('workspace.eventActions')"
-        [items]="cueMenu(workspace.activeCue(), t)"
-        [disabled]="disabled()"
-        (selected)="chooseCueAction(workspace.activeCue(), $event)"
-      />
-    }
-    <ng-content select="[editorDetails]" />
-  </div>
+  @if (active()) {
+    <div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
+      <div
+        role="group"
+        [attr.aria-label]="t('workspace.events')"
+        class="flex max-h-32 min-w-0 flex-wrap items-center gap-1 overflow-y-auto rounded-lg bg-muted/50 p-1"
+      >
+        @for (cue of program().cues; track $index) {
+          <button
+            type="button"
+            [attr.data-timeline-stage]="$index"
+            [attr.aria-pressed]="workspace.activeCue() === $index"
+            class="inline-flex min-h-9 min-w-0 items-center rounded-md px-3 py-1 text-start text-sm font-medium text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
+            (click)="switchEvent($index)"
+          >
+            {{ eventLabel(cue, $index, t) }}
+          </button>
+        }
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <app-button
+          type="button"
+          variant="outline"
+          size="sm"
+          [text]="t('addCue')"
+          [disabled]="disabled() || program().cues.length >= 1024"
+          (click)="addCue()"
+        />
+        <app-action-menu-button
+          [label]="t('workspace.eventActions')"
+          [items]="cueMenu(workspace.activeCue(), t)"
+          [disabled]="disabled()"
+          (selected)="chooseCueAction(workspace.activeCue(), $event)"
+        />
+      </div>
+    </div>
+  }
   @for (eventIndex of [workspace.activeCue()]; track eventIndex) {
     @if (active(); as cue) {
       @let index = eventIndex;

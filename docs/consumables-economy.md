@@ -17,11 +17,11 @@ Open **Consumables** to search by code, name or ID, filter by state, or create a
 
 ## Authoring a timeline
 
-1. Open **Consumables**, choose **Create consumable**, and set the unique code, category and priority. Priority determines which overlapping effect takes precedence; ties follow their order; change it independently of offer display order.
-2. Add cues and choose the trigger for each. **Round starts** runs against round time zero. **Hint unlocked** runs after the first confirmed purchase matching the cue conditions. Both allow offsets and compatible conditions. **Match assigned** accepts an assignment rule instead of a timed timeline.
+1. Open **Consumables**, choose **New consumable**, and use the visible **Timeline**, **Offer** and **Translations** tabs. Set the code, price and availability under **Offer**, and the player-facing names and descriptions under **Translations**. Switching tabs keeps the draft intact.
+2. Add cues and move between them using their labeled buttons above the timeline. Use the event actions to configure triggers, category and priority. Effect priority is independent of the shop display order. **Round starts** runs against round time zero. **Hint unlocked** runs after the first confirmed purchase matching the cue conditions. Both allow offsets and compatible conditions. **Match assigned** accepts an assignment rule instead of a timed timeline.
 3. Choose an effect or build a sequence or parallel group. Add steps, reorder them with the move controls, and nest groups as needed. A sequence starts each step after the previous one ends; parallel branches share a start time. A wait advances the sequence without applying an effect. Times are shown relative to the cue trigger, in milliseconds.
 4. Fill in the effect’s parameters. Available effects and field limits come from live API discovery. The editor supports repeated operations and combinations across groups; the API still enforces protocol compatibility and its parser budget.
-5. Save as a draft, then reopen it and confirm the timeline before activating the offer. Changing a program sends the complete replacement in the same versioned request as any modified offer settings. It cannot change a previous sale or a frozen match assignment.
+5. Select **Save consumable** from any tab to submit the full draft. If a section has invalid fields, its tab is marked and the editor opens a section that needs correction. Changing a program sends the complete replacement in the same versioned request as any modified offer settings. It cannot change a previous sale or a frozen match assignment.
 
 Every edit, archival and icon detachment uses the version the operator actually viewed. After a conflict the draft stays visible. The operator must explicitly discard it and load the current item before another write. Creating an offer and attaching an icon are separate actions so a transfer failure does not repeat the creation.
 

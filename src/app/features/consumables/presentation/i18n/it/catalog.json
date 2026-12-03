@@ -12,8 +12,8 @@
     "archive": "Archivia consumabile"
   },
   "descriptions": {
-    "create": "Configura l’offerta. Dopo il salvataggio potrai aggiungere un’icona dal menu della riga.",
-    "edit": "Modifica l’offerta e le traduzioni. Gli ordini già emessi mantengono le condizioni originali.",
+    "create": "Imposta effetti, offerta e traduzioni, poi salva tutto insieme.",
+    "edit": "Modifica effetti, offerta e traduzioni. Gli ordini già emessi mantengono le condizioni originali.",
     "icon": "Carica, sostituisci o rimuovi l’icona del negozio.",
     "archive": "Controlla l’articolo prima di confermare."
   },

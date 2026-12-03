@@ -1,4 +1,3 @@
-import { NgTemplateOutlet } from '@angular/common';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -20,8 +19,8 @@ import { Button } from '@shared/ui/button/button';
 import { TextInput } from '@shared/ui/text-input/text-input';
 import { Textarea } from '@shared/ui/textarea/textarea';
 import { FormSection } from '@shared/ui/form-section/form-section';
-import { ActionMenu } from '@shared/ui/action-menu/action-menu';
-import type { ActionMenuItem } from '@shared/ui/action-menu/action-menu-item';
+import { Tabs } from '@shared/ui/tabs/tabs';
+import { TabContent } from '@shared/ui/tabs/tab-content';
 import { DetailList } from '@shared/ui/detail-list/detail-list';
 import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import { NumberInput } from '@shared/ui/number-input/number-input';
@@ -40,13 +39,13 @@ import { offerDraft, type OfferDraft } from '../../forms/offer-draft.form';
 import {
   firstInvalidOfferSection,
   OfferEditorSection,
+  offerSectionForField,
 } from '../../view-models/offer-editor-section.view-model';
 import { assessOffer, CATALOG_NUMBER_LIMIT } from '../../forms/offer-validation.form';
 @Component({
   selector: 'app-offer-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    NgTemplateOutlet,
     TranslocoDirective,
     TranslocoPipe,
     Button,
@@ -56,7 +55,8 @@ import { assessOffer, CATALOG_NUMBER_LIMIT } from '../../forms/offer-validation.
     SelectField,
     DetailList,
     FormSection,
-    ActionMenu,
+    Tabs,
+    TabContent,
     EffectProgramEditor,
   ],
   templateUrl: './offer-editor.html',
@@ -85,6 +85,11 @@ export class OfferEditor implements OnInit {
   protected readonly assessment = computed(() =>
     assessOffer(this.draft(), this.item(), this.definitions()),
   );
+  protected readonly invalidSections = computed(() => {
+    const local = this.submitted() ? Object.keys(this.assessment().errors) : [];
+    const remote = Object.keys(this.failure()?.fieldErrors ?? {});
+    return new Set([...local, ...remote].map(offerSectionForField));
+  });
   protected readonly unchanged = computed(
     () =>
       this.item() !== null &&
@@ -106,21 +111,9 @@ export class OfferEditor implements OnInit {
         });
     });
   }
-  protected changeSection(section: OfferEditorSection): void {
-    this.section.set(section);
-    afterNextRender(
-      () => {
-        this.root.nativeElement
-          .querySelector<HTMLElement>(`[data-editor-section="${section}"] [data-section-heading]`)
-          ?.focus();
-      },
-      { injector: this.injector },
-    );
-  }
-  protected editorMenu(t: (key: string) => string): Array<ActionMenuItem<OfferEditorSection>> {
-    return Object.values(OfferEditorSection)
-      .filter((section) => section !== this.section())
-      .map((section) => ({ value: section, label: t('sections.' + section) }));
+  protected changeSection(value: string): void {
+    const section = Object.values(OfferEditorSection).find((candidate) => candidate === value);
+    if (section) this.section.set(section);
   }
   ngOnInit(): void {
     this.draft.set(offerDraft(this.item()));

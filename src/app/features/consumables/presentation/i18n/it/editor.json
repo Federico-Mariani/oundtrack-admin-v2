@@ -38,9 +38,10 @@
   "timeline": "Timeline degli effetti",
   "timelineHelp": "Combina condizioni, ritardi, sequenze ed effetti paralleli. I tempi sono relativi a ciascuna attivazione.",
   "sections": {
-    "menu": "Dettagli consumabile",
-    "studio": "Torna alla timeline",
-    "offer": "Dati dell’offerta",
-    "languages": "Traduzioni"
+    "label": "Sezioni dell’editor",
+    "studio": "Timeline",
+    "offer": "Offerta",
+    "languages": "Traduzioni",
+    "invalid": "Da correggere"
   }
 }
