@@ -7,6 +7,7 @@ import {
   CatalogChange,
   type CatalogChangeCommand,
 } from '../../../application/commands/catalog-change.command';
+import type { Consumable } from '../../../domain/models/consumable.model';
 import { consumableFixture, definitionFixture } from '../../../testing/catalog.fixtures';
 import catalog from '../../i18n/en/catalog.json';
 import editor from '../../i18n/en/editor.json';
@@ -20,7 +21,7 @@ class TranslationLoader {
   }
 }
 
-async function setup(item = consumableFixture()) {
+async function setup(item: Consumable | null = consumableFixture()) {
   TestBed.configureTestingModule({
     providers: [
       provideTransloco({
@@ -64,15 +65,15 @@ describe('Consumable editor workspace', () => {
   it('keeps unsaved offer and translation edits in one revision across tabs', async () => {
     const { activate, fill, saved, submit, tabs } = await setup();
     expect(Array.from(tabs, (tab) => tab.textContent.trim())).toEqual([
+      'Presentation',
+      'Technical settings',
       'Timeline',
-      'Offer',
-      'Translations',
     ]);
     await activate(1);
     await fill('[data-editor-section="offer"] input[type="number"]', '200');
-    await activate(2);
-    await fill('[data-editor-section="languages"] input[type="text"]', 'New display name');
     await activate(0);
+    await fill('[data-editor-section="languages"] input[type="text"]', 'New display name');
+    await activate(2);
     expect(saved).not.toHaveBeenCalled();
     await submit();
     expect(saved).toHaveBeenCalledTimes(1);
@@ -85,12 +86,28 @@ describe('Consumable editor workspace', () => {
 
   it('opens the tab with invalid fields on save and makes the issue visible in navigation', async () => {
     const { activate, fill, saved, submit, tabs } = await setup();
-    await activate(2);
-    await fill('[data-editor-section="languages"] input[type="text"]', '');
     await activate(0);
+    await fill('[data-editor-section="languages"] input[type="text"]', '');
+    await activate(2);
+    await submit();
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(tabs[0].textContent).toContain('Needs attention');
+    expect(saved).not.toHaveBeenCalled();
+  });
+  it('creates in presentation, technical settings and timeline order without saving intermediate steps', async () => {
+    const { fill, saved, submit, tabs } = await setup(null);
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    await submit();
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    await fill('[data-editor-section="languages"] input[type="text"]', 'Static signal');
+    await fill('[data-editor-section="languages"] textarea', 'Makes the track sound muffled.');
+    await submit();
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    await submit();
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    await fill('[data-editor-section="offer"] input[type="text"]', 'static_signal');
     await submit();
     expect(tabs[2].getAttribute('aria-selected')).toBe('true');
-    expect(tabs[2].textContent).toContain('Needs attention');
     expect(saved).not.toHaveBeenCalled();
   });
 });

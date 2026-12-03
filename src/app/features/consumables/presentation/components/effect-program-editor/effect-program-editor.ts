@@ -130,6 +130,7 @@ export class EffectProgramEditor {
   readonly definition = input.required<EffectDefinition>();
   readonly program = input.required<EffectProgram>();
   readonly disabled = input(false);
+  readonly showProgramSettings = input(true);
   readonly submitted = input(false);
   readonly validationAttempt = input(0);
   readonly messages = input<ReadonlyArray<string>>([]);

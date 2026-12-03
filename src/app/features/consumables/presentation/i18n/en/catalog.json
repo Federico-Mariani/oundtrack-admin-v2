@@ -12,7 +12,7 @@
     "archive": "Archive consumable"
   },
   "descriptions": {
-    "create": "A consumable is a game item that can change a match, for example by altering the audio or hiding a hint. Set when it applies, how players buy it, and what they will read.",
+    "create": "Start with the name, description and image. Then set the technical details and build the effect timeline.",
     "edit": "Update the effects, offer and translations. Existing orders keep their original terms.",
     "icon": "Upload, replace or detach the shop icon.",
     "archive": "Check the item before confirming."
@@ -37,5 +37,11 @@
   },
   "record": "Catalog record",
   "identifier": "Consumable ID",
-  "versions": "Schema {{schema}} · Protocol {{protocol}}"
+  "versions": "Schema {{schema}} · Protocol {{protocol}}",
+  "artwork": {
+    "savedItem": "Consumable saved. The selected image is being attached.",
+    "failed": "The consumable was created, but the image could not be attached. You can retry without creating a duplicate.",
+    "retry": "Retry image upload",
+    "finishWithout": "Close without an image"
+  }
 }

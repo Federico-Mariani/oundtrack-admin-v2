@@ -46,9 +46,20 @@
   "sections": {
     "label": "Sezioni dell’editor",
     "studio": "Timeline",
-    "offer": "Offerta",
-    "languages": "Traduzioni",
+    "offer": "Dati tecnici",
+    "languages": "Presentazione",
     "invalid": "Da correggere"
   },
-  "playerCopyHelp": "Scrivi un nome breve e spiega cosa noterà chi gioca. Per esempio: «La colonna sonora si sente ovattata per 3 secondi»."
+  "playerCopyHelp": "Scrivi un nome breve e spiega cosa noterà chi gioca. Per esempio: «La colonna sonora si sente ovattata per 3 secondi».",
+  "workflow": {
+    "back": "Indietro",
+    "nextTechnical": "Vai ai dati tecnici",
+    "nextTimeline": "Vai alla timeline",
+    "imageHelp": "Facoltativa. Scegli come apparirà il consumabile ai giocatori. L’immagine verrà caricata quando salvi.",
+    "discardImage": "Continua senza immagine",
+    "rules": "Regole del consumabile",
+    "rulesHelp": "Il tipo distingue attacco e difesa. La priorità decide quale effetto prevale quando due effetti incompatibili si sovrappongono.",
+    "category": "Tipo",
+    "priority": "Priorità"
+  }
 }

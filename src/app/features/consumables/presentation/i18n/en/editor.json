@@ -46,9 +46,20 @@
   "sections": {
     "label": "Editor sections",
     "studio": "Timeline",
-    "offer": "Offer",
-    "languages": "Translations",
+    "offer": "Technical settings",
+    "languages": "Presentation",
     "invalid": "Needs attention"
   },
-  "playerCopyHelp": "Write a short name and explain what players will notice. For example: “The soundtrack sounds muffled for 3 seconds.”"
+  "playerCopyHelp": "Write a short name and explain what players will notice. For example: “The soundtrack sounds muffled for 3 seconds.”",
+  "workflow": {
+    "back": "Back",
+    "nextTechnical": "Continue to technical settings",
+    "nextTimeline": "Continue to timeline",
+    "imageHelp": "Optional. Choose how the consumable will appear to players. The image is uploaded when you save.",
+    "discardImage": "Continue without an image",
+    "rules": "Consumable rules",
+    "rulesHelp": "The type distinguishes attacks from defenses. Priority decides which effect takes precedence when incompatible effects overlap.",
+    "category": "Type",
+    "priority": "Priority"
+  }
 }

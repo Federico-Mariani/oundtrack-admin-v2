@@ -4,6 +4,7 @@
   [description]="t('descriptions.' + params.mode)"
   [dismissOnEscape]="true"
   [closeDisabled]="busy()"
+  [closeResult]="createdWithArtwork() !== null"
 >
   @if (loadError(); as error) {
     <div role="alert" class="grid gap-4 py-2">
@@ -28,6 +29,37 @@
             <app-shimmer class="h-4 w-3/5" /> <app-shimmer class="h-11 w-full" />
           }
         </div>
+      }
+    </div>
+  } @else if (createdWithArtwork()) {
+    <div class="space-y-5">
+      <p class="text-sm">{{ t('artwork.savedItem') }}</p>
+      @if (req.icon.error(); as error) {
+        <div role="alert" class="space-y-2 rounded-md border border-destructive/40 p-4 text-sm">
+          <p class="font-medium text-destructive">{{ t('artwork.failed') }}</p>
+          <p>{{ error.message || (errorKey(error) | transloco) }}</p>
+        </div>
+        <div class="grid gap-3 sm:flex sm:justify-end">
+          <app-button
+            [text]="t('artwork.retry')"
+            buttonClass="h-11 w-full"
+            (click)="uploadCreatedArtwork()"
+          />
+          <app-button
+            variant="outline"
+            [text]="t('artwork.finishWithout')"
+            buttonClass="h-11 w-full"
+            (click)="ref.close(true)"
+          />
+        </div>
+      } @else {
+        <app-upload-progress
+          [label]="
+            'consumables.icon.phases.' + (facade.data.progress()?.phase ?? preparingIcon)
+              | transloco
+          "
+          [value]="facade.data.progress()?.percent ?? null"
+        />
       }
     </div>
   } @else {
@@ -63,6 +95,7 @@
       @if (supported() ? facade.data.definitions() : null; as definitions) {
         <app-offer-editor
           [item]="item()"
+          [artwork]="params.mode === modes.Create ? artwork : null"
           [definitions]="definitions"
           [busy]="busy()"
           [blocked]="stale()"

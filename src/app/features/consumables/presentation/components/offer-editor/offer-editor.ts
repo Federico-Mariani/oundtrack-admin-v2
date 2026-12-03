@@ -15,6 +15,8 @@ import {
 } from '@angular/core';
 import { form } from '@angular/forms/signals';
 import { TranslocoDirective, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
+import type { ImageSelection } from '@app/core/uploads/image-selection';
+import { ImageUploadField } from '@shared/ui/image-upload-field/image-upload-field';
 import { Button } from '@shared/ui/button/button';
 import { TextInput } from '@shared/ui/text-input/text-input';
 import { Textarea } from '@shared/ui/textarea/textarea';
@@ -33,7 +35,8 @@ import { CatalogRarity } from '../../../domain/models/catalog-rarity.model';
 import { editableStatuses } from '../../../domain/models/catalog-status.model';
 import type { Consumable } from '../../../domain/models/consumable.model';
 import type { EffectDefinition } from '../../../domain/models/effect-definition.model';
-import type { EffectProgram } from '../../../domain/models/effect-program.model';
+import type { EffectProgram, ProgramValue } from '../../../domain/models/effect-program.model';
+import { EffectProgramField } from '../effect-program-field/effect-program-field';
 import { EffectProgramEditor } from '../effect-program-editor/effect-program-editor';
 import { offerDraft, type OfferDraft } from '../../forms/offer-draft.form';
 import {
@@ -58,6 +61,8 @@ import { assessOffer, CATALOG_NUMBER_LIMIT } from '../../forms/offer-validation.
     Tabs,
     TabContent,
     EffectProgramEditor,
+    EffectProgramField,
+    ImageUploadField,
   ],
   templateUrl: './offer-editor.html',
 })
@@ -70,12 +75,30 @@ export class OfferEditor implements OnInit {
   readonly busy = input(false);
   readonly blocked = input(false);
   readonly failure = input<RequestError | null>(null);
+  readonly artwork = input<ImageSelection | null>(null);
   readonly save = output<CatalogChangeCommand>();
   readonly dismissed = output();
   private readonly root = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
   protected readonly sections = OfferEditorSection;
   protected readonly section = signal<OfferEditorSection>(OfferEditorSection.Studio);
+  private readonly order = [
+    OfferEditorSection.Languages,
+    OfferEditorSection.Offer,
+    OfferEditorSection.Studio,
+  ];
+  protected readonly creating = computed(() => this.item() === null);
+  protected readonly stepIndex = computed(() => this.order.indexOf(this.section()));
+  protected readonly lastStep = computed(() => this.stepIndex() === this.order.length - 1);
+  protected readonly draftProgramFields = computed(
+    () => this.definitions().schema.properties ?? {},
+  );
+  protected readonly showTechnicalErrors = computed(() => this.showsErrors('program.category'));
+  private readonly checkedSections = signal<ReadonlySet<OfferEditorSection>>(new Set());
+  protected readonly artworkInvalid = computed(() => {
+    const artwork = this.artwork();
+    return !!artwork && (artwork.invalid() || artwork.multiple());
+  });
   protected readonly validationAttempt = signal(0);
   protected readonly draft = signal(offerDraft(null));
   protected readonly fields = form(this.draft);
@@ -86,9 +109,11 @@ export class OfferEditor implements OnInit {
     assessOffer(this.draft(), this.item(), this.definitions()),
   );
   protected readonly invalidSections = computed(() => {
-    const local = this.submitted() ? Object.keys(this.assessment().errors) : [];
+    const local = Object.keys(this.assessment().errors).filter((field) => this.showsErrors(field));
     const remote = Object.keys(this.failure()?.fieldErrors ?? {});
-    return new Set([...local, ...remote].map(offerSectionForField));
+    const invalid = new Set([...local, ...remote].map(offerSectionForField));
+    if (this.artworkInvalid()) invalid.add(OfferEditorSection.Languages);
+    return invalid;
   });
   protected readonly unchanged = computed(
     () =>
@@ -117,30 +142,96 @@ export class OfferEditor implements OnInit {
   }
   ngOnInit(): void {
     this.draft.set(offerDraft(this.item()));
+    if (this.creating()) this.section.set(OfferEditorSection.Languages);
   }
   protected setProgram(program: EffectProgram): void {
     this.draft.update((draft) => ({ ...draft, program }));
   }
+  protected setCategory(value: ProgramValue | undefined): void {
+    this.draft.update((draft) => ({
+      ...draft,
+      program: { ...draft.program, category: typeof value === 'string' ? value : '' },
+    }));
+  }
+
+  protected setPriority(value: ProgramValue | undefined): void {
+    this.draft.update((draft) => ({
+      ...draft,
+      program: { ...draft.program, priority: typeof value === 'number' ? value : NaN },
+    }));
+  }
+
   protected messages(field: keyof OfferDraft, serverField: string = field): Array<string> {
     const issue = this.assessment().errors[field];
     return [
-      ...(this.submitted() && issue
+      ...(this.showsErrors(field) && issue
         ? [this.i18n.translate('consumables.editor.validation.' + issue)]
         : []),
       ...(field === 'program'
         ? Object.entries(this.failure()?.fieldErrors ?? {})
-            .filter(([key]) => key === 'program' || key.startsWith('program.'))
+            .filter(
+              ([key]) =>
+                (key === 'program' || key.startsWith('program.')) &&
+                offerSectionForField(key) === OfferEditorSection.Studio,
+            )
             .flatMap(([, errors]) => errors)
         : (this.failure()?.fieldErrors?.[serverField] ?? [])),
     ];
   }
   protected submit(event: Event): void {
     event.preventDefault();
+    if (this.busy() || this.blocked() || this.artwork()?.checking()) return;
+    if (this.creating() && !this.lastStep()) {
+      this.advance();
+      return;
+    }
     this.submitted.set(true);
     const { errors, command } = this.assessment();
+    if (this.artworkInvalid()) {
+      this.goTo(OfferEditorSection.Languages, '[data-artwork-recovery] button');
+      return;
+    }
     this.revealInvalid(Object.keys(errors));
-    if (command && !this.busy() && !this.blocked()) this.save.emit(command);
+    if (command) this.save.emit(command);
   }
+
+  protected goBack(): void {
+    const index = this.stepIndex();
+    if (index > 0) this.goTo(this.order[index - 1]);
+  }
+
+  private advance(): void {
+    const current = this.section();
+    this.checkedSections.update((sections) => new Set([...sections, current]));
+    const errors = Object.keys(this.assessment().errors).filter(
+      (field) => offerSectionForField(field) === current,
+    );
+    if (errors.length) {
+      this.revealInvalid(errors);
+    } else if (current === OfferEditorSection.Languages && this.artworkInvalid()) {
+      this.goTo(current, '[data-artwork-recovery] button');
+    } else {
+      const next = this.order.at(this.stepIndex() + 1);
+      if (next) this.goTo(next);
+    }
+  }
+
+  private goTo(section: OfferEditorSection, selector = '[data-offer-step-heading]'): void {
+    this.section.set(section);
+    afterNextRender(
+      () => {
+        this.root.nativeElement
+          .querySelector<HTMLElement>('[data-editor-section="' + section + '"] ' + selector)
+          ?.focus();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  private showsErrors(field: string): boolean {
+    return this.submitted() || this.checkedSections().has(offerSectionForField(field));
+  }
+
   private revealInvalid(fields: ReadonlyArray<string>): void {
     const target = firstInvalidOfferSection(fields, this.section());
     if (!target) return;

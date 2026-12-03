@@ -10,6 +10,11 @@ import {
   inject,
   untracked,
 } from '@angular/core';
+import { ImageSelection } from '@app/core/uploads/image-selection';
+import { IMAGE_SELECTION_POLICY } from '@app/core/uploads/image-selection-policy.token';
+import { UploadProgress } from '@shared/ui/upload-progress/upload-progress';
+import { CONSUMABLE_ICON_POLICY } from '../../../domain/policies/consumable-icon-policy';
+import { IconUploadPhase } from '../../../application/workflows/icon-upload.phase';
 import { delayedLoading } from '@shared/ui/shimmer/delayed-loading';
 import { Shimmer } from '@shared/ui/shimmer/shimmer';
 import { LanguageService } from '@app/core/i18n/language/language.service';
@@ -46,6 +51,11 @@ import { ConsumableIconEditor } from '../consumable-icon-editor/consumable-icon-
     Button,
     OfferEditor,
     ConsumableIconEditor,
+    UploadProgress,
+  ],
+  providers: [
+    ImageSelection,
+    { provide: IMAGE_SELECTION_POLICY, useValue: CONSUMABLE_ICON_POLICY },
   ],
   templateUrl: './catalog-item-dialog.html',
 })
@@ -67,6 +77,12 @@ export class CatalogItemDialog implements ModalContent<CatalogDialogParams, bool
     return item ? consumableName(item, this.language.activeLocale()) : '';
   });
   protected readonly req = this.facade.requests;
+  protected readonly artwork = inject(ImageSelection);
+  protected readonly preparingIcon = IconUploadPhase.Preparing;
+  protected readonly createdWithArtwork = computed(() => {
+    if (this.params.mode !== CatalogDialogMode.Create || !this.artwork.fileKey()) return null;
+    return this.facade.data.savedItem();
+  });
   protected readonly editing =
     this.params.mode === CatalogDialogMode.Create || this.params.mode === CatalogDialogMode.Edit;
   protected readonly loadError = computed(
@@ -80,7 +96,10 @@ export class CatalogItemDialog implements ModalContent<CatalogDialogParams, bool
   );
   protected readonly showSkeleton = delayedLoading(this.loading);
   protected readonly busy = computed(
-    () => this.req.change.isLoading() || this.req.icon.isLoading(),
+    () =>
+      this.req.change.isLoading() ||
+      this.req.icon.isLoading() ||
+      (this.createdWithArtwork() !== null && !this.req.icon.error() && !this.req.icon.isSuccess()),
   );
   protected readonly failure = computed(() => this.req.change.error() ?? this.req.icon.error());
   protected readonly stale = computed(
@@ -102,17 +121,36 @@ export class CatalogItemDialog implements ModalContent<CatalogDialogParams, bool
       this.facade.actions.resetDialog();
     });
     effect(() => {
-      if (this.req.change.isSuccess() || this.req.icon.isSuccess())
-        untracked(() => {
+      const prepared = this.createdWithArtwork();
+      const changed = this.req.change.isSuccess();
+      const uploaded = this.req.icon.isSuccess();
+      const uploading = this.req.icon.isLoading();
+      const error = this.failure();
+      untracked(() => {
+        if (uploaded || (changed && !prepared)) {
           this.toast.success(this.i18n.translate('consumables.catalog.saved.' + this.params.mode));
           this.ref.close(true);
-        });
-      else if (this.failure())
-        untracked(() => {
+        } else if (prepared && !uploading && !error) {
+          this.uploadCreatedArtwork();
+        } else if (error && !prepared) {
           this.toast.error(this.i18n.translate('consumables.catalog.changeFailed'));
-        });
+        }
+      });
     });
   }
+
+  protected uploadCreatedArtwork(): void {
+    const item = this.createdWithArtwork();
+    const fileKey = this.artwork.fileKey();
+    if (!item || !fileKey || this.req.icon.isLoading() || this.req.icon.isSuccess()) return;
+    const error = this.req.icon.error()?.code;
+    const canResume = error === RequestErrorCode.Network || error === RequestErrorCode.Server;
+    const confirmationId = canResume
+      ? (this.facade.data.progress()?.confirmationId ?? undefined)
+      : undefined;
+    this.facade.actions.attachCreatedIcon({ id: item.id, fileKey, confirmationId });
+  }
+
   protected reload(): void {
     this.facade.actions.resetDialog();
     if (this.params.mode !== CatalogDialogMode.Create)

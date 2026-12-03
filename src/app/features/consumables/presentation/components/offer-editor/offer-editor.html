@@ -12,28 +12,78 @@
     (valueChange)="changeSection($event)"
   >
     <ng-template
-      [appTabContent]="sections.Studio"
-      [label]="t('sections.studio')"
-      [statusLabel]="invalidSections().has(sections.Studio) ? t('sections.invalid') : ''"
+      [appTabContent]="sections.Languages"
+      [label]="creating() ? '1. ' + t('sections.languages') : t('sections.languages')"
+      [statusLabel]="invalidSections().has(sections.Languages) ? t('sections.invalid') : ''"
     >
-      <div [attr.data-editor-section]="sections.Studio">
-        <app-effect-program-editor
-          [definition]="definitions()"
-          [program]="draft().program"
-          [disabled]="busy() || blocked()"
-          [submitted]="submitted()"
-          [validationAttempt]="validationAttempt()"
-          [messages]="messages('program')"
-          (programChange)="setProgram($event)"
-        />
+      <div [attr.data-editor-section]="sections.Languages">
+        <h3 data-offer-step-heading tabindex="-1" class="sr-only">{{ t('sections.languages') }}</h3>
+        <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-9">
+          <p class="max-w-prose text-sm leading-relaxed text-muted-foreground">
+            {{ t('playerCopyHelp') }}
+          </p>
+          <div class="grid min-w-0 gap-9 lg:grid-cols-2">
+            <app-form-section [title]="t('english')" [description]="t('englishHelp')">
+              <app-text-input
+                [comfortable]="true"
+                [formField]="fields.englishName"
+                [label]="t('name')"
+                [placeholder]="t('englishNameExample')"
+                [messages]="messages('englishName', 'translations.0.name')"
+              />
+              <app-textarea
+                [formField]="fields.englishDescription"
+                [label]="t('description')"
+                [messages]="messages('englishDescription', 'translations.0.description')"
+              />
+            </app-form-section>
+            <app-form-section [title]="t('italian')" [description]="t('italianHelp')">
+              <app-text-input
+                [comfortable]="true"
+                [formField]="fields.italianName"
+                [label]="t('name')"
+                [placeholder]="t('italianNameExample')"
+                [messages]="messages('italianName', 'translations.1.name')"
+              />
+              <app-textarea
+                [formField]="fields.italianDescription"
+                [label]="t('description')"
+                [messages]="messages('italianDescription', 'translations.1.description')"
+              />
+            </app-form-section>
+          </div>
+          @if (artwork(); as image) {
+            <div class="space-y-3">
+              <p class="text-sm text-muted-foreground">{{ t('workflow.imageHelp') }}</p>
+              <app-image-upload-field
+                translationPrefix="consumables.icon"
+                previewClass="mx-auto aspect-square size-32 rounded-md bg-muted"
+                [selection]="image"
+                [required]="false"
+                [disabled]="busy() || blocked()"
+              />
+              @if (artworkInvalid()) {
+                <app-button
+                  data-artwork-recovery
+                  variant="outline"
+                  size="sm"
+                  [text]="t('workflow.discardImage')"
+                  [disabled]="busy() || blocked()"
+                  (click)="image.remove()"
+                />
+              }
+            </div>
+          }
+        </fieldset>
       </div>
     </ng-template>
     <ng-template
       [appTabContent]="sections.Offer"
-      [label]="t('sections.offer')"
+      [label]="creating() ? '2. ' + t('sections.offer') : t('sections.offer')"
       [statusLabel]="invalidSections().has(sections.Offer) ? t('sections.invalid') : ''"
     >
       <div [attr.data-editor-section]="sections.Offer">
+        <h3 data-offer-step-heading tabindex="-1" class="sr-only">{{ t('sections.offer') }}</h3>
         <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-9">
           @if (!item()) {
             <app-form-section [title]="t('identity')" [description]="t('identityHelp')">
@@ -80,6 +130,28 @@
                 [label]="t('status')"
                 [items]="statuses()"
                 [disabled]="busy() || blocked() || statuses().length < 2"
+              />
+            </div>
+          </app-form-section>
+          <app-form-section [title]="t('workflow.rules')" [description]="t('workflow.rulesHelp')">
+            <div class="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+              <app-effect-program-field
+                [root]="definitions().schema"
+                [schema]="draftProgramFields()['category']"
+                [label]="t('workflow.category')"
+                [value]="draft().program.category"
+                [disabled]="busy() || blocked()"
+                [submitted]="showTechnicalErrors()"
+                (valueChange)="setCategory($event)"
+              />
+              <app-effect-program-field
+                [root]="definitions().schema"
+                [schema]="draftProgramFields()['priority']"
+                [label]="t('workflow.priority')"
+                [value]="draft().program.priority"
+                [disabled]="busy() || blocked()"
+                [submitted]="showTechnicalErrors()"
+                (valueChange)="setPriority($event)"
               />
             </div>
           </app-form-section>
@@ -139,62 +211,51 @@
       </div>
     </ng-template>
     <ng-template
-      [appTabContent]="sections.Languages"
-      [label]="t('sections.languages')"
-      [statusLabel]="invalidSections().has(sections.Languages) ? t('sections.invalid') : ''"
+      [appTabContent]="sections.Studio"
+      [label]="creating() ? '3. ' + t('sections.studio') : t('sections.studio')"
+      [statusLabel]="invalidSections().has(sections.Studio) ? t('sections.invalid') : ''"
     >
-      <div [attr.data-editor-section]="sections.Languages">
-        <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-9">
-          <p class="max-w-prose text-sm leading-relaxed text-muted-foreground">
-            {{ t('playerCopyHelp') }}
-          </p>
-          <div class="grid min-w-0 gap-9 lg:grid-cols-2">
-            <app-form-section [title]="t('english')" [description]="t('englishHelp')">
-              <app-text-input
-                [comfortable]="true"
-                [formField]="fields.englishName"
-                [label]="t('name')"
-                [placeholder]="t('englishNameExample')"
-                [messages]="messages('englishName', 'translations.0.name')"
-              />
-              <app-textarea
-                [formField]="fields.englishDescription"
-                [label]="t('description')"
-                [messages]="messages('englishDescription', 'translations.0.description')"
-              />
-            </app-form-section>
-            <app-form-section [title]="t('italian')" [description]="t('italianHelp')">
-              <app-text-input
-                [comfortable]="true"
-                [formField]="fields.italianName"
-                [label]="t('name')"
-                [placeholder]="t('italianNameExample')"
-                [messages]="messages('italianName', 'translations.1.name')"
-              />
-              <app-textarea
-                [formField]="fields.italianDescription"
-                [label]="t('description')"
-                [messages]="messages('italianDescription', 'translations.1.description')"
-              />
-            </app-form-section>
-          </div>
-        </fieldset>
+      <div [attr.data-editor-section]="sections.Studio">
+        <h3 data-offer-step-heading tabindex="-1" class="sr-only">{{ t('sections.studio') }}</h3>
+        <app-effect-program-editor
+          [definition]="definitions()"
+          [showProgramSettings]="!creating()"
+          [program]="draft().program"
+          [disabled]="busy() || blocked()"
+          [submitted]="submitted()"
+          [validationAttempt]="validationAttempt()"
+          [messages]="messages('program')"
+          (programChange)="setProgram($event)"
+        />
       </div>
     </ng-template>
   </app-tabs>
-  <div class="grid gap-3 sm:flex sm:justify-end">
+  <div class="grid gap-3 sm:flex sm:items-center sm:justify-end">
+    @if (creating() && stepIndex() > 0) {
+      <app-button
+        variant="outline"
+        [text]="t('workflow.back')"
+        [disabled]="busy() || blocked()"
+        buttonClass="h-11 w-full sm:min-w-28"
+        (click)="goBack()"
+      />
+    }
     <app-button
       type="submit"
-      [text]="t('save')"
+      [text]="
+        creating() && !lastStep()
+          ? t(section() === sections.Languages ? 'workflow.nextTechnical' : 'workflow.nextTimeline')
+          : t('save')
+      "
       [loading]="busy()"
-      [disabled]="blocked() || unchanged()"
+      [disabled]="blocked() || unchanged() || !!artwork()?.checking()"
       buttonClass="h-11 w-full sm:min-w-36"
     />
     <app-button
-      variant="outline"
+      variant="ghost"
       [text]="t('cancel')"
       [disabled]="busy()"
-      buttonClass="h-11 w-full sm:min-w-36"
+      buttonClass="h-11 w-full sm:min-w-28"
       (click)="dismissed.emit()"
     />
   </div>

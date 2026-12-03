@@ -10,11 +10,14 @@ import type { CatalogTranslation } from '../../domain/models/catalog-translation
 import type { Consumable } from '../../domain/models/consumable.model';
 import type { EffectDefinition } from '../../domain/models/effect-definition.model';
 import { SUPPORTED_EFFECT_SCHEMA } from '../../domain/models/effect-program.model';
+import { satisfiesSchema } from '../../domain/policies/effect-program-schema.policy';
 import { programIssue } from '../../domain/policies/effect-program-validation.policy';
 import { localOfferDate, type OfferDraft } from './offer-draft.form';
 import { changedOfferFields } from './offer-revision.form';
 export const CATALOG_NUMBER_LIMIT = 1_000_000;
-export type OfferErrors = Partial<Record<keyof OfferDraft, string>>;
+export type OfferErrors = Partial<
+  Record<keyof OfferDraft | 'program.category' | 'program.priority', string>
+>;
 export interface OfferAssessment {
   readonly errors: OfferErrors;
   readonly command: CatalogChangeCommand | null;
@@ -50,7 +53,15 @@ export function assessOffer(
     !definition || (item?.schemaVersion ?? SUPPORTED_EFFECT_SCHEMA) !== SUPPORTED_EFFECT_SCHEMA
       ? 'unsupportedProgram'
       : programIssue(draft.program, definition);
-  if (issue) errors.program = issue;
+  if (definition) {
+    for (const field of ['category', 'priority'] as const) {
+      const fieldSchema = definition.schema.properties?.[field];
+      if (fieldSchema && !satisfiesSchema(definition.schema, fieldSchema, draft.program[field])) {
+        errors[`program.${field}`] = 'invalid';
+      }
+    }
+  }
+  if (issue && !errors['program.category'] && !errors['program.priority']) errors.program = issue;
   const rarity = Object.values(CatalogRarity).find((v) => v === draft.rarity),
     status = editableStatuses(item?.status).find((v) => v === draft.status);
   if (!rarity) errors.rarity = 'invalid';

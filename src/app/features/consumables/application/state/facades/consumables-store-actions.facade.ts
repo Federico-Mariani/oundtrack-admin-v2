@@ -30,6 +30,10 @@ export class ConsumablesStoreActionsFacade {
     this.store.dispatch(ChangeActions.reset());
     this.store.dispatch(IconActions.requested({ command }));
   }
+  attachCreatedIcon(command: UploadIconCommand): void {
+    // The creation receipt is needed if the operator has to retry this attachment.
+    this.store.dispatch(IconActions.requested({ command }));
+  }
   refundPurchase(command: RefundPurchaseCommand): void {
     this.store.dispatch(RefundActions.requested({ command }));
   }

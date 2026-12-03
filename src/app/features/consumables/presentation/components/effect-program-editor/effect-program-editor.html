@@ -29,15 +29,17 @@
       <h3 class="text-base font-semibold">{{ t('workspace.canvasTitle') }}</h3>
       <p class="max-w-prose text-sm text-muted-foreground">{{ t('workspace.eventsHelp') }}</p>
     </div>
-    <app-inspector-action
-      [attr.data-timeline-panel-control]="panels.Program"
-      icon="lucideSettings2"
-      [text]="t('workspace.programButton')"
-      [active]="panelActive(panels.Program)"
-      [controls]="workspace.inspectorId"
-      [disabled]="disabled()"
-      (click)="togglePanel(panels.Program)"
-    />
+    @if (showProgramSettings()) {
+      <app-inspector-action
+        [attr.data-timeline-panel-control]="panels.Program"
+        icon="lucideSettings2"
+        [text]="t('workspace.programButton')"
+        [active]="panelActive(panels.Program)"
+        [controls]="workspace.inspectorId"
+        [disabled]="disabled()"
+        (click)="togglePanel(panels.Program)"
+      />
+    }
   </div>
   <div class="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
     <div class="min-w-0 space-y-5">
