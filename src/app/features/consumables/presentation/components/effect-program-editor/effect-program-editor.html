@@ -580,9 +580,7 @@
           (click)="addChild(index, path, groupKind)"
         />
       } @else {
-        @if (workspace.selectedKey(index) !== pathKey(path)) {
-          <ng-container *ngTemplateOutlet="parameters; context: { entry, trigger, index, path }" />
-        }
+        <ng-container *ngTemplateOutlet="parameters; context: { entry, trigger, index, path }" />
       }
     </div>
   </ng-template>

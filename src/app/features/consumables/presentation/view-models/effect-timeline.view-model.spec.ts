@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { effectTimelineView, timelinePathKey } from './effect-timeline.view-model';
+import {
+  effectTimelineView,
+  TimelineClipKind,
+  timelinePathKey,
+} from './effect-timeline.view-model';
 
 describe('effect timeline preview', () => {
   it('lays overlapping branches out separately and starts the next step after the longest branch', () => {
@@ -21,10 +25,20 @@ describe('effect timeline preview', () => {
     expect(view.rails).toHaveLength(2);
     expect(view.rails.flat()).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ key: '0', start: 400, end: 650, kind: 'wait' }),
-        expect.objectContaining({ key: '1.0', start: 650, end: 1650 }),
+        expect.objectContaining({ key: '0', start: 400, end: 650, kind: TimelineClipKind.Wait }),
+        expect.objectContaining({
+          key: '1.0',
+          start: 650,
+          end: 1650,
+          kind: TimelineClipKind.Effect,
+        }),
         expect.objectContaining({ key: '1.1', start: 650, end: 950 }),
-        expect.objectContaining({ key: '2', start: 1650, end: 1650, kind: 'instant' }),
+        expect.objectContaining({
+          key: '2',
+          start: 1650,
+          end: 1650,
+          kind: TimelineClipKind.Instant,
+        }),
       ]),
     );
     expect(view.duration).toBeGreaterThanOrEqual(1650);

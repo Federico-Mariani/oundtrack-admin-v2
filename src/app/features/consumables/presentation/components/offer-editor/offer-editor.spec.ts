@@ -1,3 +1,4 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideTransloco } from '@jsverse/transloco';
@@ -8,6 +9,7 @@ import {
   type CatalogChangeCommand,
 } from '../../../application/commands/catalog-change.command';
 import type { Consumable } from '../../../domain/models/consumable.model';
+import type { ProgramObject } from '../../../domain/models/effect-program.model';
 import { consumableFixture, definitionFixture } from '../../../testing/catalog.fixtures';
 import catalog from '../../i18n/en/catalog.json';
 import editor from '../../i18n/en/editor.json';
@@ -58,7 +60,7 @@ async function setup(item: Consumable | null = consumableFixture()) {
     field.dispatchEvent(new Event('input', { bubbles: true }));
     await fixture.whenStable();
   };
-  return { activate, fill, saved, submit, tabs };
+  return { activate, fill, saved, submit, tabs, root, fixture };
 }
 
 describe('Consumable editor workspace', () => {
@@ -93,6 +95,55 @@ describe('Consumable editor workspace', () => {
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
     expect(tabs[0].textContent).toContain('Needs attention');
     expect(saved).not.toHaveBeenCalled();
+  });
+  it('edits the selected nested effect from the event sequence inspector', async () => {
+    TestBed.overrideProvider(BreakpointObserver, {
+      useValue: { isMatched: () => true, observe: () => of({ matches: true, breakpoints: {} }) },
+    });
+    const offer = consumableFixture();
+    const timeline: { sequence: ProgramObject[] } = {
+      sequence: [
+        { waitMs: 200 },
+        { op: 'audio.lowPass', durationMs: 1000, params: { value: 700 } },
+      ],
+    };
+    const { fixture, root, saved, submit } = await setup({
+      ...offer,
+      program: { ...offer.program, cues: [{ ...offer.program.cues[0], timeline }] },
+    });
+    const click = async (target: HTMLButtonElement) => {
+      target.click();
+      await fixture.whenStable();
+    };
+    const clip = root.querySelector<HTMLButtonElement>('[data-timeline-clip="1"]')!;
+    await click(clip);
+    expect(clip.getAttribute('aria-pressed')).toBe('true');
+    await click(
+      root.querySelector<HTMLButtonElement>('[data-timeline-panel-control="trigger"] button')!,
+    );
+    const sequence = Array.from(root.querySelectorAll<HTMLButtonElement>('aside button')).find(
+      (button) => button.textContent.trim() === 'Sequence',
+    );
+    expect(sequence).toBeDefined();
+    await click(sequence!);
+
+    const fields = Array.from(root.querySelectorAll<HTMLLabelElement>('aside label')).filter(
+      (label) => label.textContent.trim() === 'Duration (ms)',
+    );
+    expect(fields).toHaveLength(1);
+    const duration = fields[0].control as HTMLInputElement;
+    expect(duration.value).toBe('1000');
+    duration.value = '1500';
+    duration.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    await submit();
+
+    const command = saved.mock.calls.at(0)?.[0];
+    expect(command?.kind).toBe(CatalogChange.Edit);
+    if (command?.kind !== CatalogChange.Edit) throw new Error('Expected a versioned edit');
+    expect(command.revision.program?.cues[0]['timeline']).toEqual({
+      sequence: [timeline.sequence[0], { ...timeline.sequence[1], durationMs: 1500 }],
+    });
   });
   it('creates in presentation, technical settings and timeline order without saving intermediate steps', async () => {
     const { fill, saved, submit, tabs } = await setup(null);

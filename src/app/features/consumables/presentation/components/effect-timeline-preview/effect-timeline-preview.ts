@@ -14,7 +14,7 @@ import type { ActionMenuItem } from '@shared/ui/action-menu/action-menu-item';
 import { TranslocoDirective } from '@jsverse/transloco';
 import type { ProgramObject } from '../../../domain/models/effect-program.model';
 import type { TimelinePath } from '../../forms/effect-timeline.form';
-import { effectTimelineView } from '../../view-models/effect-timeline.view-model';
+import { effectTimelineView, TimelineClipKind } from '../../view-models/effect-timeline.view-model';
 import {
   fitTimelineDuration,
   type TimelineDurationBounds,
@@ -70,6 +70,7 @@ export class EffectTimelinePreview {
   readonly durationChanged = output<ClipDurationChange>();
   readonly durationLimits = input<ReadonlyMap<string, TimelineDurationBounds>>(new Map());
   protected readonly gesture = inject(TimelineDurationGesture);
+  protected readonly clipKinds = TimelineClipKind;
   protected readonly view = computed(() => effectTimelineView(this.timeline(), this.offset()));
   protected readonly format = inject(LocaleFormatService);
   private readonly playheadMs = signal(0);

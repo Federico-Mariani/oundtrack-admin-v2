@@ -3,6 +3,13 @@ import { numberOrZero, timelineChildren, type TimelinePath } from '../forms/effe
 
 import { protectedGroup } from '../forms/timeline-defense.form';
 
+export const TimelineClipKind = {
+  Effect: 'effect',
+  Wait: 'wait',
+  Instant: 'instant',
+} as const;
+export type TimelineClipKind = (typeof TimelineClipKind)[keyof typeof TimelineClipKind];
+
 interface TimelineClip {
   readonly path: TimelinePath;
   readonly key: string;
@@ -10,7 +17,7 @@ interface TimelineClip {
   readonly group?: string;
   readonly start: number;
   readonly end: number;
-  readonly kind: 'effect' | 'wait' | 'instant';
+  readonly kind: TimelineClipKind;
 }
 
 interface TimelineRailClip extends TimelineClip {
@@ -61,7 +68,11 @@ export function effectTimelineView(node: ProgramObject, offset: number): EffectT
       ...(group && { group }),
       start,
       end,
-      kind: wait ? 'wait' : duration ? 'effect' : 'instant',
+      kind: wait
+        ? TimelineClipKind.Wait
+        : duration
+          ? TimelineClipKind.Effect
+          : TimelineClipKind.Instant,
     });
     return end;
   }

@@ -105,7 +105,7 @@
                     [class.pe-5]="adjustable"
                     aria-hidden="true"
                   >
-                    {{ clip.kind === 'instant' ? '◆ ' : '' }}{{ label }}
+                    {{ clip.kind === clipKinds.Instant ? '◆ ' : '' }}{{ label }}
                   </span>
                   @if (selected) {
                     <span

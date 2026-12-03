@@ -447,7 +447,6 @@ export class EffectProgramEditor {
     this.activateCue(index);
     this.workspace.jumpToStage(index);
   }
-  protected readonly pathKey = timelinePathKey;
   protected addTimelineStep(index: number, trigger: string, operation: string): void {
     if (
       this.disabled() ||
