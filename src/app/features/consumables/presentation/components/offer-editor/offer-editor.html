@@ -230,7 +230,7 @@
       </div>
     </ng-template>
   </app-tabs>
-  <div class="grid gap-3 sm:flex sm:items-center sm:justify-end">
+  <div class="grid gap-3" [class]="creating() ? '' : 'sm:flex sm:items-center sm:justify-end'">
     @if (creating() && stepIndex() > 0) {
       <app-button
         variant="outline"

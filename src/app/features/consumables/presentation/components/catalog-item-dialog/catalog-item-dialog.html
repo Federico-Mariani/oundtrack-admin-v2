@@ -39,7 +39,7 @@
           <p class="font-medium text-destructive">{{ t('artwork.failed') }}</p>
           <p>{{ error.message || (errorKey(error) | transloco) }}</p>
         </div>
-        <div class="grid gap-3 sm:flex sm:justify-end">
+        <div class="grid gap-3">
           <app-button
             [text]="t('artwork.retry')"
             buttonClass="h-11 w-full"
