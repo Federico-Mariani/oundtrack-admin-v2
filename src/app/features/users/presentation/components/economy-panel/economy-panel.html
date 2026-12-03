@@ -2,58 +2,70 @@
   *transloco="let t; prefix: 'usersSupport.support.economy'"
   class="flex min-w-0 flex-col gap-6 pt-3"
 >
-  <app-user-section-state
-    [request]="requests.economy"
-    [hasContent]="!!data.economy()"
-    (retry)="reloadWallet()"
-  >
-    @if (data.economy(); as economy) {
-      <div class="grid min-w-0 gap-6 lg:grid-cols-2">
-        <section class="space-y-4 rounded-xl border bg-card p-4 sm:p-6">
-          <div>
-            <h2 class="text-base font-semibold">{{ t('wallet') }}</h2>
-            <p class="mt-1 text-sm text-muted-foreground">{{ t('walletDescription') }}</p>
+  <div class="grid min-w-0 items-stretch gap-6 lg:grid-cols-2">
+    <app-user-section-state
+      [request]="requests.economy"
+      [hasContent]="!!data.economy()"
+      (retry)="reloadWallet()"
+    >
+      @if (data.economy(); as wallet) {
+        <section class="h-full space-y-4 rounded-xl border bg-card p-4 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-base font-semibold">{{ t('wallet') }}</h2>
+              <p class="mt-1 text-sm text-muted-foreground">{{ t('walletDescription') }}</p>
+            </div>
+            <app-button
+              variant="outline"
+              size="sm"
+              [text]="t('recheckWallet')"
+              [loading]="requests.economy.isLoading()"
+              (click)="reloadWallet()"
+            />
           </div>
           <div class="rounded-lg bg-muted/50 p-4">
             <div class="text-sm text-muted-foreground">{{ t('balance') }}</div>
             <div class="text-3xl font-semibold tabular-nums">
-              {{ format.integer(economy.wallet.balance) }}
+              {{ format.integer(wallet.balance) }}
             </div>
           </div>
           <p
             role="status"
             class="text-sm font-medium"
-            [class.text-destructive]="!economy.wallet.reconciled"
+            [class.text-destructive]="!wallet.reconciled"
           >
-            {{ t(economy.wallet.reconciled ? 'consistent' : 'mismatch') }}
+            {{ t(wallet.reconciled ? 'consistent' : 'mismatch') }}
           </p>
           <dl class="grid grid-cols-2 gap-4 text-sm">
             <div>
               <dt class="text-muted-foreground">{{ t('latest') }}</dt>
               <dd class="font-medium tabular-nums">
-                {{
-                  economy.wallet.latestBalance === null
-                    ? '—'
-                    : format.integer(economy.wallet.latestBalance)
-                }}
+                {{ wallet.latestBalance === null ? '—' : format.integer(wallet.latestBalance) }}
               </dd>
             </div>
             <div>
               <dt class="text-muted-foreground">{{ t('ledgerSum') }}</dt>
               <dd class="font-medium tabular-nums">
-                {{ format.integer(economy.wallet.ledgerSum) }}
+                {{ format.integer(wallet.ledgerSum) }}
               </dd>
             </div>
           </dl>
         </section>
-
-        <section class="space-y-4 rounded-xl border bg-card p-4 sm:p-6">
+      }
+    </app-user-section-state>
+    <app-user-section-state
+      [request]="requests.inventory"
+      [hasContent]="data.inventory() !== null"
+      (retry)="reloadInventory()"
+    >
+      @if (data.inventory(); as inventory) {
+        <section class="h-full space-y-4 rounded-xl border bg-card p-4 sm:p-6">
           <div>
             <h2 class="text-base font-semibold">{{ t('inventory') }}</h2>
             <p class="mt-1 text-sm text-muted-foreground">{{ t('inventoryDescription') }}</p>
           </div>
           <ul class="max-h-72 divide-y overflow-y-auto border-t">
-            @for (item of economy.inventory; track item.itemId) {
+            @for (item of inventory; track item.itemId) {
               <li class="space-y-1 py-3 text-sm">
                 <p class="font-medium">{{ item.name }}</p>
                 <p class="text-muted-foreground">
@@ -71,9 +83,9 @@
             }
           </ul>
         </section>
-      </div>
-    }
-  </app-user-section-state>
+      }
+    </app-user-section-state>
+  </div>
 
   <div class="grid min-w-0 items-start gap-6 xl:grid-cols-2">
     <section class="min-w-0 space-y-4 rounded-xl border bg-card p-4 sm:p-6">
@@ -116,7 +128,7 @@
               size="sm"
               [text]="t('moreTransactions')"
               [loading]="requests.transactions.isLoading()"
-              (click)="loadTransactions(true)"
+              (click)="loadTransactions()"
             />
           }
         }
@@ -126,6 +138,11 @@
       <div>
         <h2 class="text-base font-semibold">{{ t('orders') }}</h2>
         <p class="mt-1 text-sm text-muted-foreground">{{ t('ordersDescription') }}</p>
+        @if (requests.economy.isError() || (data.economy() && !walletAllowsRefund())) {
+          <p role="status" class="mt-2 text-sm text-muted-foreground">
+            {{ t('refundUnavailable') }}
+          </p>
+        }
       </div>
       <app-user-section-state
         [request]="requests.orders"
@@ -148,7 +165,7 @@
                     order.orderId
                   }}</code>
                 </div>
-                @if (canReviewRefund(order)) {
+                @if (isRefundCandidate(order) && walletAllowsRefund()) {
                   <a
                     hlmBtn
                     variant="outline"
@@ -171,7 +188,7 @@
               size="sm"
               [text]="t('moreOrders')"
               [loading]="requests.orders.isLoading()"
-              (click)="loadOrders(true)"
+              (click)="loadOrders()"
             />
           }
         }

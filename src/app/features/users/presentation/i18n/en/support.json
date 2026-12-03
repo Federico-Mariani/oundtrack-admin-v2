@@ -110,6 +110,7 @@
   "economy": {
     "title": "Coins and consumables",
     "wallet": "Wallet",
+    "recheckWallet": "Recheck balance",
     "walletDescription": "Compare the balance with the transaction ledger.",
     "balance": "Available coins",
     "latest": "Latest ledger balance",
@@ -138,6 +139,7 @@
       "refund": "Refund"
     },
     "refund": "Review refund",
+    "refundUnavailable": "Refund review is available only after the wallet balance has been verified against the ledger.",
     "refunded": "Refunded",
     "noOrders": "No orders recorded.",
     "moreOrders": "Load more orders"

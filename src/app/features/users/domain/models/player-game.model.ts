@@ -12,22 +12,20 @@ export interface GameStatistics {
   };
 }
 
-export interface PlayerGame {
-  readonly overview: {
-    readonly progression: {
-      readonly level: number;
-      readonly maximumLevel: number;
-      readonly totalXp: number;
-    };
-    readonly ranked: GameStatistics;
-    readonly friendly: GameStatistics;
+export interface PlayerProgression {
+  readonly progression: {
+    readonly level: number;
+    readonly maximumLevel: number;
+    readonly totalXp: number;
   };
-  readonly matches: ReadonlyArray<{
-    readonly id: string;
-    readonly gameId: string | null;
-    readonly kind: string;
-    readonly status: string;
-    readonly createdAt: number;
-    readonly updatedAt: number;
-  }>;
+  readonly ranked: GameStatistics;
+  readonly friendly: GameStatistics;
+}
+
+export interface PlayerMatch {
+  readonly id: string;
+  readonly gameId: string | null;
+  readonly kind: string;
+  readonly status: string;
+  readonly updatedAt: number;
 }

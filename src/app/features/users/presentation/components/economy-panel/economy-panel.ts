@@ -37,23 +37,36 @@ export class EconomyPanel {
   );
   protected readonly isRefunded = (order: PlayerOrder): boolean =>
     this.refunded().has(order.orderId);
-  protected readonly canReviewRefund = (order: PlayerOrder): boolean =>
+  protected readonly walletAllowsRefund = computed(
+    () => this.requests.economy.isSuccess() && this.data.economy()?.reconciled === true,
+  );
+  protected readonly isRefundCandidate = (order: PlayerOrder): boolean =>
     order.kind === PlayerOrderKind.Purchase &&
     order.channel === PlayerOrderChannel.Coins &&
     !this.isRefunded(order);
+  protected reloadInventory(): void {
+    this.facade.actions.inventory({ id: this.userId() });
+  }
   protected reloadWallet(): void {
+    if (this.requests.economy.isLoading()) return;
     this.facade.actions.economy({ id: this.userId() });
   }
-  protected loadTransactions(more = false): void {
+  protected loadTransactions(): void {
+    if (this.requests.transactions.isLoading()) return;
+    const before = this.data.transactions()?.nextCursor ?? undefined;
+    if (this.data.transactions() && !before) return;
     this.facade.actions.transactions({
       id: this.userId(),
-      before: more ? (this.data.transactions()?.nextCursor ?? undefined) : undefined,
+      before,
     });
   }
-  protected loadOrders(more = false): void {
+  protected loadOrders(): void {
+    if (this.requests.orders.isLoading()) return;
+    const before = this.data.orders()?.nextCursor ?? undefined;
+    if (this.data.orders() && !before) return;
     this.facade.actions.orders({
       id: this.userId(),
-      before: more ? (this.data.orders()?.nextCursor ?? undefined) : undefined,
+      before,
     });
   }
 }

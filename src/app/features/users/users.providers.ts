@@ -7,6 +7,8 @@ import { usersSupportFeature } from './application/state/users.feature';
 import * as list from './application/state/effects/users-list.effects';
 import * as profile from './application/state/effects/users-profile.effects';
 import * as game from './application/state/effects/users-game.effects';
+import * as recentMatches from './application/state/effects/users-recent-matches.effects';
+import * as inventory from './application/state/effects/users-inventory.effects';
 import * as economy from './application/state/effects/users-economy.effects';
 import * as transactions from './application/state/effects/users-transactions.effects';
 import * as orders from './application/state/effects/users-orders.effects';
@@ -15,6 +17,16 @@ export function provideUsersSupport(): EnvironmentProviders {
   return makeEnvironmentProviders([
     { provide: USERS_SUPPORT_REPOSITORY, useClass: HttpUsersSupportRepository },
     provideState(usersSupportFeature),
-    provideEffects(list, profile, game, economy, transactions, orders, grant),
+    provideEffects(
+      list,
+      profile,
+      game,
+      recentMatches,
+      economy,
+      inventory,
+      transactions,
+      orders,
+      grant,
+    ),
   ]);
 }

@@ -19,15 +19,7 @@
           <app-user-profile-panel [profile]="profile" (refresh)="reloadProfile()" />
         </ng-template>
         <ng-template [appTabContent]="sections.Game" [label]="t('game.title')">
-          <app-user-section-state
-            [request]="requests.game"
-            [hasContent]="!!data.game()"
-            (retry)="reloadGame()"
-          >
-            @if (data.game(); as game) {
-              <app-user-game-panel [game]="game" />
-            }
-          </app-user-section-state>
+          <app-user-game-panel [userId]="profile.account.id" />
         </ng-template>
         <ng-template [appTabContent]="sections.Economy" [label]="t('economy.title')">
           <app-user-economy-panel [userId]="profile.account.id" />

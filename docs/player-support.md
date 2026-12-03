@@ -13,7 +13,7 @@ route contains the user UUID only; it does not put emails in the URL or in Store
   and copy match or player session IDs when investigating an interruption.
 - **Coins and consumables:** compare the coin balance with the ledger, inspect available and reserved
   items, and page through transactions and purchases. **Review refund** fills the original order ID
-  in the existing coin operations panel. Review and confirm there; opening the panel does not refund
+  in the existing coin operations panel. An unmatched or unavailable wallet must be checked before this shortcut is offered. Review and confirm there; opening the panel does not refund
   the order. The API enforces the existing eligibility rules and rejects incompatible changes.
 
 The feature does not change emails, mark them verified, adjust balances/XP/lives, impersonate users,

@@ -1,17 +1,16 @@
-export interface PlayerEconomy {
-  readonly wallet: {
-    readonly balance: number;
-    readonly latestBalance: number | null;
-    readonly ledgerSum: number;
-    readonly reconciled: boolean;
-  };
-  readonly inventory: ReadonlyArray<{
-    readonly itemId: string;
-    readonly name: string;
-    readonly owned: number;
-    readonly reserved: number;
-    readonly available: number;
-  }>;
+export interface PlayerWallet {
+  readonly balance: number;
+  readonly latestBalance: number | null;
+  readonly ledgerSum: number;
+  readonly reconciled: boolean;
+}
+
+export interface PlayerInventoryItem {
+  readonly itemId: string;
+  readonly name: string;
+  readonly owned: number;
+  readonly reserved: number;
+  readonly available: number;
 }
 
 export interface PlayerTransaction {

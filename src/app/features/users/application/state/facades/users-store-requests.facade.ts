@@ -14,6 +14,12 @@ export class UsersStoreRequestsFacade {
   readonly game = createRequestSignals(
     this.store.selectSignal(usersSupportFeature.selectGameRequest),
   );
+  readonly recentMatches = createRequestSignals(
+    this.store.selectSignal(usersSupportFeature.selectRecentMatchesRequest),
+  );
+  readonly inventory = createRequestSignals(
+    this.store.selectSignal(usersSupportFeature.selectInventoryRequest),
+  );
   readonly economy = createRequestSignals(
     this.store.selectSignal(usersSupportFeature.selectEconomyRequest),
   );

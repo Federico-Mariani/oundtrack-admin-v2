@@ -9,6 +9,8 @@ import type { GrantUsernameCommand } from '../../../application/commands/grant-u
 import { UsersListActions } from '../actions/users-list.actions';
 import { UsersProfileActions } from '../actions/users-profile.actions';
 import { UsersGameActions } from '../actions/users-game.actions';
+import { UsersRecentMatchesActions } from '../actions/users-recent-matches.actions';
+import { UsersInventoryActions } from '../actions/users-inventory.actions';
 import { UsersEconomyActions } from '../actions/users-economy.actions';
 import { UsersTransactionsActions } from '../actions/users-transactions.actions';
 import { UsersOrdersActions } from '../actions/users-orders.actions';
@@ -33,6 +35,18 @@ export class UsersStoreActionsFacade {
   }
   resetGame(): void {
     this.store.dispatch(UsersGameActions.reset());
+  }
+  recentMatches(value: PlayerQuery): void {
+    this.store.dispatch(UsersRecentMatchesActions.requested(value));
+  }
+  resetRecentMatches(): void {
+    this.store.dispatch(UsersRecentMatchesActions.reset());
+  }
+  inventory(value: PlayerQuery): void {
+    this.store.dispatch(UsersInventoryActions.requested(value));
+  }
+  resetInventory(): void {
+    this.store.dispatch(UsersInventoryActions.reset());
   }
   economy(value: PlayerQuery): void {
     this.store.dispatch(UsersEconomyActions.requested(value));

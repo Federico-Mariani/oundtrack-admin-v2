@@ -110,6 +110,7 @@
   "economy": {
     "title": "Monete e consumabili",
     "wallet": "Portafoglio",
+    "recheckWallet": "Ricontrolla saldo",
     "walletDescription": "Confronta il saldo con il registro delle operazioni.",
     "balance": "Monete disponibili",
     "latest": "Ultimo saldo a registro",
@@ -138,6 +139,7 @@
       "refund": "Rimborso"
     },
     "refund": "Valuta rimborso",
+    "refundUnavailable": "Il rimborso è disponibile solo dopo aver verificato che il saldo coincide con il registro.",
     "refunded": "Già rimborsato",
     "noOrders": "Nessun ordine registrato.",
     "moreOrders": "Carica altri ordini"

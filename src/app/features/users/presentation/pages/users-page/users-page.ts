@@ -11,7 +11,7 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { provideIcons } from '@ng-icons/core';
 import { lucideUsers } from '@ng-icons/lucide';
-import { debounceTime, distinctUntilChanged, skip } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { DataTable } from '@shared/ui/data-table/data-table';
 import { ListControls } from '@shared/ui/list-controls/list-controls';
@@ -43,7 +43,7 @@ export class UsersPage {
   protected readonly draft = signal({ search: '', verification: '' });
   protected readonly form = form(this.draft);
   protected readonly cursors = signal<ReadonlyArray<string | undefined>>([undefined]);
-  protected readonly result = this.facade.data.list;
+  private readonly result = this.facade.data.list;
   protected readonly request = this.facade.requests.list;
   protected readonly rowId = (row: PlayerAccount): string => row.id;
   private readonly filters = computed<UsersDirectoryQuery>(() => {
@@ -57,6 +57,14 @@ export class UsersPage {
           : VerificationFilter.All,
     };
   });
+  private readonly applied = signal<UsersDirectoryQuery | null>(null);
+  protected readonly changesPending = computed(() => {
+    const current = this.filters();
+    const applied = this.applied();
+    return applied?.search !== current.search || applied.verification !== current.verification;
+  });
+  protected readonly visiblePage = computed(() => (this.changesPending() ? null : this.result()));
+  protected readonly loading = computed(() => this.changesPending() || this.request.isLoading());
   private readonly labels = toSignal(
     this.i18n.selectTranslate<UsersTableLabels>('support.table', {}, USERS_TRANSLATION_SCOPE, true),
   );
@@ -92,9 +100,9 @@ export class UsersPage {
   });
   protected readonly activeCount = computed(() => (this.filters().verification ? 1 : 0));
   protected readonly remote = computed<DataTableRemoteState>(() => ({
-    page: this.cursors().length,
+    page: this.changesPending() ? 1 : this.cursors().length,
     limit: 25,
-    total: (this.cursors().length - 1) * 25 + (this.result()?.items.length ?? 0),
+    total: (this.cursors().length - 1) * 25 + (this.visiblePage()?.items.length ?? 0),
     search: this.filters().search,
     filtered: !!this.filters().verification || !!this.filters().search,
   }));
@@ -103,13 +111,11 @@ export class UsersPage {
     toObservable(this.filters)
       .pipe(
         distinctUntilChanged((a, b) => a.search === b.search && a.verification === b.verification),
-        skip(1),
         debounceTime(250),
         takeUntilDestroyed(),
       )
       .subscribe(() => {
-        this.cursors.set([undefined]);
-        this.reload();
+        if (this.changesPending()) this.reload();
       });
     inject(DestroyRef).onDestroy(() => {
       this.facade.actions.resetList();
@@ -117,18 +123,30 @@ export class UsersPage {
   }
   protected reset(): void {
     this.draft.set({ search: '', verification: '' });
+    if (this.changesPending() || this.cursors().length > 1) {
+      this.cursors.set([undefined]);
+      this.reload();
+    }
   }
   protected reload(): void {
     const filters = this.filters();
+    if (this.changesPending()) {
+      this.cursors.set([undefined]);
+      this.applied.set(filters);
+      this.facade.actions.resetList();
+    }
     this.facade.actions.list({ ...filters, after: this.cursors().at(-1) });
   }
   protected move(direction: 1 | -1): void {
-    if (this.request.isLoading() || this.request.isError()) return;
+    if (this.loading()) return;
     if (direction === -1 && this.cursors().length > 1)
       this.cursors.update((value) => value.slice(0, -1));
-    else if (direction === 1 && this.result()?.nextCursor) {
-      this.cursors.update((value) => [...value, this.result()?.nextCursor ?? undefined]);
-    } else return;
+    else {
+      const cursor = this.result()?.nextCursor;
+      if (direction !== 1 || this.request.isError() || !cursor) return;
+      this.cursors.update((value) => [...value, cursor]);
+    }
+    this.facade.actions.resetList();
     this.reload();
   }
 }

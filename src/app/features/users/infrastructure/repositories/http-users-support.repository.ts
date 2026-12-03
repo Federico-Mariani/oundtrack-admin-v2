@@ -1,6 +1,6 @@
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { catchError, defer, forkJoin, map, tap, throwError, type Observable } from 'rxjs';
+import { catchError, defer, map, tap, throwError, type Observable } from 'rxjs';
 import { environment } from '@environments/environment';
 import type { ApiResponse } from '@app/core/http/api-response';
 import { toRequestError } from '@app/core/http/http-error.mapper';
@@ -14,11 +14,12 @@ import type {
 } from '../../application/queries/users-directory.query';
 import type { PlayerAccount, SupportPage } from '../../domain/models/player-account.model';
 import type {
-  PlayerEconomy,
+  PlayerWallet,
+  PlayerInventoryItem,
   PlayerOrder,
   PlayerTransaction,
 } from '../../domain/models/player-economy.model';
-import type { PlayerGame } from '../../domain/models/player-game.model';
+import type { PlayerProgression, PlayerMatch } from '../../domain/models/player-game.model';
 import type { PlayerProfile } from '../../domain/models/player-profile.model';
 import { UsernameGrantAttempt } from '../storage/username-grant-attempt';
 
@@ -45,20 +46,22 @@ export class HttpUsersSupportRepository implements UsersSupportRepositoryPort {
     return this.get<PlayerProfile>(`users/${encodeURIComponent(id)}`);
   }
 
-  game({ id }: PlayerQuery): Observable<PlayerGame> {
-    const path = `users/${encodeURIComponent(id)}`;
-    return forkJoin({
-      overview: this.get<PlayerGame['overview']>(`${path}/progression`),
-      matches: this.get<PlayerGame['matches']>(`${path}/matches`),
-    });
+  game({ id }: PlayerQuery): Observable<PlayerProgression> {
+    return this.get<PlayerProgression>(`users/${encodeURIComponent(id)}/progression`);
   }
 
-  economy({ id }: PlayerQuery): Observable<PlayerEconomy> {
-    const encoded = encodeURIComponent(id);
-    return forkJoin({
-      wallet: this.get<PlayerEconomy['wallet']>(`economy/users/${encoded}/reconciliation`),
-      inventory: this.get<PlayerEconomy['inventory']>(`users/${encoded}/consumables/inventory`),
-    });
+  recentMatches({ id }: PlayerQuery): Observable<ReadonlyArray<PlayerMatch>> {
+    return this.get<ReadonlyArray<PlayerMatch>>(`users/${encodeURIComponent(id)}/matches`);
+  }
+
+  economy({ id }: PlayerQuery): Observable<PlayerWallet> {
+    return this.get<PlayerWallet>(`economy/users/${encodeURIComponent(id)}/reconciliation`);
+  }
+
+  inventory({ id }: PlayerQuery): Observable<ReadonlyArray<PlayerInventoryItem>> {
+    return this.get<ReadonlyArray<PlayerInventoryItem>>(
+      `users/${encodeURIComponent(id)}/consumables/inventory`,
+    );
   }
 
   transactions({ id, before }: PlayerHistoryQuery): Observable<SupportPage<PlayerTransaction>> {

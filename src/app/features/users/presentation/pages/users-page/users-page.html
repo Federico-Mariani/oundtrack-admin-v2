@@ -13,18 +13,18 @@
   @if (columns().length) {
     <app-data-table
       [columns]="columns()"
-      [data]="result()?.items ?? []"
+      [data]="visiblePage()?.items ?? []"
       [remote]="remote()"
       [getRowId]="rowId"
       [caption]="t('title')"
-      [loading]="request.isLoading()"
-      [errorMessage]="request.isError() ? t('loadFailed') : null"
+      [loading]="loading()"
+      [errorMessage]="!changesPending() && request.isError() ? t('loadFailed') : null"
       [showPagination]="false"
       [controls]="controls"
       (retry)="reload()"
       (resetQuery)="reset()"
     />
-    @if (cursors().length > 1 || result()?.nextCursor) {
+    @if (!changesPending() && (cursors().length > 1 || visiblePage()?.nextCursor)) {
       <nav
         [attr.aria-label]="t('pagination')"
         class="flex flex-wrap items-center justify-between gap-3"
@@ -37,14 +37,14 @@
             variant="outline"
             size="sm"
             [text]="t('previous')"
-            [disabled]="cursors().length <= 1 || request.isLoading() || request.isError()"
+            [disabled]="cursors().length <= 1 || loading()"
             (click)="move(-1)"
           />
           <app-button
             variant="outline"
             size="sm"
             [text]="t('next')"
-            [disabled]="!result()?.nextCursor || request.isLoading() || request.isError()"
+            [disabled]="!visiblePage()?.nextCursor || loading() || request.isError()"
             (click)="move(1)"
           />
         </div>

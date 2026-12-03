@@ -5,18 +5,22 @@ import { LocaleFormatService } from '@app/core/i18n/language/locale-format.servi
 import { LanguageService } from '@app/core/i18n/language/language.service';
 import { NotificationService } from '@app/core/notifications/notification.service';
 import { Button } from '@shared/ui/button/button';
-import type { PlayerGame } from '../../../domain/models/player-game.model';
+import { UsersFacade } from '../../../application/state/facades/users.facade';
+import { UserSectionState } from '../section-state/section-state';
 
 const GameKind = { Ranked: 'ranked', Friendly: 'friendly' } as const;
 
 @Component({
   selector: 'app-user-game-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, Button],
+  imports: [TranslocoDirective, Button, UserSectionState],
   templateUrl: './game-panel.html',
 })
 export class GamePanel {
-  readonly game = input.required<PlayerGame>();
+  private readonly facade = inject(UsersFacade);
+  readonly userId = input.required<string>();
+  protected readonly data = this.facade.data;
+  protected readonly requests = this.facade.requests;
   protected readonly format = inject(LocaleFormatService);
   private readonly locale = inject(LanguageService).activeLocale;
   private readonly clipboard = inject(Clipboard);
@@ -25,10 +29,23 @@ export class GamePanel {
   protected readonly percent = computed(
     () => new Intl.NumberFormat(this.locale(), { style: 'percent', maximumFractionDigits: 1 }),
   );
-  protected readonly kinds = computed(() => [
-    { key: GameKind.Ranked, statistics: this.game().overview.ranked },
-    { key: GameKind.Friendly, statistics: this.game().overview.friendly },
-  ]);
+  protected readonly kinds = computed(() => {
+    const overview = this.data.game();
+    return overview
+      ? [
+          { key: GameKind.Ranked, statistics: overview.ranked },
+          { key: GameKind.Friendly, statistics: overview.friendly },
+        ]
+      : [];
+  });
+
+  protected reloadGame(): void {
+    this.facade.actions.game({ id: this.userId() });
+  }
+
+  protected reloadMatches(): void {
+    this.facade.actions.recentMatches({ id: this.userId() });
+  }
 
   protected copy(id: string): void {
     if (this.clipboard.copy(id))

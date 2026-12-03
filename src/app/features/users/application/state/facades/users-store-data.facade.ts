@@ -7,6 +7,8 @@ export class UsersStoreDataFacade {
   readonly list = this.store.selectSignal(usersSupportFeature.selectList);
   readonly profile = this.store.selectSignal(usersSupportFeature.selectProfile);
   readonly game = this.store.selectSignal(usersSupportFeature.selectGame);
+  readonly recentMatches = this.store.selectSignal(usersSupportFeature.selectRecentMatches);
+  readonly inventory = this.store.selectSignal(usersSupportFeature.selectInventory);
   readonly economy = this.store.selectSignal(usersSupportFeature.selectEconomy);
   readonly transactions = this.store.selectSignal(usersSupportFeature.selectTransactions);
   readonly orders = this.store.selectSignal(usersSupportFeature.selectOrders);

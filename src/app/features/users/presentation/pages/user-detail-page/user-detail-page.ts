@@ -78,10 +78,13 @@ export class UserDetailPage {
       const section = this.section();
       if (!id || this.data.profile()?.account.id !== id) return;
       untracked(() => {
-        if (section === PlayerSection.Game && this.requests.game.isIdle())
-          this.facade.actions.game({ id });
+        if (section === PlayerSection.Game) {
+          if (this.requests.game.isIdle()) this.facade.actions.game({ id });
+          if (this.requests.recentMatches.isIdle()) this.facade.actions.recentMatches({ id });
+        }
         if (section === PlayerSection.Economy && this.requests.economy.isIdle()) {
           this.facade.actions.economy({ id });
+          this.facade.actions.inventory({ id });
           this.facade.actions.orders({ id });
           this.facade.actions.transactions({ id });
         }
@@ -94,15 +97,12 @@ export class UserDetailPage {
     if (id) this.facade.actions.profile({ id });
   }
 
-  protected reloadGame(): void {
-    const id = this.routeId();
-    if (id) this.facade.actions.game({ id });
-  }
-
   private reset(): void {
     this.facade.actions.resetProfile();
     this.facade.actions.resetGame();
+    this.facade.actions.resetRecentMatches();
     this.facade.actions.resetEconomy();
+    this.facade.actions.resetInventory();
     this.facade.actions.resetOrders();
     this.facade.actions.resetTransactions();
     this.facade.actions.resetGrant();
