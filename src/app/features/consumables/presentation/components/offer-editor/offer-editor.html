@@ -230,23 +230,14 @@
       </div>
     </ng-template>
   </app-tabs>
-  <div
-    class="grid gap-3"
-    [class]="
-      creating()
-        ? lastStep()
-          ? 'grid-cols-2'
-          : ''
-        : 'grid-cols-2 sm:flex sm:items-center sm:justify-end'
-    "
-  >
+  <div class="grid gap-3" [class.grid-cols-2]="!creating() || lastStep()">
     @if (creating() && stepIndex() > 0) {
       <app-button
         [class.col-span-2]="lastStep()"
         variant="outline"
         [text]="t('workflow.back')"
         [disabled]="busy() || blocked()"
-        buttonClass="h-11 w-full sm:min-w-28"
+        buttonClass="h-11 w-full"
         (click)="goBack()"
       />
     }
@@ -259,13 +250,13 @@
       "
       [loading]="busy()"
       [disabled]="blocked() || unchanged() || !!artwork()?.checking()"
-      buttonClass="h-11 w-full sm:min-w-36"
+      buttonClass="h-11 w-full"
     />
     <app-button
       variant="ghost"
       [text]="t('cancel')"
       [disabled]="busy()"
-      buttonClass="h-11 w-full sm:min-w-28"
+      buttonClass="h-11 w-full"
       (click)="dismissed.emit()"
     />
   </div>
