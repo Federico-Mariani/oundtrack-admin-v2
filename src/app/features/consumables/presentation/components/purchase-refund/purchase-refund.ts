@@ -14,6 +14,7 @@ import {
   signal,
   ViewContainerRef,
 } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { form } from '@angular/forms/signals';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthFacade } from '@features/auth';
@@ -35,7 +36,9 @@ export class PurchaseRefund {
   protected readonly auth = inject(AuthFacade);
   private readonly view = inject(ViewContainerRef);
   private readonly modal = inject(ModalService);
-  protected readonly draft = signal({ id: '' });
+  protected readonly draft = signal({
+    id: economyIdentifier(inject(ActivatedRoute).snapshot.queryParamMap.get('orderId') ?? '') ?? '',
+  });
   protected readonly fields = form(this.draft);
   protected readonly id = computed(() => economyIdentifier(this.draft().id));
   protected readonly submitted = signal(false);

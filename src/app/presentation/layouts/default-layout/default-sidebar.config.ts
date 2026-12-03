@@ -1,4 +1,5 @@
 import { CONSUMABLES_NAVIGATION } from '@features/consumables';
+import { USERS_NAVIGATION } from '@features/users';
 import { AVATARS_NAVIGATION } from '@features/avatars';
 import { MOVIES_NAVIGATION } from '@features/movies';
 import type { SidebarGroup } from '../../ui/sidebar/sidebar-group';
@@ -41,6 +42,19 @@ export const DEFAULT_SIDEBAR_GROUPS: ReadonlyArray<SidebarGroup> = [
         labelKey: 'sidebar.menu.tvSeries.label',
         icon: 'lucideTv',
         commands: TV_SERIES_NAVIGATION.root(),
+        exact: false,
+      },
+    ],
+  },
+  {
+    id: 'player-support',
+    labelKey: 'sidebar.menu.playerSupport',
+    items: [
+      {
+        id: 'users',
+        labelKey: 'sidebar.menu.users',
+        icon: 'lucideUsers',
+        commands: USERS_NAVIGATION.root(),
         exact: false,
       },
     ],

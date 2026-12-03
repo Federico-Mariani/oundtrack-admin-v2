@@ -27,5 +27,7 @@
   "toggleSidebar": "Apri o chiudi la navigazione",
   "language": "Lingua della dashboard",
   "useDarkTheme": "Attiva il tema scuro",
-  "useLightTheme": "Attiva il tema chiaro"
+  "useLightTheme": "Attiva il tema chiaro",
+  "playerSupport": "Supporto giocatori",
+  "users": "Utenti"
 }

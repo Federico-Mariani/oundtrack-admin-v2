@@ -27,5 +27,7 @@
   "toggleSidebar": "Toggle navigation",
   "language": "Dashboard language",
   "useDarkTheme": "Use dark theme",
-  "useLightTheme": "Use light theme"
+  "useLightTheme": "Use light theme",
+  "playerSupport": "Player support",
+  "users": "Users"
 }

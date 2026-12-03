@@ -1,0 +1,20 @@
+import { makeEnvironmentProviders, type EnvironmentProviders } from '@angular/core';
+import { provideState } from '@ngrx/store';
+import { provideEffects } from '@ngrx/effects';
+import { USERS_SUPPORT_REPOSITORY } from './application/tokens/users-support-repository.token';
+import { HttpUsersSupportRepository } from './infrastructure/repositories/http-users-support.repository';
+import { usersSupportFeature } from './application/state/users.feature';
+import * as list from './application/state/effects/users-list.effects';
+import * as profile from './application/state/effects/users-profile.effects';
+import * as game from './application/state/effects/users-game.effects';
+import * as economy from './application/state/effects/users-economy.effects';
+import * as transactions from './application/state/effects/users-transactions.effects';
+import * as orders from './application/state/effects/users-orders.effects';
+import * as grant from './application/state/effects/users-grant.effects';
+export function provideUsersSupport(): EnvironmentProviders {
+  return makeEnvironmentProviders([
+    { provide: USERS_SUPPORT_REPOSITORY, useClass: HttpUsersSupportRepository },
+    provideState(usersSupportFeature),
+    provideEffects(list, profile, game, economy, transactions, orders, grant),
+  ]);
+}

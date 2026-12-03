@@ -1,0 +1,68 @@
+import { Clipboard } from '@angular/cdk/clipboard';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewContainerRef,
+  inject,
+  input,
+  output,
+} from '@angular/core';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { AuthFacade } from '@features/auth';
+import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
+import { NotificationService } from '@app/core/notifications/notification.service';
+import { ModalService } from '@shared/ui/modal/modal.service';
+import { Button } from '@shared/ui/button/button';
+import type { PlayerProfile } from '../../../domain/models/player-profile.model';
+import { UsersFacade } from '../../../application/state/facades/users.facade';
+import { GrantConfirmation } from '../grant-confirmation/grant-confirmation';
+
+@Component({
+  selector: 'app-user-profile-panel',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Button, TranslocoDirective],
+  templateUrl: './profile-panel.html',
+})
+export class ProfilePanel {
+  private readonly clipboard = inject(Clipboard);
+  private readonly toast = inject(NotificationService);
+  private readonly i18n = inject(TranslocoService);
+  private readonly auth = inject(AuthFacade);
+  private readonly modals = inject(ModalService);
+  private readonly container = inject(ViewContainerRef);
+  private readonly facade = inject(UsersFacade);
+  private dialogOpen = false;
+  protected readonly format = inject(LocaleFormatService);
+  readonly profile = input.required<PlayerProfile>();
+  readonly refresh = output();
+
+  protected copy(id: string): void {
+    const message = this.clipboard.copy(id) ? 'copied' : 'copyFailed';
+    const translation = this.i18n.translate(`usersSupport.support.profile.${message}`);
+    if (message === 'copied') this.toast.success(translation);
+    else this.toast.error(translation);
+  }
+
+  protected reviewGrant(): void {
+    const actorId = this.auth.data.user()?.id;
+    const player = this.profile().account;
+    if (!actorId || player.usernameChangeCredits || !player.fullUsername || this.dialogOpen) return;
+    this.facade.actions.resetGrant();
+    this.dialogOpen = true;
+    this.modals
+      .open(
+        GrantConfirmation,
+        { id: player.id, actorId, label: player.fullUsername },
+        {
+          viewContainerRef: this.container,
+          disableClose: true,
+          contentClass: 'w-[min(32rem,calc(100vw-2rem))] max-w-none p-6 sm:max-w-none sm:p-8',
+        },
+      )
+      .closed$.subscribe((refresh) => {
+        this.dialogOpen = false;
+        this.facade.actions.resetGrant();
+        if (refresh) this.refresh.emit();
+      });
+  }
+}

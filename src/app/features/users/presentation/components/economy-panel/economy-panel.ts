@@ -1,0 +1,59 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { HlmButton } from '@spartan-ng/helm/button';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { CONSUMABLES_NAVIGATION } from '@features/consumables';
+import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
+import { Button } from '@shared/ui/button/button';
+import {
+  PlayerOrderChannel,
+  PlayerOrderKind,
+  type PlayerOrder,
+} from '../../../domain/models/player-economy.model';
+import { UsersFacade } from '../../../application/state/facades/users.facade';
+import { UserSectionState } from '../section-state/section-state';
+
+@Component({
+  selector: 'app-user-economy-panel',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TranslocoDirective, RouterLink, HlmButton, Button, UserSectionState],
+  templateUrl: './economy-panel.html',
+})
+export class EconomyPanel {
+  private readonly facade = inject(UsersFacade);
+  readonly userId = input.required<string>();
+  protected readonly format = inject(LocaleFormatService);
+  protected readonly data = this.facade.data;
+  protected readonly requests = this.facade.requests;
+  protected readonly refundRoute = CONSUMABLES_NAVIGATION.operations();
+  private readonly refunded = computed(
+    () =>
+      new Set(
+        this.data
+          .orders()
+          ?.items.filter((order) => order.kind === PlayerOrderKind.Refund)
+          .map((order) => order.originalOrderId) ?? [],
+      ),
+  );
+  protected readonly isRefunded = (order: PlayerOrder): boolean =>
+    this.refunded().has(order.orderId);
+  protected readonly canReviewRefund = (order: PlayerOrder): boolean =>
+    order.kind === PlayerOrderKind.Purchase &&
+    order.channel === PlayerOrderChannel.Coins &&
+    !this.isRefunded(order);
+  protected reloadWallet(): void {
+    this.facade.actions.economy({ id: this.userId() });
+  }
+  protected loadTransactions(more = false): void {
+    this.facade.actions.transactions({
+      id: this.userId(),
+      before: more ? (this.data.transactions()?.nextCursor ?? undefined) : undefined,
+    });
+  }
+  protected loadOrders(more = false): void {
+    this.facade.actions.orders({
+      id: this.userId(),
+      before: more ? (this.data.orders()?.nextCursor ?? undefined) : undefined,
+    });
+  }
+}

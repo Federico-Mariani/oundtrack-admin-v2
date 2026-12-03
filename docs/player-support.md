@@ -1,0 +1,20 @@
+# Player support
+
+Use **Player support → Users** to find an account by ID, full handle, or the start of an email or
+username. Filter by email verification and select the username to open the record. The detail
+route contains the user UUID only; it does not put emails in the URL or in Store DevTools snapshots.
+
+- **Profile:** confirm the username, email verification, registration date, and user ID. Lives show
+  the last persisted snapshot and the next scheduled life, not a balance editor. If a player with a
+  username has no unused change, select **Allow a username change**, then confirm. They choose the
+  new username in the app. A failed request can be retried without granting twice; the event history
+  shows the operation and its operator.
+- **Matches and progression:** compare ranked and friendly results separately, inspect XP and level,
+  and copy match or player session IDs when investigating an interruption.
+- **Coins and consumables:** compare the coin balance with the ledger, inspect available and reserved
+  items, and page through transactions and purchases. **Review refund** fills the original order ID
+  in the existing coin operations panel. Review and confirm there; opening the panel does not refund
+  the order. The API enforces the existing eligibility rules and rejects incompatible changes.
+
+The feature does not change emails, mark them verified, adjust balances/XP/lives, impersonate users,
+or delete accounts. Those are not recovery shortcuts. Deploy the companion API before the Admin.

@@ -1,0 +1,54 @@
+<div *transloco="let t; prefix: 'usersSupport.support'" class="flex min-w-0 flex-col gap-6">
+  <app-page-header icon="lucideUsers" [title]="t('title')" [description]="t('description')" />
+  <ng-template #controls>
+    <app-list-controls
+      [search]="form.search"
+      [fields]="fields()"
+      [searchLabel]="t('searchLabel')"
+      [searchPlaceholder]="t('searchPlaceholder')"
+      [activeCount]="activeCount()"
+      (resetFilters)="reset()"
+    />
+  </ng-template>
+  @if (columns().length) {
+    <app-data-table
+      [columns]="columns()"
+      [data]="result()?.items ?? []"
+      [remote]="remote()"
+      [getRowId]="rowId"
+      [caption]="t('title')"
+      [loading]="request.isLoading()"
+      [errorMessage]="request.isError() ? t('loadFailed') : null"
+      [showPagination]="false"
+      [controls]="controls"
+      (retry)="reload()"
+      (resetQuery)="reset()"
+    />
+    @if (cursors().length > 1 || result()?.nextCursor) {
+      <nav
+        [attr.aria-label]="t('pagination')"
+        class="flex flex-wrap items-center justify-between gap-3"
+      >
+        <p aria-live="polite" class="text-sm text-muted-foreground">
+          {{ t('page', { page: cursors().length }) }}
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <app-button
+            variant="outline"
+            size="sm"
+            [text]="t('previous')"
+            [disabled]="cursors().length <= 1 || request.isLoading() || request.isError()"
+            (click)="move(-1)"
+          />
+          <app-button
+            variant="outline"
+            size="sm"
+            [text]="t('next')"
+            [disabled]="!result()?.nextCursor || request.isLoading() || request.isError()"
+            (click)="move(1)"
+          />
+        </div>
+      </nav>
+    }
+  }
+</div>

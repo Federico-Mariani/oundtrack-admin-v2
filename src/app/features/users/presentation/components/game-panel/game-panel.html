@@ -1,0 +1,90 @@
+<div *transloco="let t; prefix: 'usersSupport.support.game'" class="min-w-0 space-y-6 pt-5">
+  <section class="grid gap-4 rounded-xl border bg-card p-5 sm:grid-cols-3 sm:p-6">
+    <div>
+      <h2 class="text-sm text-muted-foreground">{{ t('level') }}</h2>
+      <p class="mt-1 text-2xl font-semibold tabular-nums">
+        {{ game().overview.progression.level }} / {{ game().overview.progression.maximumLevel }}
+      </p>
+    </div>
+    <div>
+      <h2 class="text-sm text-muted-foreground">{{ t('xp') }}</h2>
+      <p class="mt-1 text-2xl font-semibold tabular-nums">
+        {{ format.integer(game().overview.progression.totalXp) }}
+      </p>
+    </div>
+    <div>
+      <h2 class="text-sm text-muted-foreground">{{ t('score') }}</h2>
+      <p class="mt-1 text-2xl font-semibold tabular-nums">
+        {{ format.integer(game().overview.ranked.totals.totalScore) }}
+      </p>
+    </div>
+  </section>
+  <div class="grid gap-5 lg:grid-cols-2">
+    @for (kind of kinds(); track kind.key) {
+      @let totals = kind.statistics.totals;
+      <section class="space-y-4 rounded-xl border bg-card p-5 sm:p-6">
+        <h2 class="text-base font-semibold">{{ t('kinds.' + kind.key) }}</h2>
+        <dl class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
+          <div>
+            <dt class="text-muted-foreground">{{ t('completed') }}</dt>
+            <dd class="font-medium tabular-nums">{{ format.integer(totals.completedGames) }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted-foreground">{{ t('interrupted') }}</dt>
+            <dd class="font-medium tabular-nums">{{ format.integer(totals.interruptedGames) }}</dd>
+          </div>
+          <div>
+            <dt class="text-muted-foreground">{{ t('results') }}</dt>
+            <dd class="font-medium tabular-nums">
+              {{ totals.wins }} / {{ totals.draws }} / {{ totals.losses }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-muted-foreground">{{ t('accuracy') }}</dt>
+            <dd class="font-medium tabular-nums">
+              {{
+                kind.statistics.reliable && totals.accuracy !== null
+                  ? percent().format(totals.accuracy)
+                  : t('notEnoughGames')
+              }}
+            </dd>
+          </div>
+        </dl>
+      </section>
+    }
+  </div>
+  <section class="space-y-4 rounded-xl border bg-card p-5 sm:p-6">
+    <div>
+      <h2 class="text-base font-semibold">{{ t('recent') }}</h2>
+      <p class="mt-1 text-sm text-muted-foreground">{{ t('recentDescription') }}</p>
+    </div>
+    <ul class="divide-y border-t">
+      @for (match of game().matches; track match.id) {
+        <li class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
+          <div class="min-w-0 space-y-1">
+            <p class="font-medium">
+              {{ t('kinds.' + match.kind) }} · {{ t('statuses.' + match.status) }}
+            </p>
+            <p class="text-muted-foreground">
+              {{ t('lastUpdate', { time: format.timestamp(match.updatedAt) }) }}
+            </p>
+            <code class="block break-all text-xs text-muted-foreground">{{ match.id }}</code>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <app-button
+              variant="outline"
+              size="sm"
+              [text]="t('copyMatch')"
+              (click)="copy(match.id)"
+            />
+            @if (match.gameId; as id) {
+              <app-button variant="outline" size="sm" [text]="t('copyGame')" (click)="copy(id)" />
+            }
+          </div>
+        </li>
+      } @empty {
+        <li class="py-3 text-sm text-muted-foreground">{{ t('noMatches') }}</li>
+      }
+    </ul>
+  </section>
+</div>

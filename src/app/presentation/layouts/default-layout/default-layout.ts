@@ -21,6 +21,7 @@ import {
   lucideTags,
   lucideTv,
   lucideUserRound,
+  lucideUsers,
 } from '@ng-icons/lucide';
 import { AuthFacade, AuthNavigationService } from '@features/auth';
 import { toSidebarUser } from './mappers/sidebar-user.mapper';
@@ -32,6 +33,7 @@ import { toSidebarUser } from './mappers/sidebar-user.mapper';
   providers: [
     provideIcons({
       lucideUserRound,
+      lucideUsers,
       lucideHome,
       lucidePackage,
       lucideCoins,
