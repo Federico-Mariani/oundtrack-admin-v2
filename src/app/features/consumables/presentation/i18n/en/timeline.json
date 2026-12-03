@@ -143,7 +143,6 @@
     "resizeClip": "Duration: {{effect}}",
     "resizeHelp": "Drag to snap the duration to the grid. Hold Alt to move freely. You can also use the arrow keys.",
     "durationPreview": "Duration · {{duration}} ms",
-    "clipRemoved": "Clip removed from the draft.",
     "undoRemoval": "Undo removal",
     "eventsHelp": "Choose when a group of effects starts, such as when a question begins or a hint is unlocked.",
     "selectedActions": "Selected event controls",
@@ -174,7 +173,9 @@
     "replace": "Replace step",
     "sequenceHelp": "Runs the steps one after another.",
     "parallelHelp": "Starts multiple steps at the same time.",
-    "waitHelp": "Lets time pass before the next step without applying an effect."
+    "waitHelp": "Lets time pass before the next step without applying an effect.",
+    "protectAll": "Defense · Protect all groups",
+    "protectAllHelp": "Adds simultaneous timed protection for audio, posters, hints and timer visuals. Does not cancel match rules."
   },
   "operationValues": {
     "audio_gain": "Audio level",
@@ -218,6 +219,7 @@
     "choices_blackout": "Temporarily locks answers; you can reveal them one at a time.",
     "timer_shorten": "Shortens the time available to answer.",
     "defense_clearAssignment": "Cancels the attack from a specific consumable, identified by its code.",
-    "defense_shieldNext": "Blocks the next eligible attack assigned to the match."
-  }
+    "defense_shieldNext": "Cancels every effect of the next eligible attack, including rules that affect choices and time. Applies to one attack only."
+  },
+  "protectedGroup": "Protection"
 }

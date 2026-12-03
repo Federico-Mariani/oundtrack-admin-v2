@@ -68,7 +68,7 @@
               }
             </div>
             @for (clip of rail; track clip.key) {
-              @let label = clipLabel(clip.label, t);
+              @let label = clipLabel(clip.label, clip.group, t);
               @let range = t('timeRange', { start: clip.start, end: clip.end });
               @let selected = selectedKey() === clip.key;
               @let active = cursorMs() >= clip.start && cursorMs() < clip.end;
@@ -84,13 +84,11 @@
               >
                 <button
                   type="button"
-                  class="h-full w-full cursor-pointer overflow-hidden whitespace-nowrap rounded-md border border-s-2 text-left text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed motion-safe:transition-[background-color,box-shadow] motion-safe:duration-200"
+                  class="h-full w-full cursor-pointer overflow-hidden whitespace-nowrap rounded-md text-left text-xs font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed motion-safe:transition-[background-color,filter] motion-safe:duration-200"
                   [class]="tones[familyKey]"
-                  [class.ring-2]="selected"
-                  [class.ring-ring]="selected"
-                  [class.ring-offset-1]="selected"
-                  [class.ring-offset-background]="selected"
-                  [class.brightness-110]="active || selected"
+                  [class.brightness-110]="active && !selected"
+                  [class.saturate-150]="selected"
+                  [class.font-semibold]="selected"
                   [attr.data-effect-family]="familyKey"
                   [attr.data-timeline-clip]="clip.key"
                   [attr.aria-label]="label + ', ' + range"
@@ -109,6 +107,12 @@
                   >
                     {{ clip.kind === 'instant' ? '◆ ' : '' }}{{ label }}
                   </span>
+                  @if (selected) {
+                    <span
+                      class="pointer-events-none absolute start-2 bottom-1 h-0.5 w-3 max-w-1/4 rounded-full bg-foreground/70"
+                      aria-hidden="true"
+                    ></span>
+                  }
                 </button>
                 @if (adjustable) {
                   <div

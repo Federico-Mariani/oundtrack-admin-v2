@@ -1,10 +1,13 @@
 import type { ProgramObject } from '../../domain/models/effect-program.model';
 import { numberOrZero, timelineChildren, type TimelinePath } from '../forms/effect-timeline.form';
 
+import { protectedGroup } from '../forms/timeline-defense.form';
+
 interface TimelineClip {
   readonly path: TimelinePath;
   readonly key: string;
   readonly label: string;
+  readonly group?: string;
   readonly start: number;
   readonly end: number;
   readonly kind: 'effect' | 'wait' | 'instant';
@@ -50,10 +53,12 @@ export function effectTimelineView(node: ProgramObject, offset: number): EffectT
     if (!wait && typeof label !== 'string') return start;
     const duration = Math.max(0, numberOrZero(wait ? entry['waitMs'] : entry['durationMs']));
     const end = start + duration;
+    const group = protectedGroup(entry);
     clips.push({
       path,
       key: timelinePathKey(path),
       label: typeof label === 'string' ? label : '',
+      ...(group && { group }),
       start,
       end,
       kind: wait ? 'wait' : duration ? 'effect' : 'instant',

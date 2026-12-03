@@ -143,7 +143,6 @@
     "resizeClip": "Durata: {{effect}}",
     "resizeHelp": "Trascina per agganciare la durata alla griglia. Tieni premuto Alt per muovere liberamente. Puoi usare anche le frecce.",
     "durationPreview": "Durata · {{duration}} ms",
-    "clipRemoved": "Blocco rimosso dalla bozza.",
     "undoRemoval": "Annulla rimozione",
     "eventsHelp": "Scegli quando parte ogni gruppo di effetti, per esempio all’inizio di una domanda o quando viene sbloccato un indizio.",
     "selectedActions": "Comandi dell’evento selezionato",
@@ -174,7 +173,9 @@
     "replace": "Sostituisci passaggio",
     "sequenceHelp": "Esegue i passaggi uno dopo l’altro.",
     "parallelHelp": "Fa partire più passaggi insieme.",
-    "waitHelp": "Fa passare del tempo prima del prossimo passaggio senza applicare un effetto."
+    "waitHelp": "Fa passare del tempo prima del prossimo passaggio senza applicare un effetto.",
+    "protectAll": "Difesa · Proteggi tutti i gruppi",
+    "protectAllHelp": "Aggiunge insieme le protezioni temporanee per audio, poster, indizi e timer visivo. Non annulla le regole della partita."
   },
   "operationValues": {
     "audio_gain": "Livello audio",
@@ -218,6 +219,7 @@
     "choices_blackout": "Blocca temporaneamente le risposte; puoi farle tornare una alla volta.",
     "timer_shorten": "Riduce il tempo disponibile per rispondere.",
     "defense_clearAssignment": "Annulla l’attacco di un consumabile specifico, identificato dal suo codice.",
-    "defense_shieldNext": "Ferma il prossimo attacco idoneo assegnato alla partita."
-  }
+    "defense_shieldNext": "Annulla tutti gli effetti del prossimo attacco idoneo, incluse le regole su risposte e tempo. Vale per un solo attacco."
+  },
+  "protectedGroup": "Protezione"
 }

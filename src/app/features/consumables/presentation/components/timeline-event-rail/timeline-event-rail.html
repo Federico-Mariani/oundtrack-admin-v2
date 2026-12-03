@@ -23,7 +23,8 @@
           [attr.aria-pressed]="active"
           (click)="eventSelected.emit($index)"
         >
-          {{ event }}
+          <ng-icon [name]="event.icon" aria-hidden="true" />
+          {{ event.label }}
         </button>
       }
     </div>

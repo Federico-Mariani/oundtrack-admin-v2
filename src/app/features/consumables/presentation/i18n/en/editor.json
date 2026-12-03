@@ -22,7 +22,7 @@
   "italianNameExample": "e.g. Suono ovattato",
   "name": "Name shown to players",
   "description": "Effect description for players",
-  "save": "Save consumable",
+  "save": "Save",
   "cancel": "Cancel",
   "validation": {
     "code": "Use 2–64 lowercase letters, digits or underscores, starting with a letter.",

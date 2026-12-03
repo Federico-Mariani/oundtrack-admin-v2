@@ -41,8 +41,10 @@
       />
     }
   </div>
-  <div class="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
-    <div class="min-w-0 space-y-5">
+  <div
+    class="grid min-w-0 gap-5 lg:auto-rows-[min(28rem,62dvh)] lg:grid-cols-[minmax(0,1fr)_20rem]"
+  >
+    <div class="min-h-0 min-w-0">
       @if (active(); as cue) {
         @let index = workspace.activeCue();
         @let trigger = value(cue['trigger']);
@@ -50,12 +52,12 @@
         <section
           [attr.data-timeline-cue]="index"
           [attr.aria-label]="t('workspace.canvasTitle')"
-          class="min-w-0 space-y-4 rounded-lg border bg-background p-4 sm:p-5"
+          class="flex min-h-0 min-w-0 flex-col gap-4 rounded-lg border bg-background p-4 sm:p-5 lg:h-full"
         >
-          <div class="space-y-3 border-b pb-4">
+          <div class="shrink-0 space-y-3 border-b pb-4">
             <app-timeline-event-rail
               [label]="t('workspace.events')"
-              [events]="eventLabels(t)"
+              [events]="eventEntries(t)"
               [selectedIndex]="index"
               (eventSelected)="switchEvent($event)"
             >
@@ -70,7 +72,7 @@
               />
             </app-timeline-event-rail>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex shrink-0 flex-wrap items-center justify-between gap-3">
             @if (trigger !== triggers.Assignment) {
               <div class="flex flex-wrap gap-2">
                 <app-inspector-action
@@ -81,6 +83,15 @@
                   [text]="t('workspace.addStep')"
                   [disabled]="disabled()"
                   (click)="togglePanel(panels.Picker)"
+                />
+                <app-icon-button
+                  data-timeline-undo
+                  size="icon-sm"
+                  icon="lucideUndo2"
+                  [ariaLabel]="t('workspace.undoRemoval')"
+                  [title]="t('workspace.undoRemoval')"
+                  [disabled]="disabled() || !removableDraft()"
+                  (click)="undoRemoveClip()"
                 />
                 @if (!wideInspector()) {
                   <app-inspector-action
@@ -121,45 +132,31 @@
             </div>
           </div>
 
-          @if (trigger !== triggers.Assignment) {
-            @for (eventId of [index]; track eventId) {
-              <app-effect-timeline-preview
-                [timeline]="root"
-                [offset]="number(cue['atMs'])"
-                [selectedKey]="workspace.selectedKey(index)"
-                [durationLimits]="durationLimits()"
-                [disabled]="disabled()"
-                (clipRemoved)="removeClip(index, $event)"
-                (durationChanged)="changeClipDuration(index, $event)"
-                (clipSelected)="selectBlock(index, $event)"
-                (clipEditRequested)="editClip(index, $event)"
-              />
-            }
-            @if (removableDraft(); as removal) {
-              <div
-                class="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/40 px-4 py-2"
-              >
-                <p role="status" class="text-sm">{{ t('workspace.clipRemoved') }}</p>
-                <app-button
-                  data-timeline-undo
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  [text]="t('workspace.undoRemoval')"
+          @for (eventId of [index]; track eventId) {
+            <div class="min-w-0 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
+              @if (trigger !== triggers.Assignment) {
+                <app-effect-timeline-preview
+                  [timeline]="root"
+                  [offset]="number(cue['atMs'])"
+                  [selectedKey]="workspace.selectedKey(index)"
+                  [durationLimits]="durationLimits()"
                   [disabled]="disabled()"
-                  (click)="undoRemoveClip(removal)"
+                  (clipRemoved)="removeClip(index, $event)"
+                  (durationChanged)="changeClipDuration(index, $event)"
+                  (clipSelected)="selectBlock(index, $event)"
+                  (clipEditRequested)="editClip(index, $event)"
                 />
-              </div>
-            }
-          } @else {
-            <p class="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
-              {{ t('workspace.assignmentHelp') }}
-            </p>
+              } @else {
+                <p class="rounded-lg border border-dashed p-5 text-sm text-muted-foreground">
+                  {{ t('workspace.assignmentHelp') }}
+                </p>
+              }
+            </div>
           }
         </section>
       } @else {
         <div
-          class="grid min-h-44 place-content-center rounded-lg border border-dashed bg-muted/20 p-5 text-center"
+          class="grid min-h-44 place-content-center rounded-lg border border-dashed bg-muted/20 p-5 text-center lg:h-full"
         >
           <p class="font-semibold">{{ t('workspace.emptyTitle') }}</p>
           <p class="mt-1 text-sm text-muted-foreground">{{ t('empty') }}</p>
@@ -178,7 +175,7 @@
     @if (wideInspector()) {
       <aside
         [attr.aria-label]="t('workspace.inspectorLabel')"
-        class="h-[min(28rem,62dvh)] min-w-0 overflow-y-auto overscroll-contain rounded-lg border bg-muted/20 p-5"
+        class="min-h-0 min-w-0 overflow-y-auto overscroll-contain rounded-lg border bg-muted/20 p-5"
       >
         <ng-container [ngTemplateOutlet]="inspectorBody" />
       </aside>

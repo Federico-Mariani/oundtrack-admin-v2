@@ -8,7 +8,10 @@ import { TimelineEventRail } from './timeline-event-rail';
   imports: [TimelineEventRail],
   template: `
     <app-timeline-event-rail
-      [events]="['Start of question', 'Hint unlocked']"
+      [events]="[
+        { label: 'Start of question', icon: 'lucideMusic2' },
+        { label: 'Hint unlocked', icon: 'lucideLightbulb' },
+      ]"
       [selectedIndex]="selectedIndex()"
       label="Timeline events"
       (eventSelected)="selectedIndex.set($event)"
@@ -35,6 +38,8 @@ describe('Timeline event rail', () => {
     expect(start.getAttribute('aria-pressed')).toBe('true');
     expect(hint.getAttribute('aria-pressed')).toBe('false');
     expect(group.contains(add)).toBe(false);
+    expect(start.querySelector('ng-icon[aria-hidden=true] svg')).not.toBeNull();
+    expect(hint.querySelector('ng-icon[aria-hidden=true] svg')).not.toBeNull();
 
     hint.click();
     await fixture.whenStable();

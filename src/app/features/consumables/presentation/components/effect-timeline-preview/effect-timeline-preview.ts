@@ -39,17 +39,17 @@ type EffectFamily = (typeof EffectFamily)[keyof typeof EffectFamily];
 
 const clipTones: Readonly<Record<EffectFamily, string>> = {
   audio:
-    'border-[color:var(--chart-2)] bg-[color-mix(in_oklab,var(--chart-2)_22%,var(--background))] dark:bg-[color-mix(in_oklab,var(--chart-2)_38%,var(--background))]',
+    'bg-[color-mix(in_oklab,var(--chart-2)_22%,var(--background))] dark:bg-[color-mix(in_oklab,var(--chart-2)_38%,var(--background))]',
   poster:
-    'border-[color:var(--chart-1)] bg-[color-mix(in_oklab,var(--chart-1)_22%,var(--background))] dark:bg-[color-mix(in_oklab,var(--chart-1)_38%,var(--background))]',
+    'bg-[color-mix(in_oklab,var(--chart-1)_22%,var(--background))] dark:bg-[color-mix(in_oklab,var(--chart-1)_38%,var(--background))]',
   hints:
-    'border-[color:var(--chart-3)] bg-[color-mix(in_oklab,var(--chart-3)_22%,var(--background))] dark:bg-[color-mix(in_oklab,var(--chart-3)_38%,var(--background))]',
+    'bg-[color-mix(in_oklab,var(--chart-3)_22%,var(--background))] dark:bg-[color-mix(in_oklab,var(--chart-3)_38%,var(--background))]',
   rules:
-    'border-[color:var(--chart-4)] bg-[color-mix(in_oklab,var(--chart-4)_22%,var(--background))] dark:bg-[color-mix(in_oklab,var(--chart-4)_38%,var(--background))]',
+    'bg-[color-mix(in_oklab,var(--chart-4)_22%,var(--background))] dark:bg-[color-mix(in_oklab,var(--chart-4)_38%,var(--background))]',
   defense:
-    'border-[color:var(--chart-5)] bg-[color-mix(in_oklab,var(--chart-5)_22%,var(--background))] dark:bg-[color-mix(in_oklab,var(--chart-5)_38%,var(--background))]',
-  wait: 'border-dashed border-muted-foreground/60 bg-muted',
-  other: 'border-border bg-muted',
+    'bg-[color-mix(in_oklab,var(--chart-5)_22%,var(--background))] dark:bg-[color-mix(in_oklab,var(--chart-5)_38%,var(--background))]',
+  wait: 'bg-accent',
+  other: 'bg-muted',
 };
 
 @Component({
@@ -206,7 +206,14 @@ export class EffectTimelinePreview {
     }
   }
 
-  protected clipLabel(op: string, t: (key: string) => string): string {
+  protected clipLabel(op: string, group: string | undefined, t: (key: string) => string): string {
+    if (group) {
+      const key = 'values.' + group;
+      const label = t(key);
+      return (
+        t('protectedGroup') + ' · ' + (label === key || label.endsWith('.' + key) ? group : label)
+      );
+    }
     if (!op) return t('wait');
     const key = 'operations.' + op.replace('.', '_');
     const label = t(key);

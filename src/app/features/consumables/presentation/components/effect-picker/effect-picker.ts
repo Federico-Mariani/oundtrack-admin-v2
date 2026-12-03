@@ -18,6 +18,8 @@ import { HlmButton } from '@spartan-ng/helm/button';
 import type { SelectItem } from '@shared/interfaces/select-item';
 import { TextInput } from '@shared/ui/text-input/text-input';
 
+import { effectIcon, timelineIcons } from '../../view-models/timeline-icons.view-model';
+
 export interface EffectPickerItem extends SelectItem {
   readonly description?: string;
 }
@@ -40,7 +42,7 @@ function searchable(value: string): string {
   templateUrl: './effect-picker.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmButton, NgIcon, TextInput],
-  providers: [provideIcons({ lucidePlus, lucideX })],
+  providers: [provideIcons({ ...timelineIcons, lucidePlus, lucideX })],
   host: { class: 'block min-w-0', '(keydown.escape)': 'dismiss($event)' },
 })
 export class EffectPicker {
@@ -60,6 +62,7 @@ export class EffectPicker {
   private readonly trigger = viewChild.required<ElementRef<HTMLButtonElement>>('trigger');
   private readonly search = viewChild<ElementRef<HTMLElement>>('search');
   private readonly results = viewChild<ElementRef<HTMLElement>>('results');
+  protected readonly icon = effectIcon;
   protected readonly id = 'effect-picker-' + String(EffectPicker.nextId++);
   protected readonly open = signal(false);
   private readonly query = signal('');

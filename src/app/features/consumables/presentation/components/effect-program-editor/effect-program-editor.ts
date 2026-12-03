@@ -21,6 +21,7 @@ import {
   lucideSettings2,
   lucideSlidersHorizontal,
   lucideTrash2,
+  lucideUndo2,
   lucideX,
 } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -59,12 +60,23 @@ import {
   type TimelinePath,
   withOptionalField,
 } from '../../forms/effect-timeline.form';
+import {
+  DefenseOperation,
+  nextAttackShieldCues,
+  ProtectAllGroups,
+  protectedGroup,
+  timedGroupProtection,
+} from '../../forms/timeline-defense.form';
 import { firstInvalidCue, invalidTimelinePanel } from '../../view-models/invalid-cue.view-model';
 import { timelinePathKey } from '../../view-models/effect-timeline.view-model';
 import { EffectPicker, type EffectPickerItem } from '../effect-picker/effect-picker';
 import { EffectProgramField } from '../effect-program-field/effect-program-field';
 import { TimelineWorkspace } from './timeline-workspace';
-import { TimelineEventRail } from '../timeline-event-rail/timeline-event-rail';
+import { timelineEventIcon } from '../../view-models/timeline-icons.view-model';
+import {
+  TimelineEventRail,
+  type TimelineEventRailEntry,
+} from '../timeline-event-rail/timeline-event-rail';
 import { EffectTimelinePreview } from '../effect-timeline-preview/effect-timeline-preview';
 import type { ClipDurationChange } from '../effect-timeline-preview/timeline-duration-gesture';
 import {
@@ -121,6 +133,7 @@ interface TimelineEditorField {
       lucideSettings2,
       lucideSlidersHorizontal,
       lucideTrash2,
+      lucideUndo2,
       lucideX,
     }),
   ],
@@ -165,6 +178,16 @@ export class EffectProgramEditor {
       ? removal
       : null;
   });
+  private readonly timedProtection = computed(() =>
+    timedGroupProtection(
+      this.definition(),
+      this.value(this.active()?.['trigger']),
+      this.program().category,
+    ),
+  );
+  private readonly nextShield = computed(() =>
+    nextAttackShieldCues(this.definition(), this.program(), this.workspace.activeCue()),
+  );
   protected readonly durationLimits = computed(() => {
     const trigger = this.value(this.active()?.['trigger']);
     const definition = this.definition().schema;
@@ -275,10 +298,13 @@ export class EffectProgramEditor {
       t('cue', { number: index + 1 }) + ' · ' + this.triggerLabel(this.value(cue['trigger']), t)
     );
   }
-  protected eventLabels(
+  protected eventEntries(
     t: (key: string, params?: Record<string, number>) => string,
-  ): ReadonlyArray<string> {
-    return this.program().cues.map((cue, index) => this.eventLabel(cue, index, t));
+  ): ReadonlyArray<TimelineEventRailEntry> {
+    return this.program().cues.map((cue, index) => ({
+      label: this.eventLabel(cue, index, t),
+      icon: timelineEventIcon(cue),
+    }));
   }
 
   protected panelActive(panel: EditorPanel): boolean {
@@ -423,14 +449,32 @@ export class EffectProgramEditor {
   }
   protected readonly pathKey = timelinePathKey;
   protected addTimelineStep(index: number, trigger: string, operation: string): void {
-    if (!operation || trigger === EffectTrigger.Assignment || !this.selectable(trigger, operation))
+    if (
+      this.disabled() ||
+      index !== this.workspace.activeCue() ||
+      !operation ||
+      trigger === EffectTrigger.Assignment
+    )
       return;
+    if (operation === DefenseOperation.ShieldNext) {
+      const next = this.nextShield();
+      if (!next) return;
+      this.setCues(next.cues);
+      this.activateCue(next.index);
+      this.openPanel(EditorPanel.Structure);
+      return;
+    }
     const cue = this.program().cues.at(index);
-    if (!cue) return;
-    const step = newTimelineNode(this.definition(), trigger, operation);
+    const allGroups = operation === ProtectAllGroups;
+    const step = allGroups
+      ? this.timedProtection()
+      : this.selectable(trigger, operation)
+        ? newTimelineNode(this.definition(), trigger, operation)
+        : undefined;
+    if (!cue || !step) return;
     const { timeline, path } = appendTimelineStep(timelineNode(cue['timeline']), step);
     this.updateCue(index, (current) => ({ ...current, timeline }));
-    this.selectBlock(index, path);
+    this.selectBlock(index, allGroups ? [...path, 0] : path);
     this.workspace.focusPanel();
   }
   protected changeClipDuration(index: number, change: ClipDurationChange): void {
@@ -463,8 +507,9 @@ export class EffectProgramEditor {
     this.workspace.focusRemovalUndo();
   }
 
-  protected undoRemoveClip(removal: RemovedTimelineStep): void {
-    if (this.disabled() || this.removableDraft() !== removal) return;
+  protected undoRemoveClip(): void {
+    const removal = this.removableDraft();
+    if (this.disabled() || !removal) return;
     this.lastRemoved.set(null);
     this.updateCue(removal.index, (cue) => ({ ...cue, timeline: removal.before }));
     this.workspace.focusClip(removal.index, timelinePathKey(removal.path));
@@ -474,12 +519,29 @@ export class EffectProgramEditor {
     const kind = this.kind(node);
     if (kind === TimelineKind.Wait) return t('wait');
     if (kind === TimelineKind.Sequence || kind === TimelineKind.Parallel) return t(kind);
-    return this.label('operations.' + kind.replace('.', '_'), kind, t);
+    const group = protectedGroup(node);
+    return group
+      ? t('protectedGroup') + ' · ' + this.label('values.' + group, group, t)
+      : this.label('operations.' + kind.replace('.', '_'), kind, t);
   }
   protected timelineActions(trigger: string, t: (key: string) => string): Array<EffectPickerItem> {
-    return this.options(trigger, t).filter(
+    const options = this.options(trigger, t).filter(
       ({ value }) => value !== TimelineKind.Sequence && value !== TimelineKind.Parallel,
     );
+    const presets: Array<EffectPickerItem> = [];
+    if (this.nextShield())
+      presets.push({
+        value: DefenseOperation.ShieldNext,
+        label: t('operations.defense_shieldNext'),
+        description: t('operationHelp.defense_shieldNext'),
+      });
+    if (this.timedProtection())
+      presets.push({
+        value: ProtectAllGroups,
+        label: t('picker.protectAll'),
+        description: t('picker.protectAllHelp'),
+      });
+    return [...presets, ...options];
   }
   protected requestTrigger(index: number, cue: ProgramObject, trigger: string): void {
     if (this.disabled() || cue['trigger'] === trigger) return;

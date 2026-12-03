@@ -22,7 +22,7 @@
   "italianNameExample": "es. Suono ovattato",
   "name": "Nome mostrato ai giocatori",
   "description": "Descrizione dell’effetto per i giocatori",
-  "save": "Salva consumabile",
+  "save": "Salva",
   "cancel": "Annulla",
   "validation": {
     "code": "Usa da 2 a 64 lettere minuscole, numeri o trattini bassi, iniziando con una lettera.",

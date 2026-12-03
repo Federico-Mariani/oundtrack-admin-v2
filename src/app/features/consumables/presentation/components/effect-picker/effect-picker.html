@@ -45,13 +45,18 @@
                 hlmBtn
                 type="button"
                 variant="ghost"
-                class="h-auto min-h-10 min-w-0 items-start justify-start gap-1 px-3 py-2 text-start whitespace-normal"
+                class="h-auto min-h-10 min-w-0 items-start justify-start gap-2 px-3 py-2 text-start whitespace-normal"
                 [disabled]="disabled()"
                 [attr.aria-label]="item.label"
                 [attr.aria-describedby]="item.description ? id + '-' + item.value : null"
                 (click)="pick(item)"
               >
-                <span class="space-y-1">
+                <ng-icon
+                  [name]="icon(item.value)"
+                  class="mt-0.5 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <span class="min-w-0 space-y-1">
                   <span class="block font-medium">{{ item.label }}</span>
                   @if (item.description) {
                     <span
