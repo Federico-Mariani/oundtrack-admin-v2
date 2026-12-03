@@ -10,10 +10,13 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { provideIcons } from '@ng-icons/core';
+import { lucideTrash2 } from '@ng-icons/lucide';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ActionMenuButton } from '@shared/ui/action-menu/action-menu-button';
 import type { ActionMenuItem } from '@shared/ui/action-menu/action-menu-item';
 import { Button } from '@shared/ui/button/button';
+import { IconButton } from '@shared/ui/icon-button/icon-button';
 import { Select } from '@shared/ui/select/select';
 import type { SelectItem } from '@shared/interfaces/select-item';
 import type {
@@ -51,6 +54,7 @@ import { timelinePathKey } from '../../view-models/effect-timeline.view-model';
 import { EffectPicker } from '../effect-picker/effect-picker';
 import { EffectProgramField } from '../effect-program-field/effect-program-field';
 import { TimelineWorkspace } from './timeline-workspace';
+import { TimelineEventOverflow } from './timeline-event-overflow';
 import { EffectTimelinePreview } from '../effect-timeline-preview/effect-timeline-preview';
 import type { ClipDurationChange } from '../effect-timeline-preview/timeline-duration-gesture';
 import {
@@ -89,13 +93,15 @@ interface TimelineEditorField {
     NgTemplateOutlet,
     TranslocoDirective,
     ActionMenuButton,
+    IconButton,
+    TimelineEventOverflow,
     Button,
     Select,
     EffectPicker,
     EffectProgramField,
     EffectTimelinePreview,
   ],
-  providers: [TimelineWorkspace],
+  providers: [TimelineWorkspace, provideIcons({ lucideTrash2 })],
   templateUrl: './effect-program-editor.html',
 })
 export class EffectProgramEditor {
@@ -222,7 +228,7 @@ export class EffectProgramEditor {
   protected chooseCueAction(index: number, action: CueAction): void {
     this.pendingTrigger.set(null);
     if (action === CueAction.Remove) {
-      this.pendingRemoval.set(true);
+      this.requestCueRemoval();
     } else if (action === CueAction.Earlier || action === CueAction.Later) {
       this.arrangeCue(index, action === CueAction.Earlier ? -1 : 1);
     } else {
@@ -232,7 +238,20 @@ export class EffectProgramEditor {
       this.workspace.focusPanel();
     }
   }
+  protected requestCueRemoval(): void {
+    if (this.disabled() || !this.active()) return;
+    this.pendingTrigger.set(null);
+    this.pendingRemoval.set(true);
+    this.workspace.focusRemovalConfirmation();
+  }
+
+  protected cancelCueRemoval(): void {
+    this.pendingRemoval.set(false);
+    this.workspace.focusRemoveEvent();
+  }
+
   protected confirmCueRemoval(index: number): void {
+    if (this.disabled() || !this.pendingRemoval() || index !== this.workspace.activeCue()) return;
     this.pendingRemoval.set(false);
     this.arrangeCue(index, 0);
     this.workspace.focusNavigation(this.workspace.activeCue());

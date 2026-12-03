@@ -43,6 +43,14 @@ export class TimelineWorkspace {
     this.reveal(`[data-timeline-clip="${key}"]`, `[data-timeline-stage="${String(index)}"]`);
   }
 
+  focusRemovalConfirmation(): void {
+    this.reveal('[data-timeline-remove-confirmation] button');
+  }
+
+  focusRemoveEvent(): void {
+    this.reveal('[data-timeline-remove] button');
+  }
+
   focusRemovalUndo(): void {
     this.reveal('[data-timeline-undo] button');
   }
@@ -104,6 +112,7 @@ export class TimelineWorkspace {
         ).matches;
         control.scrollIntoView({
           block: 'nearest',
+          inline: 'nearest',
           behavior: reducedMotion ? 'instant' : 'smooth',
         });
       },

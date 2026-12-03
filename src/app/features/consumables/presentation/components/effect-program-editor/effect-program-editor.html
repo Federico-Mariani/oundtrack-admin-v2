@@ -25,25 +25,32 @@
     </div>
   }
   @if (active()) {
-    <div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
+    <div class="grid min-w-0 items-center gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
       <div
+        appTimelineEventOverflow
+        #overflow="timelineEventOverflow"
         role="group"
         [attr.aria-label]="t('workspace.events')"
-        class="flex max-h-32 min-w-0 flex-wrap items-center gap-1 overflow-y-auto rounded-lg bg-muted/50 p-1"
+        class="w-fit min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-lg bg-muted/50 scroll-pe-8 [scrollbar-width:thin]"
+        [class]="
+          overflow.hasMore() ? '[mask-image:linear-gradient(to_left,transparent,black_2rem)]' : ''
+        "
       >
-        @for (cue of program().cues; track $index) {
-          <button
-            type="button"
-            [attr.data-timeline-stage]="$index"
-            [attr.aria-pressed]="workspace.activeCue() === $index"
-            class="inline-flex min-h-9 min-w-0 items-center rounded-md px-3 py-1 text-start text-sm font-medium text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
-            (click)="switchEvent($index)"
-          >
-            {{ eventLabel(cue, $index, t) }}
-          </button>
-        }
+        <div class="flex w-max min-w-full items-center gap-1 p-1">
+          @for (cue of program().cues; track $index) {
+            <button
+              type="button"
+              [attr.data-timeline-stage]="$index"
+              [attr.aria-pressed]="workspace.activeCue() === $index"
+              class="inline-flex min-h-9 shrink-0 items-center whitespace-nowrap rounded-md px-3 py-1 text-start text-sm font-medium text-muted-foreground transition-colors hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
+              (click)="switchEvent($index)"
+            >
+              {{ eventLabel(cue, $index, t) }}
+            </button>
+          }
+        </div>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
+      <div class="flex items-center justify-end gap-2">
         <app-button
           type="button"
           variant="outline"
@@ -51,6 +58,17 @@
           [text]="t('addCue')"
           [disabled]="disabled() || program().cues.length >= 1024"
           (click)="addCue()"
+        />
+        <app-icon-button
+          data-timeline-remove
+          icon="lucideTrash2"
+          variant="ghost"
+          size="icon-sm"
+          class="text-destructive"
+          [ariaLabel]="t('removeCue')"
+          [title]="t('removeCue')"
+          [disabled]="disabled()"
+          (click)="requestCueRemoval()"
         />
         <app-action-menu-button
           [label]="t('workspace.eventActions')"
@@ -73,6 +91,7 @@
         @if (pendingRemoval()) {
           <div
             role="alert"
+            data-timeline-remove-confirmation
             class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/40 p-3"
           >
             <p class="text-sm">{{ t('workspace.removeConfirm') }}</p>
@@ -81,7 +100,7 @@
                 type="button"
                 variant="outline"
                 [text]="t('workspace.keepEvent')"
-                (click)="pendingRemoval.set(false)"
+                (click)="cancelCueRemoval()"
               />
               <app-button
                 type="button"
