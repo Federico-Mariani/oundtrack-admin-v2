@@ -1,10 +1,15 @@
 <nav *transloco="let t" [attr.aria-label]="t('sidebar.menu.navigation')">
   @for (group of groups(); track group.id) {
-    <div hlmSidebarGroup>
+    <div
+      hlmSidebarGroup
+      [attr.role]="group.labelKey ? 'group' : null"
+      [attr.aria-labelledby]="group.labelKey ? 'admin-menu-' + group.id : null"
+    >
       @if (group.labelKey; as label) {
         <div
           hlmSidebarGroupLabel
-          class="font-medium tracking-wide text-muted-foreground group-data-[collapsible=icon]:pointer-events-none"
+          [id]="'admin-menu-' + group.id"
+          class="font-semibold tracking-wide text-muted-foreground group-data-[collapsible=icon]:pointer-events-none"
         >
           {{ t(label) }}
         </div>

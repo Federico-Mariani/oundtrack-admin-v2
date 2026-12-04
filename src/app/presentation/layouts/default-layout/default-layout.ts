@@ -16,7 +16,7 @@ import { provideIcons } from '@ng-icons/core';
 import {
   lucidePackage,
   lucideFilm,
-  lucideHome,
+  lucideLayoutGrid,
   lucideTags,
   lucideTv,
   lucideUserRound,
@@ -33,7 +33,7 @@ import { toSidebarUser } from './mappers/sidebar-user.mapper';
     provideIcons({
       lucideUserRound,
       lucideUsers,
-      lucideHome,
+      lucideLayoutGrid,
       lucidePackage,
       lucideFilm,
       lucideTags,

@@ -1,8 +1,8 @@
 {
   "title": "Oundtrack",
   "subTitle": "Staging",
-  "home": "Home",
-  "entities": "Entities",
+  "overview": "Overview",
+  "gameCatalog": "Game catalog",
   "gameCategories": {
     "label": "Game categories",
     "all": "All"
@@ -20,13 +20,12 @@
   "logout": "Log out",
   "navigation": "Main navigation",
   "toggleSection": "Toggle {{section}} menu",
-  "avatars": "Avatars",
-  "economy": "Economy",
+  "avatars": "Avatar catalog",
   "consumables": "Consumables",
   "toggleSidebar": "Toggle navigation",
   "language": "Dashboard language",
   "useDarkTheme": "Use dark theme",
   "useLightTheme": "Use light theme",
-  "playerSupport": "Player support",
-  "users": "Users"
+  "playersAndProfiles": "Players and profiles",
+  "users": "Manage users"
 }
