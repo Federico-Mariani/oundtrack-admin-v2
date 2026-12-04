@@ -8,35 +8,37 @@
   </div>
   <app-user-section-state [request]="request" [hasContent]="!!page()" (retry)="loadMore()">
     @if (page(); as history) {
-      <ul class="divide-y border-t">
+      <ul class="mb-3 grid gap-3">
         @for (game of history.items; track game.id) {
-          <li class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-            <div class="min-w-0 space-y-1">
-              <p class="font-medium">
-                {{ t('activity.soloScore', { score: format.integer(game.totalScore) }) }}
-                @if (game.archived) {
-                  <span class="text-muted-foreground"> · {{ t('activity.soloArchived') }}</span>
+          <li class="min-w-0">
+            <app-user-history-card
+              icon="lucideGamepad2"
+              [title]="t('activity.soloScore', { score: format.integer(game.totalScore) })"
+              [status]="game.archived ? t('activity.soloArchived') : ''"
+              [meta]="t('game.started', { time: format.timestamp(game.createdAt) })"
+            >
+              <div historyDetail class="space-y-1">
+                @if (game.updatedAt !== game.createdAt) {
+                  <p class="text-xs text-muted-foreground">
+                    {{ t('game.lastUpdate', { time: format.timestamp(game.updatedAt) }) }}
+                  </p>
                 }
-              </p>
-              <p class="text-muted-foreground">
-                {{ t('game.started', { time: format.timestamp(game.createdAt) }) }}
-              </p>
-              @if (game.updatedAt !== game.createdAt) {
-                <p class="text-muted-foreground">
-                  {{ t('game.lastUpdate', { time: format.timestamp(game.updatedAt) }) }}
-                </p>
-              }
-              <code class="block break-all text-xs text-muted-foreground">{{ game.id }}</code>
-            </div>
-            <app-button
-              variant="outline"
-              size="sm"
-              [text]="t('game.copyGame')"
-              (click)="copyGame.emit(game.id)"
-            />
+                <code class="block break-all text-xs text-muted-foreground">{{ game.id }}</code>
+              </div>
+              <app-button
+                historyAction
+                variant="outline"
+                size="sm"
+                icon="lucideCopy"
+                [text]="t('game.copyGame')"
+                (click)="copyGame.emit(game.id)"
+              />
+            </app-user-history-card>
           </li>
         } @empty {
-          <li class="py-3 text-sm text-muted-foreground">{{ t('activity.noSolo') }}</li>
+          <li class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+            {{ t('activity.noSolo') }}
+          </li>
         }
       </ul>
       <p class="sr-only" role="status">

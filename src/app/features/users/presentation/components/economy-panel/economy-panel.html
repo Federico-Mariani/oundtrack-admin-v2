@@ -31,8 +31,12 @@
           </div>
           <p
             role="status"
-            class="text-sm font-medium"
-            [class.text-destructive]="!wallet.reconciled"
+            class="rounded-md border px-3 py-2 text-sm font-medium"
+            [class]="
+              wallet.reconciled
+                ? 'border-success/35 bg-success/10'
+                : 'border-destructive/35 bg-destructive/10'
+            "
           >
             {{ t(wallet.reconciled ? 'consistent' : 'mismatch') }}
           </p>
@@ -67,22 +71,34 @@
             </h2>
             <p class="mt-1 text-sm text-muted-foreground">{{ t('inventoryDescription') }}</p>
           </div>
-          <ul class="max-h-72 divide-y overflow-y-auto border-t">
+          <ul class="grid max-h-80 gap-3 overflow-y-auto px-0.5 pb-0.5">
             @for (item of inventory; track item.itemId) {
-              <li class="space-y-1 py-3 text-sm">
-                <p class="font-medium">{{ item.name }}</p>
-                <p class="text-muted-foreground">
-                  {{
-                    t('inventoryCounts', {
-                      available: item.available,
-                      reserved: item.reserved,
-                      owned: item.owned,
-                    })
-                  }}
-                </p>
+              <li class="min-w-0">
+                <app-user-history-card icon="lucidePackage" [title]="item.name">
+                  <dl historyDetail class="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs">
+                    <div class="flex flex-col-reverse gap-0.5">
+                      <dt class="text-muted-foreground">{{ t('available') }}</dt>
+                      <dd class="font-semibold tabular-nums">
+                        {{ format.integer(item.available) }}
+                      </dd>
+                    </div>
+                    <div class="flex flex-col-reverse gap-0.5">
+                      <dt class="text-muted-foreground">{{ t('reserved') }}</dt>
+                      <dd class="font-semibold tabular-nums">
+                        {{ format.integer(item.reserved) }}
+                      </dd>
+                    </div>
+                    <div class="flex flex-col-reverse gap-0.5">
+                      <dt class="text-muted-foreground">{{ t('owned') }}</dt>
+                      <dd class="font-semibold tabular-nums">{{ format.integer(item.owned) }}</dd>
+                    </div>
+                  </dl>
+                </app-user-history-card>
               </li>
             } @empty {
-              <li class="py-3 text-sm text-muted-foreground">{{ t('noInventory') }}</li>
+              <li class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                {{ t('noInventory') }}
+              </li>
             }
           </ul>
         </section>
@@ -105,27 +121,35 @@
         (retry)="loadTransactions()"
       >
         @if (data.transactions(); as ledger) {
-          <ul class="divide-y border-t">
+          <ul class="mb-3 grid gap-3">
             @for (entry of ledger.items; track entry.id) {
-              <li class="flex flex-wrap items-start justify-between gap-2 py-3 text-sm">
-                <div class="min-w-0 space-y-1">
-                  <p class="font-medium">{{ t('reasons.' + entry.reason) }}</p>
-                  <p class="text-muted-foreground">{{ format.timestamp(entry.createdAt) }}</p>
-                  <code class="block break-all text-xs text-muted-foreground">{{
+              <li class="min-w-0">
+                <app-user-history-card
+                  [title]="t('reasons.' + entry.reason)"
+                  [icon]="entry.delta >= 0 ? 'lucideArrowDownLeft' : 'lucideArrowUpRight'"
+                  [tone]="entry.delta > 0 ? historyTone.Success : historyTone.Neutral"
+                  [meta]="format.timestamp(entry.createdAt)"
+                >
+                  <code historyDetail class="block break-all text-xs text-muted-foreground">{{
                     entry.reference
                   }}</code>
-                </div>
-                <div class="text-right tabular-nums">
-                  <p class="font-semibold">
-                    {{ entry.delta > 0 ? '+' : '' }}{{ format.integer(entry.delta) }}
-                  </p>
-                  <p class="text-xs text-muted-foreground">
-                    {{ t('balanceAfter', { amount: format.integer(entry.balanceAfter) }) }}
-                  </p>
-                </div>
+                  <div
+                    historyAction
+                    class="w-full rounded-lg border bg-card px-3 py-2 tabular-nums sm:w-auto sm:text-right"
+                  >
+                    <p class="text-base font-semibold">
+                      {{ entry.delta > 0 ? '+' : '' }}{{ format.integer(entry.delta) }}
+                    </p>
+                    <p class="text-xs text-muted-foreground">
+                      {{ t('balanceAfter', { amount: format.integer(entry.balanceAfter) }) }}
+                    </p>
+                  </div>
+                </app-user-history-card>
               </li>
             } @empty {
-              <li class="py-3 text-sm text-muted-foreground">{{ t('noTransactions') }}</li>
+              <li class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                {{ t('noTransactions') }}
+              </li>
             }
           </ul>
           @if (ledger.nextCursor) {
@@ -169,47 +193,54 @@
         (retry)="loadOrders()"
       >
         @if (data.orders(); as orders) {
-          <ul class="divide-y border-t">
+          <ul class="mb-3 grid gap-3">
             @for (order of orders.items; track order.id) {
-              <li class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
-                <div class="min-w-0 space-y-1">
-                  <p class="font-medium">
-                    {{ order.itemName }}
-                    <span class="text-muted-foreground">×{{ order.quantity }}</span>
-                  </p>
-                  <p class="text-muted-foreground">
-                    {{ t('kinds.' + order.kind) }} · {{ format.timestamp(order.createdAt) }}
-                  </p>
-                  <p class="text-muted-foreground">
-                    {{
-                      order.channel === coinsChannel
-                        ? t('orderCoins', { amount: format.integer(order.total) })
-                        : t('orderChannel', { channel: order.channel })
-                    }}
-                  </p>
-                  <code class="block break-all text-xs text-muted-foreground">{{
-                    order.orderId
-                  }}</code>
-                  @if (order.originalOrderId; as originalId) {
-                    <p class="break-all text-xs text-muted-foreground">
-                      {{ t('originalOrder', { id: originalId }) }}
+              <li class="min-w-0">
+                <app-user-history-card
+                  [title]="order.itemName"
+                  [icon]="order.kind === orderKind.Refund ? 'lucideRotateCcw' : 'lucideShoppingBag'"
+                  [tone]="
+                    order.kind === orderKind.Refund || isRefunded(order)
+                      ? historyTone.Success
+                      : historyTone.Neutral
+                  "
+                  [status]="isRefunded(order) ? t('refunded') : t('kinds.' + order.kind)"
+                  [meta]="format.timestamp(order.createdAt)"
+                >
+                  <div historyDetail class="space-y-1">
+                    <p class="font-semibold tabular-nums">
+                      {{ t('orderQuantity', { quantity: format.integer(order.quantity) }) }} ·
+                      {{
+                        order.channel === coinsChannel
+                          ? t('orderCoins', { amount: format.integer(order.total) })
+                          : t('orderChannel', { channel: order.channel })
+                      }}
                     </p>
+                    <code class="block break-all text-xs text-muted-foreground">{{
+                      order.orderId
+                    }}</code>
+                    @if (order.originalOrderId; as originalId) {
+                      <p class="break-all text-xs text-muted-foreground">
+                        {{ t('originalOrder', { id: originalId }) }}
+                      </p>
+                    }
+                  </div>
+                  @if (isRefundCandidate(order) && walletAllowsRefund()) {
+                    <app-button
+                      historyAction
+                      variant="outline"
+                      size="sm"
+                      [text]="t('refund')"
+                      [disabled]="!actorId()"
+                      (click)="reviewRefund(order)"
+                    />
                   }
-                </div>
-                @if (isRefundCandidate(order) && walletAllowsRefund()) {
-                  <app-button
-                    variant="outline"
-                    size="sm"
-                    [text]="t('refund')"
-                    [disabled]="!actorId()"
-                    (click)="reviewRefund(order)"
-                  />
-                } @else if (isRefunded(order)) {
-                  <span class="text-muted-foreground">{{ t('refunded') }}</span>
-                }
+                </app-user-history-card>
               </li>
             } @empty {
-              <li class="py-3 text-sm text-muted-foreground">{{ t('noOrders') }}</li>
+              <li class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                {{ t('noOrders') }}
+              </li>
             }
           </ul>
           @if (orders.nextCursor) {

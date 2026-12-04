@@ -1,3 +1,4 @@
+import { UsernameEventCard } from '../username-event-card/username-event-card';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -7,16 +8,14 @@ import {
   untracked,
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import { Button } from '@shared/ui/button/button';
 import { UsersFacade } from '../../../application/state/facades/users.facade';
-import { UsernameEventAction } from '../../../domain/models/player-username-event.model';
 import { UserSectionState } from '../section-state/section-state';
 
 @Component({
   selector: 'app-user-username-history-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, Button, UserSectionState],
+  imports: [UsernameEventCard, TranslocoDirective, Button, UserSectionState],
   templateUrl: './username-history-panel.html',
 })
 export class UsernameHistoryPanel {
@@ -24,8 +23,6 @@ export class UsernameHistoryPanel {
   readonly userId = input.required<string>();
   protected readonly page = this.facade.data.usernameHistory;
   protected readonly request = this.facade.requests.usernameHistory;
-  protected readonly format = inject(LocaleFormatService);
-  protected readonly eventAction = UsernameEventAction;
 
   constructor() {
     effect((onCleanup) => {

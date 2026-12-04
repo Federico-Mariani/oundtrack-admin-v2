@@ -1,8 +1,17 @@
+import { HistoryTone } from '../user-history-card/history-tone';
+import { UserHistoryCard } from '../user-history-card/user-history-card';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideGamepad2, lucideLayers, lucideTrophy, lucideZap } from '@ng-icons/lucide';
+import {
+  lucideUsersRound,
+  lucideCopy,
+  lucideGamepad2,
+  lucideLayers,
+  lucideTrophy,
+  lucideZap,
+} from '@ng-icons/lucide';
 import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import { LanguageService } from '@app/core/i18n/language/language.service';
 import { NotificationService } from '@app/core/notifications/notification.service';
@@ -12,12 +21,14 @@ import { UserSectionState } from '../section-state/section-state';
 import { UsernameHistoryPanel } from '../username-history-panel/username-history-panel';
 import { SoloGameHistoryPanel } from '../solo-game-history-panel/solo-game-history-panel';
 
+const MatchStatus = { Pending: 'pending', Completed: 'completed' } as const;
 const GameKind = { Ranked: 'ranked', Friendly: 'friendly' } as const;
 
 @Component({
   selector: 'app-user-game-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    UserHistoryCard,
     NgIcon,
     TranslocoDirective,
     Button,
@@ -25,7 +36,16 @@ const GameKind = { Ranked: 'ranked', Friendly: 'friendly' } as const;
     UsernameHistoryPanel,
     SoloGameHistoryPanel,
   ],
-  providers: [provideIcons({ lucideGamepad2, lucideLayers, lucideTrophy, lucideZap })],
+  providers: [
+    provideIcons({
+      lucideUsersRound,
+      lucideCopy,
+      lucideGamepad2,
+      lucideLayers,
+      lucideTrophy,
+      lucideZap,
+    }),
+  ],
   templateUrl: './game-panel.html',
 })
 export class GamePanel {
@@ -33,6 +53,9 @@ export class GamePanel {
   readonly userId = input.required<string>();
   protected readonly data = this.facade.data;
   protected readonly requests = this.facade.requests;
+  protected readonly gameKind = GameKind;
+  protected readonly historyTone = HistoryTone;
+  protected readonly matchStatus = MatchStatus;
   protected readonly format = inject(LocaleFormatService);
   private readonly locale = inject(LanguageService).activeLocale;
   private readonly clipboard = inject(Clipboard);

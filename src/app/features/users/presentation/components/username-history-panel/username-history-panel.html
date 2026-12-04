@@ -8,29 +8,13 @@
   </div>
   <app-user-section-state [request]="request" [hasContent]="!!page()" (retry)="loadMore()">
     @if (page(); as history) {
-      <ul class="divide-y border-t">
+      <ul class="mb-3 grid gap-3">
         @for (event of history.items; track event.id) {
-          <li class="flex flex-wrap justify-between gap-2 py-3 text-sm">
-            <div class="min-w-0 space-y-1">
-              <p class="font-medium">{{ t('profile.events.' + event.action) }}</p>
-              @if (event.nextFullUsername; as username) {
-                <p class="break-words text-muted-foreground">
-                  {{
-                    event.previousFullUsername
-                      ? t('profile.rename', { from: event.previousFullUsername, to: username })
-                      : username
-                  }}
-                </p>
-              } @else if (event.action === eventAction.Grant) {
-                <p class="break-all text-muted-foreground">
-                  {{ t('profile.operator', { id: event.actorId }) }}
-                </p>
-              }
-            </div>
-            <p class="text-muted-foreground">{{ format.timestamp(event.createdAt) }}</p>
-          </li>
+          <li class="min-w-0"><app-username-event-card [event]="event" /></li>
         } @empty {
-          <li class="py-3 text-sm text-muted-foreground">{{ t('profile.noHistory') }}</li>
+          <li class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+            {{ t('profile.noHistory') }}
+          </li>
         }
       </ul>
       <p class="sr-only" role="status">

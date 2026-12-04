@@ -30,18 +30,12 @@
     </div>
   </div>
   @if (account(); as player) {
-    <p
-      class="inline-flex max-w-full items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-medium"
-    >
-      <ng-icon
-        [name]="player.emailVerified ? 'lucideBadgeCheck' : 'lucideCircleMinus'"
-        class="shrink-0"
-        [class.text-primary]="player.emailVerified"
-        [class.text-muted-foreground]="!player.emailVerified"
-        aria-hidden="true"
-      />
-      {{ t(player.emailVerified ? 'profile.emailVerifiedBadge' : 'profile.emailUnverifiedBadge') }}
-    </p>
+    <app-email-verification-badge
+      [verified]="player.emailVerified"
+      [label]="
+        t(player.emailVerified ? 'profile.emailVerifiedBadge' : 'profile.emailUnverifiedBadge')
+      "
+    />
   } @else {
     <p class="text-sm text-muted-foreground">{{ t('detailDescription') }}</p>
   }

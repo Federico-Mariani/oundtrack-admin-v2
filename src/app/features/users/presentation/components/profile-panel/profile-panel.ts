@@ -1,3 +1,4 @@
+import { UsernameEventCard } from '../username-event-card/username-event-card';
 import { Clipboard } from '@angular/cdk/clipboard';
 import {
   ChangeDetectionStrategy,
@@ -32,7 +33,14 @@ import { GrantConfirmation } from '../grant-confirmation/grant-confirmation';
 @Component({
   selector: 'app-user-profile-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIcon, Button, TranslocoDirective, ModerationPanel, PlayerLivesPanel],
+  imports: [
+    UsernameEventCard,
+    NgIcon,
+    Button,
+    TranslocoDirective,
+    ModerationPanel,
+    PlayerLivesPanel,
+  ],
   providers: [
     provideIcons({
       lucideAtSign,

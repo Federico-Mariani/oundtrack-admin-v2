@@ -30,7 +30,8 @@
     "actions": "Actions",
     "noUsername": "Not set",
     "verified": "Verified",
-    "unverified": "Unverified"
+    "unverified": "Unverified",
+    "openShort": "Open"
   },
   "profile": {
     "title": "Profile",
@@ -112,7 +113,11 @@
     "started": "Created: {{time}}",
     "moreMatches": "Load older matches",
     "end": "End of history.",
-    "loaded": "Matches loaded: {{count}}"
+    "loaded": "Matches loaded: {{count}}",
+    "matchKinds": {
+      "ranked": "Ranked match",
+      "friendly": "Friend challenge"
+    }
   },
   "economy": {
     "title": "Coins and consumables",
@@ -126,7 +131,6 @@
     "mismatch": "The balance does not match the ledger. Check the transactions before proceeding.",
     "inventory": "Consumable inventory",
     "inventoryDescription": "Reserved units are already assigned to a search or match.",
-    "inventoryCounts": "{{available}} available · {{reserved}} reserved · {{owned}} total",
     "noInventory": "Inventory is empty.",
     "transactions": "Coin transactions",
     "transactionsDescription": "All recorded coin movements, newest first: opening balance, rewards, purchases, and refunds.",
@@ -154,7 +158,11 @@
     "originalOrder": "Original order: {{id}}",
     "orderChannel": "Channel: {{channel}}",
     "operatorUnavailable": "Load the administrator profile to issue a refund.",
-    "reloadOperator": "Reload administrator profile"
+    "reloadOperator": "Reload administrator profile",
+    "available": "Available",
+    "reserved": "Reserved",
+    "owned": "Total",
+    "orderQuantity": "Quantity: {{quantity}}"
   },
   "activity": {
     "username": "Username history",

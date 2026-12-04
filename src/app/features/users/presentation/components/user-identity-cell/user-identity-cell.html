@@ -1,18 +1,6 @@
-<div class="flex min-w-0 items-center gap-3">
-  <app-avatar class="shrink-0" size="lg" [source]="avatarUrl()" alt="" loading="lazy" />
-  <div class="flex min-w-0 flex-col items-start gap-1">
-    <span class="max-w-full truncate text-sm font-semibold" [title]="username()">
-      {{ username() }}
-    </span>
-    <a
-      hlmBtn
-      variant="outline"
-      size="sm"
-      [routerLink]="navigation.detail(id())"
-      [attr.aria-label]="accessibleLabel()"
-    >
-      {{ actionLabel() }}
-      <ng-icon name="lucideChevronRight" aria-hidden="true" />
-    </a>
-  </div>
+<div class="flex min-w-0 items-center gap-2 sm:gap-3">
+  <app-avatar class="shrink-0" [source]="avatarUrl()" alt="" loading="lazy" />
+  <span class="min-w-0 truncate text-sm font-semibold" [title]="username()">
+    {{ username() }}
+  </span>
 </div>

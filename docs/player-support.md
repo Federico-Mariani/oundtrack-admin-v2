@@ -1,7 +1,7 @@
 # Player support
 
 Use **Player support → Users** to find an account by ID, full handle, or the start of an email or
-username. Filter by email verification and select **Open record** beside the player’s avatar.
+username. Filter by email verification and select **Open** in the **Actions** column.
 The avatar also appears at the top of the player record; a neutral placeholder is shown if no
 image is available. The detail route contains the user UUID only; it does not put emails in the URL or in Store DevTools snapshots.
 
@@ -23,6 +23,15 @@ image is available. The detail route contains the user UUID only; it does not pu
 
 The feature does not change emails, mark them verified, adjust balances/XP/lives, impersonate users,
 or delete accounts. Those are not recovery shortcuts.
+
+## Avatar troubleshooting
+
+If a locally served Admin shows placeholders for all players, check which API its
+development configuration points to. The Users search rows and detail account need
+`avatarUrl` from the companion API. A missing field suggests an older API. A null value
+means the player has no usable assigned avatar or the API could not sign the image.
+For a non-null value, check the image request's status in the browser. Do not copy
+signed URLs into tickets or logs.
 
 ## Deployment
 

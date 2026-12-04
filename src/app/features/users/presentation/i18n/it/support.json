@@ -30,7 +30,8 @@
     "actions": "Azioni",
     "noUsername": "Non impostato",
     "verified": "Verificata",
-    "unverified": "Non verificata"
+    "unverified": "Non verificata",
+    "openShort": "Apri"
   },
   "profile": {
     "title": "Profilo",
@@ -112,7 +113,11 @@
     "started": "Creata: {{time}}",
     "moreMatches": "Carica partite precedenti",
     "end": "Fine dello storico.",
-    "loaded": "Partite caricate: {{count}}"
+    "loaded": "Partite caricate: {{count}}",
+    "matchKinds": {
+      "ranked": "Partita classificata",
+      "friendly": "Sfida tra amici"
+    }
   },
   "economy": {
     "title": "Monete e consumabili",
@@ -126,7 +131,6 @@
     "mismatch": "Il saldo non coincide con il registro. Verifica i movimenti prima di procedere.",
     "inventory": "Inventario consumabili",
     "inventoryDescription": "Le unità riservate sono già impegnate per una ricerca o partita.",
-    "inventoryCounts": "{{available}} disponibili · {{reserved}} riservate · {{owned}} totali",
     "noInventory": "Inventario vuoto.",
     "transactions": "Movimenti monete",
     "transactionsDescription": "Storico dei movimenti registrati dal server, dal più recente: saldo iniziale, ricompense, acquisti e rimborsi.",
@@ -154,7 +158,11 @@
     "originalOrder": "Ordine originale: {{id}}",
     "orderChannel": "Canale: {{channel}}",
     "operatorUnavailable": "Per rimborsare serve il profilo amministratore.",
-    "reloadOperator": "Ricarica profilo amministratore"
+    "reloadOperator": "Ricarica profilo amministratore",
+    "available": "Disponibili",
+    "reserved": "Riservati",
+    "owned": "Totali",
+    "orderQuantity": "Quantità: {{quantity}}"
   },
   "activity": {
     "username": "Storico username",

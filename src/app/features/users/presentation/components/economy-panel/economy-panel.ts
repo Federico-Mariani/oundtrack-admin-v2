@@ -1,3 +1,5 @@
+import { HistoryTone } from '../user-history-card/history-tone';
+import { UserHistoryCard } from '../user-history-card/user-history-card';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,7 +14,16 @@ import {
 } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCoins, lucidePackage, lucideReceiptText, lucideWallet } from '@ng-icons/lucide';
+import {
+  lucideArrowDownLeft,
+  lucideArrowUpRight,
+  lucideRotateCcw,
+  lucideShoppingBag,
+  lucideCoins,
+  lucidePackage,
+  lucideReceiptText,
+  lucideWallet,
+} from '@ng-icons/lucide';
 import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import { Button } from '@shared/ui/button/button';
 import {
@@ -30,8 +41,19 @@ import { UserSectionState } from '../section-state/section-state';
 @Component({
   selector: 'app-user-economy-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIcon, TranslocoDirective, Button, UserSectionState],
-  providers: [provideIcons({ lucideCoins, lucidePackage, lucideReceiptText, lucideWallet })],
+  imports: [UserHistoryCard, NgIcon, TranslocoDirective, Button, UserSectionState],
+  providers: [
+    provideIcons({
+      lucideArrowDownLeft,
+      lucideArrowUpRight,
+      lucideRotateCcw,
+      lucideShoppingBag,
+      lucideCoins,
+      lucidePackage,
+      lucideReceiptText,
+      lucideWallet,
+    }),
+  ],
   templateUrl: './economy-panel.html',
 })
 export class EconomyPanel {
@@ -44,6 +66,8 @@ export class EconomyPanel {
   private readonly reviewing = signal(false);
   protected readonly actorId = computed(() => this.auth.data.user()?.id ?? null);
   readonly userId = input.required<string>();
+  protected readonly historyTone = HistoryTone;
+  protected readonly orderKind = PlayerOrderKind;
   protected readonly format = inject(LocaleFormatService);
   protected readonly data = this.facade.data;
   protected readonly requests = this.facade.requests;

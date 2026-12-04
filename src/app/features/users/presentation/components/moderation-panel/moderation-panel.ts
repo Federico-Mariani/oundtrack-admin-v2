@@ -1,3 +1,5 @@
+import { HistoryTone } from '../user-history-card/history-tone';
+import { UserHistoryCard } from '../user-history-card/user-history-card';
 import {
   afterRenderEffect,
   ChangeDetectionStrategy,
@@ -16,7 +18,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideShield } from '@ng-icons/lucide';
+import { lucideShieldCheck, lucideShieldOff, lucideShield } from '@ng-icons/lucide';
 import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import { Button } from '@shared/ui/button/button';
 import { ModalService } from '@shared/ui/modal/modal.service';
@@ -28,9 +30,9 @@ import { ModerationConfirmation } from '../moderation-confirmation/moderation-co
 @Component({
   selector: 'app-user-moderation-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIcon, Button, TranslocoDirective, UserSectionState],
+  imports: [UserHistoryCard, NgIcon, Button, TranslocoDirective, UserSectionState],
   host: { class: 'block min-w-0' },
-  providers: [provideIcons({ lucideShield })],
+  providers: [provideIcons({ lucideShieldCheck, lucideShieldOff, lucideShield })],
   templateUrl: './moderation-panel.html',
 })
 export class ModerationPanel {
@@ -44,6 +46,7 @@ export class ModerationPanel {
   private before: string | undefined;
   readonly player = input.required<PlayerAccount>();
   private readonly playerId = computed(() => this.player().id);
+  protected readonly historyTone = HistoryTone;
   protected readonly format = inject(LocaleFormatService);
   protected readonly data = this.facade.data.moderation;
   protected readonly request = this.facade.requests.moderation;

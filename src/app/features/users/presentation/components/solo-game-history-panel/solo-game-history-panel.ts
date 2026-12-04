@@ -1,3 +1,6 @@
+import { UserHistoryCard } from '../user-history-card/user-history-card';
+import { provideIcons } from '@ng-icons/core';
+import { lucideGamepad2, lucideCopy } from '@ng-icons/lucide';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,7 +19,8 @@ import { UserSectionState } from '../section-state/section-state';
 @Component({
   selector: 'app-user-solo-game-history-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, Button, UserSectionState],
+  imports: [UserHistoryCard, TranslocoDirective, Button, UserSectionState],
+  providers: [provideIcons({ lucideGamepad2, lucideCopy })],
   templateUrl: './solo-game-history-panel.html',
 })
 export class SoloGameHistoryPanel {

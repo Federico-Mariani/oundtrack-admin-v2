@@ -13,6 +13,7 @@
   @if (columns().length) {
     <app-data-table
       [columns]="columns()"
+      [pinnedEndColumn]="actionsColumn"
       [data]="visiblePage()?.items ?? []"
       [remote]="remote()"
       [getRowId]="rowId"
