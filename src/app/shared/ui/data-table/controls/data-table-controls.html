@@ -11,7 +11,7 @@
   <div
     class="ms-auto flex shrink-0 items-center"
     [class.border-s]="controls() !== null"
-    [class.ps-3]="controls() !== null"
+    [class]="controls() ? 'ps-(--layout-detail)' : ''"
     role="group"
     [attr.aria-label]="t('view')"
   >

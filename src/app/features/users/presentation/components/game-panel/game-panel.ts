@@ -1,3 +1,4 @@
+import { PanelHeading } from '@shared/ui/panel-heading/panel-heading';
 import { PlayerMatchStatistics } from '../player-match-statistics/player-match-statistics';
 import { PlayerProgressionSummary } from '../player-progression-summary/player-progression-summary';
 import { HistoryTone } from '../user-history-card/history-tone';
@@ -5,7 +6,7 @@ import { UserHistoryCard } from '../user-history-card/user-history-card';
 import { Clipboard } from '@angular/cdk/clipboard';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { NgIcon, provideIcons } from '@ng-icons/core';
+import { provideIcons } from '@ng-icons/core';
 import { lucideUsersRound, lucideCopy, lucideGamepad2, lucideTrophy } from '@ng-icons/lucide';
 import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import { NotificationService } from '@app/core/notifications/notification.service';
@@ -22,10 +23,10 @@ const GameKind = { Ranked: 'ranked', Friendly: 'friendly' } as const;
   selector: 'app-user-game-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PanelHeading,
     PlayerMatchStatistics,
     PlayerProgressionSummary,
     UserHistoryCard,
-    NgIcon,
     TranslocoDirective,
     Button,
     UserSectionState,

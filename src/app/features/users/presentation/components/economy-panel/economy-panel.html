@@ -2,9 +2,7 @@
   *transloco="let t; prefix: 'usersSupport.support.economy'"
   class="flex min-w-0 flex-col gap-(--layout-panel)"
 >
-  <div
-    class="grid min-w-0 items-stretch gap-(--layout-panel) xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]"
-  >
+  <div class="grid min-w-0 items-stretch gap-(--layout-panel) xl:grid-cols-2">
     <app-user-section-state
       [request]="requests.economy"
       [hasContent]="!!data.economy()"
@@ -14,14 +12,11 @@
         <section
           class="h-full min-w-0 space-y-(--layout-panel) rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
         >
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 class="flex items-center gap-2 text-base font-semibold">
-                <ng-icon name="lucideWallet" class="shrink-0 text-primary" aria-hidden="true" />
-                {{ t('wallet') }}
-              </h2>
-              <p class="mt-1 text-sm text-muted-foreground">{{ t('walletDescription') }}</p>
-            </div>
+          <app-panel-heading
+            icon="lucideWallet"
+            [title]="t('wallet')"
+            [description]="t('walletDescription')"
+          >
             <app-button
               variant="outline"
               size="sm"
@@ -29,7 +24,7 @@
               [loading]="requests.economy.isLoading()"
               (click)="reloadWallet()"
             />
-          </div>
+          </app-panel-heading>
           <div class="rounded-xl border border-info/20 bg-info/8 p-(--layout-detail)">
             <div class="text-sm text-muted-foreground">{{ t('balance') }}</div>
             <div class="mt-1.5 text-4xl font-semibold tracking-tight tabular-nums wrap-anywhere">
@@ -38,7 +33,7 @@
           </div>
           <p
             role="status"
-            class="rounded-md border px-3 py-2 text-sm font-medium"
+            class="rounded-md border p-(--layout-detail) text-sm font-medium"
             [class]="
               wallet.reconciled
                 ? 'border-success/35 bg-success/10'
@@ -75,13 +70,11 @@
         <section
           class="h-full min-w-0 space-y-(--layout-panel) rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
         >
-          <div>
-            <h2 class="flex items-center gap-2 text-base font-semibold">
-              <ng-icon name="lucidePackage" class="shrink-0 text-primary" aria-hidden="true" />
-              {{ t('inventory') }}
-            </h2>
-            <p class="mt-1 text-sm text-muted-foreground">{{ t('inventoryDescription') }}</p>
-          </div>
+          <app-panel-heading
+            icon="lucidePackage"
+            [title]="t('inventory')"
+            [description]="t('inventoryDescription')"
+          />
           <ul class="grid max-h-80 gap-3 overflow-y-auto px-0.5 pb-0.5">
             @for (item of inventory; track item.itemId) {
               <li class="min-w-0">

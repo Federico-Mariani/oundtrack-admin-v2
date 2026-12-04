@@ -44,6 +44,15 @@ Keep tables for scan-heavy datasets and existing form components for editing. A 
 describe recorded data and have readable labels; do not invent trends or show a chart for
 missing data. Check narrow, medium and wide widths before shipping a bento layout.
 
+## Alignment and visual rhythm
+
+Use the same leading and trailing edges for page headers, controls and content. Align
+titles and descriptions to one text column. Center icons and actions inside their controls
+and use the same height for a filter input and its companion buttons. Use `PanelHeading`
+for peer support-card headings. Give peer cards equal columns when they have the same
+importance; reserve asymmetry for a genuinely featured panel. Keep text start-aligned
+where users read and compare it.
+
 ## Components and visual language
 
 - Reuse the [app UI components](../../src/app/shared/ui). Use `DataTable` and, where filters exist, `ListControls`; keep the same filters available on narrow screens. Reuse the row action menu, language tags and button variants. Wrap new Spartan primitives under `shared/ui` before using them in feature templates.

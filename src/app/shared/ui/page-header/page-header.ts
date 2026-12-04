@@ -5,19 +5,24 @@ import { NgIcon } from '@ng-icons/core';
   selector: 'app-page-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [NgIcon],
-  host: { class: 'block min-w-0' },
+  host: {
+    class:
+      'block min-w-0 rounded-2xl border bg-card bg-linear-to-br from-primary/8 to-card p-(--layout-panel) shadow-sm',
+  },
   template: `
-    <header class="flex flex-wrap items-center justify-between gap-4">
-      <div class="min-w-0 space-y-2">
-        <div class="flex items-center gap-3">
-          <span
-            class="flex size-8 shrink-0 items-center justify-center rounded-md border bg-card text-primary shadow-sm"
-          >
-            <ng-icon [name]="icon()" aria-hidden="true" />
-          </span>
-          <h1 class="text-2xl font-semibold tracking-tight">{{ title() }}</h1>
+    <header class="flex flex-wrap items-center justify-between gap-(--layout-panel)">
+      <div class="flex min-w-0 items-center gap-(--layout-detail)">
+        <span
+          class="flex size-11 shrink-0 items-center justify-center rounded-xl border bg-card text-primary shadow-sm"
+        >
+          <ng-icon [name]="icon()" aria-hidden="true" />
+        </span>
+        <div class="min-w-0 space-y-1">
+          <h1 class="text-2xl font-semibold tracking-tight wrap-anywhere">{{ title() }}</h1>
+          <p class="max-w-prose text-sm leading-relaxed text-muted-foreground">
+            {{ description() }}
+          </p>
         </div>
-        <p class="max-w-prose text-sm text-muted-foreground">{{ description() }}</p>
       </div>
       <ng-content />
     </header>

@@ -50,7 +50,7 @@
               @for (header of headerGroup.headers; track header.id) {
                 <th
                   hlmTh
-                  class="relative h-14 border-b-2 border-border px-5 text-sm font-bold tracking-wide text-foreground data-[pinned-end=true]:sticky data-[pinned-end=true]:end-0 data-[pinned-end=true]:z-10 data-[pinned-end=true]:border-s data-[pinned-end=true]:bg-muted data-[pinned-end=true]:px-3"
+                  class="relative h-14 border-b-2 border-border px-5 first:ps-(--layout-panel) last:pe-(--layout-panel) text-sm font-bold tracking-wide text-foreground data-[pinned-end=true]:sticky data-[pinned-end=true]:end-0 data-[pinned-end=true]:z-10 data-[pinned-end=true]:border-s data-[pinned-end=true]:bg-muted data-[pinned-end=true]:px-3"
                   [attr.colspan]="header.colSpan"
                   [attr.data-pinned-end]="header.column.id === pinnedEndColumn() ? true : null"
                   [attr.scope]="header.colSpan > 1 ? 'colgroup' : 'col'"
@@ -86,7 +86,7 @@
                 @for (column of table.getVisibleLeafColumns(); track column.id) {
                   <td
                     hlmTd
-                    class="px-5 data-[pinned-end=true]:sticky data-[pinned-end=true]:end-0 data-[pinned-end=true]:border-s data-[pinned-end=true]:bg-card data-[pinned-end=true]:px-3"
+                    class="px-5 first:ps-(--layout-panel) last:pe-(--layout-panel) data-[pinned-end=true]:sticky data-[pinned-end=true]:end-0 data-[pinned-end=true]:border-s data-[pinned-end=true]:bg-card data-[pinned-end=true]:px-3"
                     [attr.data-pinned-end]="column.id === pinnedEndColumn() ? true : null"
                     [class.py-2]="density() === 'compact'"
                     [class.py-4]="density() === 'comfortable'"
@@ -102,7 +102,7 @@
                 @for (cell of row.getVisibleCells(); track cell.id) {
                   <td
                     hlmTd
-                    class="overflow-hidden text-ellipsis px-5 tabular-nums data-[pinned-end=true]:sticky data-[pinned-end=true]:end-0 data-[pinned-end=true]:z-1 data-[pinned-end=true]:border-s data-[pinned-end=true]:bg-card data-[pinned-end=true]:px-3"
+                    class="overflow-hidden text-ellipsis px-5 first:ps-(--layout-panel) last:pe-(--layout-panel) tabular-nums data-[pinned-end=true]:sticky data-[pinned-end=true]:end-0 data-[pinned-end=true]:z-1 data-[pinned-end=true]:border-s data-[pinned-end=true]:bg-card data-[pinned-end=true]:px-3"
                     [attr.data-pinned-end]="cell.column.id === pinnedEndColumn() ? true : null"
                     [class.py-2]="density() === 'compact'"
                     [class.py-4]="density() === 'comfortable'"
@@ -126,7 +126,7 @@
                     class="h-56 text-center whitespace-normal"
                     [attr.colspan]="visibleColumnCount()"
                   >
-                    <div role="status" class="flex flex-col items-center gap-2 px-6">
+                    <div role="status" class="flex flex-col items-center gap-2 px-(--layout-panel)">
                       <span class="flex items-center justify-center mb-2 rounded-full bg-muted p-3"
                         ><ng-icon
                           name="lucideSearchX"

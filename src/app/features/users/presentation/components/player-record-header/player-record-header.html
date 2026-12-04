@@ -1,8 +1,8 @@
 <header
   *transloco="let t; prefix: 'usersSupport.support'"
-  class="flex min-w-0 flex-wrap items-end justify-between gap-x-8 gap-y-4 rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
+  class="flex min-w-0 flex-wrap items-center justify-between gap-(--layout-panel) rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
 >
-  <div class="flex min-w-0 max-w-full items-center gap-4">
+  <div class="flex min-w-0 max-w-full items-center gap-(--layout-detail)">
     <div class="flex size-14 shrink-0 items-center justify-center rounded-full border bg-muted/50">
       <app-avatar size="lg" [source]="account()?.avatarUrl ?? null" alt="" />
     </div>

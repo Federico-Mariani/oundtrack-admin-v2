@@ -17,6 +17,7 @@
     "all": "Tutte",
     "createOne": "Creane una"
   },
+  "account": "Menu account",
   "logout": "Esci",
   "navigation": "Navigazione principale",
   "toggleSection": "Apri o chiudi il menu {{section}}",

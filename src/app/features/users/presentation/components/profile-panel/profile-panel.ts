@@ -1,3 +1,4 @@
+import { PanelHeading } from '@shared/ui/panel-heading/panel-heading';
 import { EmailVerificationBadge } from '../email-verification-badge/email-verification-badge';
 import { UsernameEventCard } from '../username-event-card/username-event-card';
 import { Clipboard } from '@angular/cdk/clipboard';
@@ -35,6 +36,7 @@ import { GrantConfirmation } from '../grant-confirmation/grant-confirmation';
   selector: 'app-user-profile-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PanelHeading,
     EmailVerificationBadge,
     UsernameEventCard,
     NgIcon,

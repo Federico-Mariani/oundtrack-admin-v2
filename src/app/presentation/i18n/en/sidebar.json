@@ -17,6 +17,7 @@
     "all": "All",
     "createOne": "Create one"
   },
+  "account": "Account menu",
   "logout": "Log out",
   "navigation": "Main navigation",
   "toggleSection": "Toggle {{section}} menu",

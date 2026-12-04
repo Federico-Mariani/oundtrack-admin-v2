@@ -2,28 +2,13 @@
   *transloco="let t; prefix: 'usersSupport.support.game'"
   class="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-sm"
 >
-  <header class="flex min-w-0 items-start gap-3 border-b p-(--layout-panel)">
-    <span
-      class="flex size-10 shrink-0 items-center justify-center rounded-lg border"
-      [class]="
-        ranked()
-          ? 'border-warning/25 bg-warning/10 text-warning'
-          : 'border-info/25 bg-info/10 text-info'
-      "
-    >
-      <ng-icon
-        [name]="ranked() ? 'lucideTrophy' : 'lucideUsersRound'"
-        class="text-lg"
-        aria-hidden="true"
-      />
-    </span>
-    <div class="min-w-0">
-      <h2 class="text-base font-semibold">{{ t(ranked() ? 'kinds.ranked' : 'kinds.friendly') }}</h2>
-      <p class="mt-0.5 text-sm text-muted-foreground">
-        {{ t(ranked() ? 'rankedDescription' : 'friendlyDescription') }}
-      </p>
-    </div>
-  </header>
+  <app-panel-heading
+    class="border-b p-(--layout-panel)"
+    [icon]="ranked() ? 'lucideTrophy' : 'lucideUsersRound'"
+    [title]="t(ranked() ? 'kinds.ranked' : 'kinds.friendly')"
+    [description]="t(ranked() ? 'rankedDescription' : 'friendlyDescription')"
+    [accent]="ranked() ? 'warning' : 'info'"
+  />
 
   <div class="flex flex-1 flex-col gap-6 p-(--layout-panel)">
     <dl class="grid min-w-0 grid-cols-2 gap-3">

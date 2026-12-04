@@ -1,3 +1,4 @@
+import { PanelHeading } from '@shared/ui/panel-heading/panel-heading';
 import { HistoryTone } from '../user-history-card/history-tone';
 import { UserHistoryCard } from '../user-history-card/user-history-card';
 import {
@@ -41,7 +42,7 @@ import { UserSectionState } from '../section-state/section-state';
 @Component({
   selector: 'app-user-economy-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [UserHistoryCard, NgIcon, TranslocoDirective, Button, UserSectionState],
+  imports: [PanelHeading, UserHistoryCard, NgIcon, TranslocoDirective, Button, UserSectionState],
   providers: [
     provideIcons({
       lucideArrowDownLeft,

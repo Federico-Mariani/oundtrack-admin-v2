@@ -2,13 +2,13 @@
   *transloco="let t; prefix: 'usersSupport.support.moderation'"
   class="h-full min-w-0 space-y-(--layout-panel) rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
 >
-  <header class="space-y-1">
-    <h2 #statusHeading tabindex="-1" class="flex items-center gap-2 text-base font-semibold">
-      <ng-icon name="lucideShield" class="shrink-0 text-primary" aria-hidden="true" />
-      {{ t('title') }}
-    </h2>
-    <p class="text-sm text-muted-foreground">{{ t('description') }}</p>
-  </header>
+  <app-panel-heading
+    icon="lucideShield"
+    [title]="t('title')"
+    [description]="t('description')"
+    #statusHeading
+    [focusable]="true"
+  />
 
   <app-user-section-state [request]="request" [hasContent]="!!data()" (retry)="retry()">
     @if (data(); as review) {

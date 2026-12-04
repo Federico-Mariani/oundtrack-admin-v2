@@ -1,3 +1,4 @@
+import { PanelHeading } from '@shared/ui/panel-heading/panel-heading';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -15,7 +16,7 @@ import type { GameStatistics } from '../../../domain/models/player-game.model';
 @Component({
   selector: 'app-player-match-statistics',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIcon, TranslocoDirective],
+  imports: [PanelHeading, NgIcon, TranslocoDirective],
   providers: [
     provideIcons({
       lucideCircleCheck,

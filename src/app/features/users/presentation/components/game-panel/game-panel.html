@@ -21,13 +21,11 @@
   >
     @if (data.recentMatches(); as matches) {
       <section class="space-y-4 rounded-xl border bg-card p-(--layout-panel)">
-        <div>
-          <h2 class="flex items-center gap-2 text-base font-semibold">
-            <ng-icon name="lucideGamepad2" class="shrink-0 text-primary" aria-hidden="true" />
-            {{ t('recent') }}
-          </h2>
-          <p class="mt-1 text-sm text-muted-foreground">{{ t('recentDescription') }}</p>
-        </div>
+        <app-panel-heading
+          icon="lucideGamepad2"
+          [title]="t('recent')"
+          [description]="t('recentDescription')"
+        />
         <ul class="grid gap-3">
           @for (match of matches.items; track match.id) {
             <li class="min-w-0">

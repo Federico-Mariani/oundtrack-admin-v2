@@ -1,3 +1,4 @@
+import { PanelHeading } from '@shared/ui/panel-heading/panel-heading';
 import { HistoryTone } from '../user-history-card/history-tone';
 import { UserHistoryCard } from '../user-history-card/user-history-card';
 import {
@@ -6,7 +7,6 @@ import {
   Component,
   computed,
   DestroyRef,
-  type ElementRef,
   ViewContainerRef,
   effect,
   inject,
@@ -30,7 +30,7 @@ import { ModerationConfirmation } from '../moderation-confirmation/moderation-co
 @Component({
   selector: 'app-user-moderation-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [UserHistoryCard, NgIcon, Button, TranslocoDirective, UserSectionState],
+  imports: [PanelHeading, UserHistoryCard, NgIcon, Button, TranslocoDirective, UserSectionState],
   host: { class: 'block min-w-0' },
   providers: [provideIcons({ lucideShieldCheck, lucideShieldOff, lucideShield })],
   templateUrl: './moderation-panel.html',
@@ -41,7 +41,7 @@ export class ModerationPanel {
   private readonly modal = inject(ModalService);
   private readonly destroyRef = inject(DestroyRef);
   private dialogOpen = false;
-  private readonly statusHeading = viewChild<ElementRef<HTMLHeadingElement>>('statusHeading');
+  private readonly statusHeading = viewChild<PanelHeading>('statusHeading');
   private readonly focusStatus = signal(false);
   private before: string | undefined;
   readonly player = input.required<PlayerAccount>();
@@ -54,7 +54,7 @@ export class ModerationPanel {
   constructor() {
     afterRenderEffect(() => {
       if (!this.focusStatus() || this.request.isLoading()) return;
-      this.statusHeading()?.nativeElement.focus();
+      this.statusHeading()?.focus();
       this.focusStatus.set(false);
     });
     effect((onCleanup) => {

@@ -1,3 +1,4 @@
+import { PanelHeading } from '@shared/ui/panel-heading/panel-heading';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -8,7 +9,7 @@ import type { PlayerProfile } from '../../../domain/models/player-profile.model'
 @Component({
   selector: 'app-player-lives-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgIcon, TranslocoDirective],
+  imports: [PanelHeading, NgIcon, TranslocoDirective],
   providers: [provideIcons({ lucideClock3, lucideHeart, lucideHeartPulse, lucideRepeat2 })],
   host: { class: 'block min-w-0' },
   templateUrl: './player-lives-panel.html',
