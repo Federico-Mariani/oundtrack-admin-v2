@@ -2,9 +2,12 @@
   *transloco="let t; prefix: translationPrefix()"
   [formRoot]="controller.form"
   [attr.aria-busy]="busy()"
-  class="space-y-6"
+  class="grid min-w-0 gap-4 sm:gap-6"
 >
-  <fieldset [disabled]="busy()" class="space-y-5">
+  <fieldset
+    [disabled]="busy()"
+    class="grid min-w-0 gap-4 rounded-2xl border bg-card p-4 sm:gap-5 sm:p-5"
+  >
     <app-text-input [formField]="controller.form.title" [label]="t('fields.title')" />
     <app-number-input
       [formField]="controller.form.year"

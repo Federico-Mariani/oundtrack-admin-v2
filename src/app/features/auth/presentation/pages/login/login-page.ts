@@ -8,13 +8,14 @@ import {
   untracked,
   type InputSignal,
 } from '@angular/core';
+import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthFacade } from '../../../application/state/facades/auth.facade';
 import { AuthNavigationService } from '../../routing/auth-navigation.service';
 import { LoginForm } from '../../components/login-form/login-form';
 
 @Component({
   selector: 'app-login-page',
-  imports: [LoginForm],
+  imports: [LoginForm, TranslocoDirective],
   templateUrl: './login-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

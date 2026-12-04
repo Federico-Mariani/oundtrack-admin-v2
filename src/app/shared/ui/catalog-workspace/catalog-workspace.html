@@ -1,0 +1,9 @@
+<app-page-header
+  class="rounded-2xl border bg-card bg-linear-to-br from-primary/8 to-card p-5 shadow-sm sm:p-7"
+  [title]="title()"
+  [description]="description()"
+  [icon]="icon()"
+>
+  <ng-content select="[catalogAction]" />
+</app-page-header>
+<ng-content />

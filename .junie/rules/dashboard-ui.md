@@ -13,6 +13,20 @@ Every new or changed Admin page, dialog and control must look and behave like th
 
 These values describe the reference layouts. Give each gutter one owner: when a container supplies padding, its children should not add a second inset. Preserve equal side padding and a visible bottom inset when a card expands. Prefer a heading and a list to nested cards or extra dividers. If a different layout solves a specific usability problem, explain the reason in the PR and extend the shared component when the pattern recurs.
 
+## Bento dashboards
+
+Use a bento layout for new or substantially revised dashboard overviews and record summaries.
+The dashboard shell provides an unframed scrolling canvas and page gutters, not a bordered
+container around the whole page. Use independent cards with responsive column spans and clear
+separation between topics. Put the key value or next action first; group related secondary
+information with typography and spacing before adding a divider or another surface.
+
+Use the existing cards, buttons, tabs, badges and semantic color tokens. Color should mark a
+meaningful difference (status, series or action) and never be the only way to distinguish it.
+Keep tables for scan-heavy datasets and existing form components for editing. A chart should
+describe recorded data and have readable labels; do not invent trends or show a chart for
+missing data. Check narrow, medium and wide widths before shipping a bento layout.
+
 ## Components and visual language
 
 - Reuse the [app UI components](../../src/app/shared/ui). Use `DataTable` and, where filters exist, `ListControls`; keep the same filters available on narrow screens. Reuse the row action menu, language tags and button variants. Wrap new Spartan primitives under `shared/ui` before using them in feature templates.

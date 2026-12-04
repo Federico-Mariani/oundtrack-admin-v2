@@ -1,0 +1,28 @@
+{
+  "title": "Panoramica",
+  "description": "Accedi alle aree di gestione di Oundtrack.",
+  "support": {
+    "title": "Supporto giocatori",
+    "description": "Trova un utente, controlla attività e transazioni o gestisci l’accesso all’account."
+  },
+  "consumables": {
+    "title": "Consumabili",
+    "description": "Gestisci il catalogo, le offerte e le timeline degli effetti."
+  },
+  "movies": {
+    "title": "Film",
+    "description": "Organizza film, colonne sonore e indizi."
+  },
+  "series": {
+    "title": "Serie TV",
+    "description": "Gestisci serie, colonne sonore e indizi."
+  },
+  "avatars": {
+    "title": "Avatar",
+    "description": "Carica e organizza le immagini profilo."
+  },
+  "categories": {
+    "title": "Categorie di gioco",
+    "description": "Gestisci le categorie e le relative lingue."
+  }
+}

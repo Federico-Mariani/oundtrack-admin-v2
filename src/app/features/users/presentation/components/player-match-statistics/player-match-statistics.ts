@@ -41,8 +41,17 @@ export class PlayerMatchStatistics {
     const { reliable, totals } = this.statistics();
     return reliable && totals.accuracy !== null ? this.percent().format(totals.accuracy) : null;
   });
-  protected readonly hasOutcomes = computed(() => {
+  protected readonly outcomeChart = computed(() => {
     const { wins, draws, losses } = this.totals();
-    return wins + draws + losses > 0;
+    const total = wins + draws + losses;
+    if (
+      total <= 0 ||
+      ![wins, draws, losses, total].every((value) => Number.isFinite(value) && value >= 0)
+    ) {
+      return null;
+    }
+    const winsShare = (wins / total) * 100;
+    const drawsShare = (draws / total) * 100;
+    return { total, wins: winsShare, draws: drawsShare, losses: (losses / total) * 100 };
   });
 }

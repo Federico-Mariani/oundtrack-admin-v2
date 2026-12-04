@@ -20,6 +20,7 @@ import { ModalFrame } from '@shared/ui/modal/modal-frame';
 import { Button } from '@shared/ui/button/button';
 import { TextInput } from '@shared/ui/text-input/text-input';
 import { ImageUploadField } from '@shared/ui/image-upload-field/image-upload-field';
+import { FormSection } from '@shared/ui/form-section/form-section';
 import { UploadProgress } from '@shared/ui/upload-progress/upload-progress';
 import type { ModalContent } from '@shared/ui/modal/modal-content';
 import type { CategoryEditorParams } from './category-editor-params';
@@ -27,7 +28,15 @@ import { RequestErrorCode } from '@shared/state/request/request-error';
 @Component({
   selector: 'app-category-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, ModalFrame, Button, TextInput, ImageUploadField, UploadProgress],
+  imports: [
+    TranslocoDirective,
+    ModalFrame,
+    Button,
+    TextInput,
+    ImageUploadField,
+    UploadProgress,
+    FormSection,
+  ],
   providers: [
     ImageSelection,
     provideTranslocoScope({ scope: 'gameCategories', loader: gameCategoriesTranslationsLoader }),

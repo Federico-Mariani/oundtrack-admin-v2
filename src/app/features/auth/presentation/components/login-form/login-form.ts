@@ -27,7 +27,7 @@ import type { LoginFormModel } from '../../models/login-form.model';
     TranslocoDirective,
     Button,
   ],
-  host: { class: 'w-full sm:max-w-md' },
+  host: { class: 'block h-full min-w-0 w-full' },
 })
 export class LoginForm {
   private readonly authFacade = inject(AuthFacade);

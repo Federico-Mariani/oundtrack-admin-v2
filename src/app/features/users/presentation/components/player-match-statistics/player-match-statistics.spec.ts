@@ -31,7 +31,7 @@ async function render(statistics: GameStatistics, ranked: boolean) {
 }
 
 describe(PlayerMatchStatistics.name, () => {
-  it('distinguishes a genuine zero accuracy and uses the outcome counts to size the bar', async () => {
+  it('distinguishes a genuine zero accuracy and uses the outcome counts to size the ring', async () => {
     const host = await render(
       {
         reliable: true,
@@ -50,16 +50,18 @@ describe(PlayerMatchStatistics.name, () => {
     );
     expect(host.querySelector('h2')?.textContent.trim()).toBe('Ranked');
     const distribution = host.querySelector('[data-slot="outcome-distribution"]');
-    expect(distribution?.getAttribute('aria-hidden')).toBe('true');
+    expect(distribution?.closest('[aria-hidden="true"]')).not.toBeNull();
     expect(
-      [...host.querySelectorAll<HTMLElement>('[data-slot="outcome-distribution"] span')].map(
-        (element) => element.style.flexGrow,
-      ),
-    ).toEqual(['3', '0', '2']);
+      distribution?.querySelector('[data-outcome="wins"]')?.getAttribute('stroke-dasharray'),
+    ).toBe('60 100');
+    expect(distribution?.querySelector('[data-outcome="draws"]')).toBeNull();
+    expect(
+      distribution?.querySelector('[data-outcome="losses"]')?.getAttribute('stroke-dashoffset'),
+    ).toBe('-60');
     expect(host.textContent).toContain('0%');
   });
 
-  it('omits the bar for no results and does not present unavailable accuracy as zero', async () => {
+  it('omits the ring for no results and does not present unavailable accuracy as zero', async () => {
     const host = await render(
       {
         reliable: false,

@@ -4,5 +4,7 @@
   "actions": {
     "submit": "Login",
     "reset": "Reset"
-  }
+  },
+  "workspace": "Admin dashboard",
+  "workspaceDescription": "Manage content, the economy, and player support from one workspace."
 }

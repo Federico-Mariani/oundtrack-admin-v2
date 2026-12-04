@@ -1,6 +1,6 @@
 <section
   *transloco="let t; prefix: 'usersSupport.support.profile'"
-  class="h-full min-w-0 space-y-4 rounded-xl border bg-card p-5 sm:p-6"
+  class="h-full min-w-0 space-y-5 rounded-2xl border bg-card p-5 shadow-sm sm:p-7"
 >
   <div>
     <h2 class="flex items-center gap-2 text-base font-semibold">
@@ -10,9 +10,9 @@
     <p class="mt-1 text-sm text-muted-foreground">{{ t('livesDescription') }}</p>
   </div>
   @if (lives(); as snapshot) {
-    <div class="flex items-center gap-4 rounded-lg border border-primary/15 bg-primary/5 px-4 py-3">
+    <div class="flex items-center gap-4 rounded-lg border border-info/20 bg-info/8 px-4 py-3">
       <span
-        class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary"
+        class="flex size-10 shrink-0 items-center justify-center rounded-full bg-info/10 text-info"
       >
         <ng-icon name="lucideHeart" class="text-xl" aria-hidden="true" />
       </span>
@@ -23,22 +23,22 @@
         </dd>
       </dl>
     </div>
-    <dl class="divide-y rounded-lg border px-4 text-sm">
-      <div class="py-2.5">
+    <dl class="divide-y text-sm">
+      <div class="py-3">
         <dt class="flex items-center gap-2 text-muted-foreground">
           <ng-icon name="lucideRepeat2" class="shrink-0" aria-hidden="true" />
           {{ t('livesMaximum') }}
         </dt>
-        <dd class="mt-1 pl-6 font-medium tabular-nums">
+        <dd class="mt-1.5 pl-6 font-medium tabular-nums">
           {{ format.integer(snapshot.maxRegeneratingLives) }}
         </dd>
       </div>
-      <div class="py-2.5">
+      <div class="py-3">
         <dt class="flex items-center gap-2 text-muted-foreground">
           <ng-icon name="lucideClock3" class="shrink-0" aria-hidden="true" />
           {{ t('nextLife') }}
         </dt>
-        <dd class="mt-1 pl-6 font-medium tabular-nums">
+        <dd class="mt-1.5 pl-6 font-medium tabular-nums">
           {{
             snapshot.nextLifeAt !== null
               ? format.timestamp(snapshot.nextLifeAt)

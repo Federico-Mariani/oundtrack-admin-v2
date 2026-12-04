@@ -1,12 +1,12 @@
 <div *transloco="let t; prefix: 'usersSupport.support.economy'" class="flex min-w-0 flex-col gap-6">
-  <div class="grid min-w-0 items-stretch gap-6 lg:grid-cols-2">
+  <div class="grid min-w-0 items-stretch gap-6 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
     <app-user-section-state
       [request]="requests.economy"
       [hasContent]="!!data.economy()"
       (retry)="reloadWallet()"
     >
       @if (data.economy(); as wallet) {
-        <section class="h-full space-y-4 rounded-xl border bg-card p-4 sm:p-6">
+        <section class="h-full min-w-0 space-y-5 rounded-2xl border bg-card p-5 shadow-sm sm:p-7">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 class="flex items-center gap-2 text-base font-semibold">
@@ -23,9 +23,9 @@
               (click)="reloadWallet()"
             />
           </div>
-          <div class="rounded-lg bg-muted/50 p-4">
+          <div class="rounded-xl border border-info/20 bg-info/8 p-4 sm:p-5">
             <div class="text-sm text-muted-foreground">{{ t('balance') }}</div>
-            <div class="text-3xl font-semibold tabular-nums">
+            <div class="mt-1.5 text-4xl font-semibold tracking-tight tabular-nums wrap-anywhere">
               {{ format.integer(wallet.balance) }}
             </div>
           </div>
@@ -40,7 +40,9 @@
           >
             {{ t(wallet.reconciled ? 'consistent' : 'mismatch') }}
           </p>
-          <dl class="grid grid-cols-2 gap-4 text-sm">
+          <dl
+            class="grid min-w-0 gap-4 rounded-xl border bg-background/70 p-4 text-sm sm:grid-cols-2 sm:gap-6"
+          >
             <div>
               <dt class="text-muted-foreground">{{ t('latest') }}</dt>
               <dd class="font-medium tabular-nums">
@@ -63,7 +65,7 @@
       (retry)="reloadInventory()"
     >
       @if (data.inventory(); as inventory) {
-        <section class="h-full space-y-4 rounded-xl border bg-card p-4 sm:p-6">
+        <section class="h-full min-w-0 space-y-5 rounded-2xl border bg-card p-5 shadow-sm sm:p-7">
           <div>
             <h2 class="flex items-center gap-2 text-base font-semibold">
               <ng-icon name="lucidePackage" class="shrink-0 text-primary" aria-hidden="true" />

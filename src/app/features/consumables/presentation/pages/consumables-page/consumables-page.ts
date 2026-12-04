@@ -1,4 +1,4 @@
-import { PageHeader } from '@shared/ui/page-header/page-header';
+import { CatalogWorkspace } from '@shared/ui/catalog-workspace/catalog-workspace';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -21,7 +21,7 @@ import { ConsumablesTable } from '../../components/consumables-table/consumables
 @Component({
   selector: 'app-consumables-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeader, TranslocoDirective, Button, ConsumablesTable],
+  imports: [CatalogWorkspace, TranslocoDirective, Button, ConsumablesTable],
   providers: [provideIcons({ lucidePackage, lucidePlus })],
   templateUrl: './consumables-page.html',
 })

@@ -1,11 +1,15 @@
-<div *transloco="let t; prefix: 'consumables.catalog'" class="flex min-w-0 flex-col gap-6">
-  <app-page-header icon="lucidePackage" [title]="t('title')" [description]="t('description')">
-    <app-button
-      icon="lucidePlus"
-      [text]="t('titles.create')"
-      (click)="manage({ mode: modes.Create })"
-    />
-  </app-page-header>
+<app-catalog-workspace
+  *transloco="let t; prefix: 'consumables.catalog'"
+  icon="lucidePackage"
+  [title]="t('title')"
+  [description]="t('description')"
+>
+  <app-button
+    catalogAction
+    icon="lucidePlus"
+    [text]="t('titles.create')"
+    (click)="manage({ mode: modes.Create })"
+  />
   <app-consumables-table
     [items]="facade.data.items()"
     [error]="
@@ -16,4 +20,4 @@
     (manage)="manage($event)"
     (retry)="reload()"
   />
-</div>
+</app-catalog-workspace>

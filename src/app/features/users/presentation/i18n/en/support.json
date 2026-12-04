@@ -122,7 +122,9 @@
     "outcomes": "Match outcomes",
     "won": "Won",
     "drawn": "Drawn",
-    "lost": "Lost"
+    "lost": "Lost",
+    "noOutcomes": "No recorded outcomes to compare yet.",
+    "outcomeCount": "Total outcomes"
   },
   "economy": {
     "title": "Coins and consumables",

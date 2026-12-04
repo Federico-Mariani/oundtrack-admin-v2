@@ -4,5 +4,7 @@
   "actions": {
     "submit": "Accedi",
     "reset": "Reimposta"
-  }
+  },
+  "workspace": "Dashboard amministrativa",
+  "workspaceDescription": "Gestisci i contenuti, l’economia e il supporto ai giocatori da un unico spazio."
 }

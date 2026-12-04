@@ -1,48 +1,56 @@
 <section
   *transloco="let t; prefix: 'usersSupport.support.game'"
-  class="min-w-0 space-y-4 rounded-xl border bg-card bg-linear-to-br from-info/12 via-card to-card p-5 shadow-sm sm:p-6"
+  class="grid min-w-0 gap-6 rounded-2xl border bg-card p-5 shadow-sm sm:p-7 xl:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] xl:gap-8"
 >
-  <div>
-    <h2 class="flex items-center gap-2 text-base font-semibold">
-      <ng-icon name="lucideTrendingUp" class="shrink-0 text-info" aria-hidden="true" />
-      {{ t('progressionTitle') }}
-    </h2>
-    <p class="mt-1 text-sm text-muted-foreground">{{ t('progressionDescription') }}</p>
-  </div>
-  <div class="grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,1fr)]">
-    <div
-      class="flex min-w-0 flex-wrap items-center gap-3 rounded-xl border border-info/25 bg-info/10 p-4"
-    >
+  <div class="min-w-0 space-y-5">
+    <div>
+      <h2 class="flex items-center gap-2 text-base font-semibold">
+        <ng-icon name="lucideTrendingUp" class="shrink-0 text-info" aria-hidden="true" />
+        {{ t('progressionTitle') }}
+      </h2>
+      <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
+        {{ t('progressionDescription') }}
+      </p>
+    </div>
+    <div class="flex min-w-0 items-center gap-4">
       <span
-        class="flex size-11 shrink-0 items-center justify-center rounded-full border border-info/30 bg-info/10 text-info"
+        class="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-info/25 bg-info/10 text-info sm:size-16"
       >
-        <ng-icon name="lucideLayers" class="text-xl" aria-hidden="true" />
+        <ng-icon name="lucideLayers" class="text-2xl" aria-hidden="true" />
       </span>
-      <dl class="min-w-0">
-        <dt class="text-xs font-medium text-muted-foreground">{{ t('level') }}</dt>
-        <dd class="break-words text-3xl leading-tight font-semibold tracking-tight tabular-nums">
+      <dl class="min-w-0 space-y-1">
+        <dt class="text-sm text-muted-foreground">{{ t('level') }}</dt>
+        <dd
+          class="text-4xl leading-none font-semibold tracking-tight tabular-nums wrap-anywhere sm:text-5xl"
+        >
           {{ format.integer(overview().progression.level) }}
         </dd>
-        <dd class="text-xs text-muted-foreground">
+        <dd class="pt-1 text-xs text-muted-foreground">
           {{ t('levelCap', { max: format.integer(overview().progression.maximumLevel) }) }}
         </dd>
       </dl>
     </div>
-    <dl class="min-w-0 space-y-2 rounded-xl border bg-background/70 p-4">
+  </div>
+  <div
+    class="grid min-w-0 gap-5 rounded-xl border bg-background/70 p-4 min-[440px]:grid-cols-2 min-[440px]:gap-4 sm:p-6 xl:grid-cols-1 xl:content-center"
+  >
+    <dl class="min-w-0 space-y-1.5">
       <dt class="flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <ng-icon name="lucideZap" class="shrink-0 text-info" aria-hidden="true" />
         {{ t('xp') }}
       </dt>
-      <dd class="text-2xl font-semibold tracking-tight tabular-nums wrap-anywhere">
+      <dd class="text-xl font-semibold tracking-tight tabular-nums wrap-anywhere">
         {{ format.integer(overview().progression.totalXp) }}
       </dd>
     </dl>
-    <dl class="min-w-0 space-y-2 rounded-xl border bg-background/70 p-4">
+    <dl
+      class="min-w-0 space-y-1.5 border-t pt-4 min-[440px]:border-t-0 min-[440px]:border-s min-[440px]:pt-0 min-[440px]:ps-4 xl:border-s-0 xl:border-t xl:pt-4 xl:ps-0"
+    >
       <dt class="flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <ng-icon name="lucideTrophy" class="shrink-0 text-warning" aria-hidden="true" />
         {{ t('score') }}
       </dt>
-      <dd class="text-2xl font-semibold tracking-tight tabular-nums wrap-anywhere">
+      <dd class="text-xl font-semibold tracking-tight tabular-nums wrap-anywhere">
         {{ format.integer(overview().ranked.totals.totalScore) }}
       </dd>
     </dl>

@@ -1,4 +1,4 @@
-import { PageHeader } from '@shared/ui/page-header/page-header';
+import { CatalogWorkspace } from '@shared/ui/catalog-workspace/catalog-workspace';
 import { CategoryEditor } from '../../components/category-editor/category-editor';
 import { ModalService } from '@shared/ui/modal/modal.service';
 import { Button } from '@shared/ui/button/button';
@@ -14,7 +14,7 @@ import { GameCategoriesTable } from '../../components/game-categories-table/game
   selector: 'app-game-categories-page',
   templateUrl: './game-categories-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeader, TranslocoDirective, GameCategoriesTable, Button],
+  imports: [CatalogWorkspace, TranslocoDirective, GameCategoriesTable, Button],
   providers: [provideIcons({ lucideTags, lucidePlus })],
 })
 export class GameCategoriesPage {

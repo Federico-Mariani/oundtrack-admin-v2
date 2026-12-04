@@ -1,5 +1,9 @@
-<div *transloco="let t; prefix: 'usersSupport.support'" class="flex min-w-0 flex-col gap-6">
-  <app-page-header icon="lucideUsers" [title]="t('title')" [description]="t('description')" />
+<app-catalog-workspace
+  *transloco="let t; prefix: 'usersSupport.support'"
+  icon="lucideUsers"
+  [title]="t('title')"
+  [description]="t('description')"
+>
   <ng-template #controls>
     <app-list-controls
       [search]="form.search"
@@ -28,7 +32,7 @@
     @if (!changesPending() && (cursors().length > 1 || visiblePage()?.nextCursor)) {
       <nav
         [attr.aria-label]="t('pagination')"
-        class="flex flex-wrap items-center justify-between gap-3"
+        class="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4 shadow-sm"
       >
         <p aria-live="polite" class="text-sm text-muted-foreground">
           {{ t('page', { page: cursors().length }) }}
@@ -52,4 +56,4 @@
       </nav>
     }
   }
-</div>
+</app-catalog-workspace>

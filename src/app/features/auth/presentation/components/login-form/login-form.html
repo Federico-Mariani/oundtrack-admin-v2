@@ -1,6 +1,6 @@
-<hlm-card *transloco="let translator; prefix: i18nScope">
+<hlm-card class="h-full rounded-2xl" *transloco="let translator; prefix: i18nScope">
   <hlm-card-header>
-    <h3 hlmCardTitle>{{ translator('components.loginForm.title') }}</h3>
+    <h2 hlmCardTitle>{{ translator('components.loginForm.title') }}</h2>
     <p hlmCardDescription>{{ translator('components.loginForm.description') }}</p>
   </hlm-card-header>
   <div hlmCardContent>
@@ -12,8 +12,9 @@
     </form>
   </div>
   <hlm-card-footer>
-    <hlm-field>
+    <hlm-field class="grid w-full grid-cols-2 gap-3">
       <app-button
+        buttonClass="w-full"
         [loading]="busy()"
         [text]="translator('components.loginForm.actions.submit')"
         [disabled]="!canSubmit() || busy()"
@@ -24,6 +25,7 @@
         (click)="reset()"
         [text]="translator('components.loginForm.actions.reset')"
         [disabled]="!canSubmit() || busy()"
+        buttonClass="w-full"
         variant="outline"
       />
     </hlm-field>

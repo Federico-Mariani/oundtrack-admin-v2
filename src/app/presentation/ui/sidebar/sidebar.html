@@ -1,13 +1,19 @@
 <div hlmSidebarWrapper class="h-dvh min-h-0 overflow-hidden">
-  <hlm-sidebar collapsible="icon" *transloco="let t">
+  <hlm-sidebar variant="floating" collapsible="icon" *transloco="let t">
     <div hlmSidebarHeader>
       <ul hlmSidebarMenu>
         <li hlmSidebarMenuItem>
-          <div class="flex items-center gap-2 overflow-hidden rounded-md p-2">
-            <img class="w-8 h-8" src="assets/images/logo.png" alt="Oundtrack logo" />
+          <div class="flex min-w-0 items-center gap-3 overflow-hidden rounded-xl p-2">
+            <img
+              class="size-8 shrink-0 rounded-lg border border-sidebar-border object-contain"
+              src="assets/images/logo.png"
+              alt=""
+            />
             <div class="grid flex-1 text-start text-sm leading-tight">
               <span class="truncate font-medium">{{ t('sidebar.menu.title') }}</span>
-              <span class="truncate text-xs">{{ t('sidebar.menu.subTitle') }}</span>
+              <span class="truncate text-xs text-muted-foreground">{{
+                t('sidebar.menu.subTitle')
+              }}</span>
             </div>
           </div>
         </li>
@@ -21,6 +27,7 @@
         <li hlmSidebarMenuItem>
           <button
             hlmSidebarMenuButton
+            class="rounded-xl border border-sidebar-border bg-sidebar-accent/40"
             size="lg"
             align="end"
             side="right"
@@ -28,14 +35,14 @@
             [disabled]="loggingOut()"
             [attr.aria-busy]="loggingOut()"
           >
-            @if (user()?.avatar) {
-              <app-avatar [alt]="'avatar'" [source]="user()!.avatar!" />
+            @if (user(); as operator) {
+              <app-avatar alt="" [source]="operator.avatar ?? null" />
             }
             <div class="grid flex-1 text-start text-sm leading-tight">
               <span class="truncate font-medium"
                 >{{ user()?.firstName }} {{ user()?.lastName }}</span
               >
-              <span class="truncate text-xs">{{ user()?.email }}</span>
+              <span class="truncate text-xs text-muted-foreground">{{ user()?.email }}</span>
             </div>
             @if (loggingOut()) {
               <hlm-spinner />
@@ -54,7 +61,7 @@
                     <span class="truncate font-medium"
                       >{{ user()?.firstName }} {{ user()?.lastName }}</span
                     >
-                    <span class="truncate text-xs">{{ user()?.email }}</span>
+                    <span class="truncate text-xs text-muted-foreground">{{ user()?.email }}</span>
                   </div>
                 </button>
               </hlm-dropdown-menu-group>

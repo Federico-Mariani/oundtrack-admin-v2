@@ -1,10 +1,17 @@
-<div *transloco="let t; prefix: 'dataTable'" class="flex min-w-0 items-center gap-4 sm:gap-4">
-  <ng-container [ngTemplateOutlet]="controls()" />
+<div
+  *transloco="let t; prefix: 'dataTable'"
+  class="flex min-w-0 items-center gap-3 rounded-xl border bg-card p-3 shadow-sm sm:gap-4 sm:px-5 sm:py-4"
+>
+  @if (controls(); as filters) {
+    <div class="min-w-0 flex-1">
+      <ng-container [ngTemplateOutlet]="filters" />
+    </div>
+  }
 
   <div
-    class="flex shrink-0 items-center"
+    class="ms-auto flex shrink-0 items-center"
     [class.border-s]="controls() !== null"
-    [class.ps-4]="controls() !== null"
+    [class.ps-3]="controls() !== null"
     role="group"
     [attr.aria-label]="t('view')"
   >

@@ -14,7 +14,7 @@
   @if (errorMessage(); as message) {
     <div
       role="alert"
-      class="flex flex-wrap items-center justify-between gap-3 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm text-destructive"
     >
       <span>{{ message }}</span>
       <app-button
@@ -119,13 +119,13 @@
                 }
               </tr>
             } @empty {
-              <tr hlmTr class="hover:bg-transparent">
-                <td
-                  hlmTd
-                  class="h-56 text-center whitespace-normal"
-                  [attr.colspan]="visibleColumnCount()"
-                >
-                  @if (!errorMessage()) {
+              @if (!errorMessage()) {
+                <tr hlmTr class="hover:bg-transparent">
+                  <td
+                    hlmTd
+                    class="h-56 text-center whitespace-normal"
+                    [attr.colspan]="visibleColumnCount()"
+                  >
                     <div role="status" class="flex flex-col items-center gap-2 px-6">
                       <span class="flex items-center justify-center mb-2 rounded-full bg-muted p-3"
                         ><ng-icon
@@ -147,9 +147,9 @@
                         />
                       }
                     </div>
-                  }
-                </td>
-              </tr>
+                  </td>
+                </tr>
+              }
             }
           }
         </tbody>

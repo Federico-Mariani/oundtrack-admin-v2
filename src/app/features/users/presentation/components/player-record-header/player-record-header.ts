@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideArrowLeft, lucideIdCard } from '@ng-icons/lucide';
+import { lucideArrowLeft } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { Avatar } from '@shared/ui/avatar/avatar';
 import { EmailVerificationBadge } from '../email-verification-badge/email-verification-badge';
@@ -13,7 +13,7 @@ import { USERS_NAVIGATION } from '../../routing/users.navigation';
   selector: 'app-player-record-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Avatar, HlmButton, NgIcon, RouterLink, TranslocoDirective, EmailVerificationBadge],
-  providers: [provideIcons({ lucideArrowLeft, lucideIdCard })],
+  providers: [provideIcons({ lucideArrowLeft })],
   host: { class: 'block min-w-0' },
   templateUrl: './player-record-header.html',
 })

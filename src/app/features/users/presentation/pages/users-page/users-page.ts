@@ -12,7 +12,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { provideIcons } from '@ng-icons/core';
 import { lucideUsers } from '@ng-icons/lucide';
 import { debounceTime, distinctUntilChanged } from 'rxjs';
-import { PageHeader } from '@shared/ui/page-header/page-header';
+import { CatalogWorkspace } from '@shared/ui/catalog-workspace/catalog-workspace';
 import { DataTable } from '@shared/ui/data-table/data-table';
 import { ListControls } from '@shared/ui/list-controls/list-controls';
 import type { ListFilterField } from '@shared/ui/list-filters/list-filter-field';
@@ -32,7 +32,7 @@ import type { UsersTableLabels } from './users-table-labels';
 @Component({
   selector: 'app-users-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeader, DataTable, ListControls, Button, TranslocoDirective],
+  imports: [CatalogWorkspace, DataTable, ListControls, Button, TranslocoDirective],
   providers: [provideIcons({ lucideUsers })],
   templateUrl: './users-page.html',
 })

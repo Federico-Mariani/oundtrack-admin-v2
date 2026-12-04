@@ -3,10 +3,10 @@
   novalidate
   (submit)="submit($event)"
   [attr.aria-busy]="busy()"
-  class="grid min-w-0 gap-5"
+  class="grid min-w-0 gap-6"
 >
   <app-tabs
-    [comfortable]="true"
+    [separatePanels]="true"
     [label]="t('sections.label')"
     [value]="section()"
     (valueChange)="changeSection($event)"
@@ -18,12 +18,16 @@
     >
       <div [attr.data-editor-section]="sections.Languages">
         <h3 data-offer-step-heading tabindex="-1" class="sr-only">{{ t('sections.languages') }}</h3>
-        <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-9">
+        <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-5">
           <p class="max-w-prose text-sm leading-relaxed text-muted-foreground">
             {{ t('playerCopyHelp') }}
           </p>
-          <div class="grid min-w-0 gap-9 lg:grid-cols-2">
-            <app-form-section [title]="t('english')" [description]="t('englishHelp')">
+          <div class="grid min-w-0 items-start gap-5 lg:grid-cols-2">
+            <app-form-section
+              class="rounded-2xl border bg-card p-4 shadow-sm sm:p-6"
+              [title]="t('english')"
+              [description]="t('englishHelp')"
+            >
               <app-text-input
                 [comfortable]="true"
                 [formField]="fields.englishName"
@@ -37,7 +41,11 @@
                 [messages]="messages('englishDescription', 'translations.0.description')"
               />
             </app-form-section>
-            <app-form-section [title]="t('italian')" [description]="t('italianHelp')">
+            <app-form-section
+              class="rounded-2xl border bg-card p-4 shadow-sm sm:p-6"
+              [title]="t('italian')"
+              [description]="t('italianHelp')"
+            >
               <app-text-input
                 [comfortable]="true"
                 [formField]="fields.italianName"
@@ -53,8 +61,10 @@
             </app-form-section>
           </div>
           @if (artwork(); as image) {
-            <div class="space-y-3">
-              <p class="text-sm text-muted-foreground">{{ t('workflow.imageHelp') }}</p>
+            <section class="space-y-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
+              <p class="max-w-prose text-sm leading-relaxed text-muted-foreground">
+                {{ t('workflow.imageHelp') }}
+              </p>
               <app-image-upload-field
                 translationPrefix="consumables.icon"
                 previewClass="mx-auto aspect-square size-32 rounded-md bg-muted"
@@ -72,7 +82,7 @@
                   (click)="image.remove()"
                 />
               }
-            </div>
+            </section>
           }
         </fieldset>
       </div>
@@ -84,9 +94,16 @@
     >
       <div [attr.data-editor-section]="sections.Offer">
         <h3 data-offer-step-heading tabindex="-1" class="sr-only">{{ t('sections.offer') }}</h3>
-        <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-9">
+        <fieldset
+          [disabled]="busy() || blocked()"
+          class="grid min-w-0 items-start gap-5 md:grid-cols-2 xl:grid-cols-12"
+        >
           @if (!item()) {
-            <app-form-section [title]="t('identity')" [description]="t('identityHelp')">
+            <app-form-section
+              class="rounded-2xl border bg-card p-4 shadow-sm sm:p-6 md:col-span-2 xl:col-span-12"
+              [title]="t('identity')"
+              [description]="t('identityHelp')"
+            >
               <app-text-input
                 [comfortable]="true"
                 [formField]="fields.code"
@@ -97,7 +114,11 @@
               />
             </app-form-section>
           }
-          <app-form-section [title]="t('offer')" [description]="t('offerHelp')">
+          <app-form-section
+            class="rounded-2xl border bg-card p-4 shadow-sm sm:p-6 xl:col-span-7"
+            [title]="t('offer')"
+            [description]="t('offerHelp')"
+          >
             <div class="grid gap-x-6 gap-y-5 sm:grid-cols-2">
               <app-number-input
                 [comfortable]="true"
@@ -133,7 +154,11 @@
               />
             </div>
           </app-form-section>
-          <app-form-section [title]="t('workflow.rules')" [description]="t('workflow.rulesHelp')">
+          <app-form-section
+            class="rounded-2xl border bg-card p-4 shadow-sm sm:p-6 xl:col-span-5"
+            [title]="t('workflow.rules')"
+            [description]="t('workflow.rulesHelp')"
+          >
             <div class="grid gap-x-6 gap-y-5 sm:grid-cols-2">
               <app-effect-program-field
                 [root]="definitions().schema"
@@ -156,6 +181,7 @@
             </div>
           </app-form-section>
           <app-form-section
+            class="rounded-2xl border bg-card p-4 shadow-sm sm:p-6 md:col-span-2 xl:col-span-12"
             [title]="t('availability')"
             [description]="t('windowHelp', { zone: timeZone })"
           >
@@ -177,7 +203,10 @@
             </div>
           </app-form-section>
           @if (item(); as record) {
-            <app-form-section [title]="'consumables.catalog.record' | transloco">
+            <app-form-section
+              class="rounded-2xl border bg-card p-4 shadow-sm sm:p-6 md:col-span-2 xl:col-span-12"
+              [title]="'consumables.catalog.record' | transloco"
+            >
               <app-detail-list
                 [entries]="[
                   {
@@ -230,7 +259,7 @@
       </div>
     </ng-template>
   </app-tabs>
-  <div class="grid gap-3" [class.grid-cols-2]="!creating() || lastStep()">
+  <div class="grid gap-3 border-t pt-5" [class.grid-cols-2]="!creating() || lastStep()">
     @if (creating() && stepIndex() > 0) {
       <app-button
         [class.col-span-2]="lastStep()"

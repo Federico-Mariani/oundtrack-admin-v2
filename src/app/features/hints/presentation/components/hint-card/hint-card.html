@@ -1,11 +1,11 @@
 <article
   *transloco="let t; prefix: 'hints.editor'"
-  class="rounded-lg bg-muted/30 border border-border text-card-foreground"
+  class="h-full min-w-0 rounded-2xl border border-border bg-card text-card-foreground shadow-sm"
 >
-  <div class="flex flex-wrap items-center gap-4 p-4 pe-8">
+  <div class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-4 sm:gap-4 sm:p-5">
     <app-hint-icon [src]="hint().icon" />
     <div class="min-w-0 flex-1 space-y-2">
-      <h3 class="font-semibold">{{ t('types.' + hint().type) }}</h3>
+      <h4 class="wrap-anywhere font-semibold">{{ t('types.' + hint().type) }}</h4>
       <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
         <app-language-tags [languages]="languages()" />
         <span
@@ -17,7 +17,7 @@
         </span>
       </div>
     </div>
-    <div class="flex items-center gap-2">
+    <div class="col-span-2 flex flex-wrap items-center justify-between gap-2 border-t pt-3 sm:pt-4">
       <app-button
         variant="outline"
         size="sm"

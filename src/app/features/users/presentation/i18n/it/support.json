@@ -122,7 +122,9 @@
     "outcomes": "Esiti delle partite",
     "won": "Vinte",
     "drawn": "Pari",
-    "lost": "Perse"
+    "lost": "Perse",
+    "noOutcomes": "Non ci sono ancora esiti da confrontare.",
+    "outcomeCount": "Totale esiti"
   },
   "economy": {
     "title": "Monete e consumabili",

@@ -2,7 +2,10 @@
   @for (group of groups(); track group.id) {
     <div hlmSidebarGroup>
       @if (group.labelKey; as label) {
-        <div hlmSidebarGroupLabel class="group-data-[collapsible=icon]:pointer-events-none">
+        <div
+          hlmSidebarGroupLabel
+          class="font-medium tracking-wide text-muted-foreground group-data-[collapsible=icon]:pointer-events-none"
+        >
           {{ t(label) }}
         </div>
       }
@@ -64,6 +67,7 @@
               } @else {
                 <a
                   hlmSidebarMenuButton
+                  class="rounded-lg aria-[current=page]:bg-info/10! aria-[current=page]:text-sidebar-accent-foreground!"
                   [closeMobileSidebarOnClick]="false"
                   [routerLink]="item.commands"
                   routerLinkActive

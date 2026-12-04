@@ -6,10 +6,11 @@
 >
   <main hlmSidebarInset class="min-h-0 min-w-0 overflow-hidden">
     <app-dashboard-toolbar />
-    <section class="flex min-h-0 flex-1 min-w-0 max-w-full px-4 pb-4">
-      <div class="min-h-0 min-w-0 flex-1 bg-primary-foreground border rounded-md p-4 overflow-auto">
-        <router-outlet />
-      </div>
-    </section>
+    <div
+      data-slot="dashboard-canvas"
+      class="min-h-0 min-w-0 flex-1 overflow-auto px-4 pt-2 pb-6 sm:px-6"
+    >
+      <router-outlet />
+    </div>
   </main>
 </app-sidebar>
