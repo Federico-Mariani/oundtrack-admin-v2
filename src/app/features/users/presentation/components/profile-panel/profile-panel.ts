@@ -8,6 +8,16 @@ import {
   output,
 } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import {
+  lucideAtSign,
+  lucideBadgeCheck,
+  lucideCalendarDays,
+  lucideFingerprint,
+  lucideIdCard,
+  lucideMail,
+  lucideUserRound,
+} from '@ng-icons/lucide';
 import { AuthFacade } from '@features/auth';
 import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import { NotificationService } from '@app/core/notifications/notification.service';
@@ -15,13 +25,25 @@ import { ModalService } from '@shared/ui/modal/modal.service';
 import { Button } from '@shared/ui/button/button';
 import type { PlayerProfile } from '../../../domain/models/player-profile.model';
 import { UsersFacade } from '../../../application/state/facades/users.facade';
+import { PlayerLivesPanel } from '../player-lives-panel/player-lives-panel';
 import { ModerationPanel } from '../moderation-panel/moderation-panel';
 import { GrantConfirmation } from '../grant-confirmation/grant-confirmation';
 
 @Component({
   selector: 'app-user-profile-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Button, TranslocoDirective, ModerationPanel],
+  imports: [NgIcon, Button, TranslocoDirective, ModerationPanel, PlayerLivesPanel],
+  providers: [
+    provideIcons({
+      lucideAtSign,
+      lucideBadgeCheck,
+      lucideCalendarDays,
+      lucideFingerprint,
+      lucideIdCard,
+      lucideMail,
+      lucideUserRound,
+    }),
+  ],
   templateUrl: './profile-panel.html',
 })
 export class ProfilePanel {

@@ -48,10 +48,10 @@
     "copied": "ID utente copiato.",
     "copyFailed": "Non è stato possibile copiare l’ID.",
     "lives": "Vite",
-    "livesDescription": "Stato registrato dal server, senza modifiche al contatore.",
-    "livesMaximum": "Limite di rigenerazione: {{max}}",
-    "nextLife": "Prossima vita prevista: {{time}}",
-    "noRegeneration": "Nessuna rigenerazione programmata.",
+    "livesDescription": "Ultimo saldo salvato dal server.",
+    "livesMaximum": "Limite di rigenerazione",
+    "nextLife": "Prossima vita prevista",
+    "noRegeneration": "Non programmata",
     "livesUnavailable": "Stato delle vite non disponibile.",
     "usernameSupport": "Gestione username",
     "credits": "Cambi disponibili: {{count}}",
@@ -66,7 +66,10 @@
       "claim": "Username scelto",
       "change": "Username cambiato",
       "grant": "Cambio autorizzato"
-    }
+    },
+    "livesBalance": "Vite registrate",
+    "emailVerifiedBadge": "Email verificata",
+    "emailUnverifiedBadge": "Email non verificata"
   },
   "grant": {
     "title": "Autorizza un cambio username",

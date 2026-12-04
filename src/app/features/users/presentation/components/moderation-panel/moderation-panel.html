@@ -3,7 +3,10 @@
   class="space-y-5 rounded-xl border bg-card p-5 sm:p-6"
 >
   <header class="space-y-1">
-    <h2 #statusHeading tabindex="-1" class="text-base font-semibold">{{ t('title') }}</h2>
+    <h2 #statusHeading tabindex="-1" class="flex items-center gap-2 text-base font-semibold">
+      <ng-icon name="lucideShield" class="shrink-0 text-primary" aria-hidden="true" />
+      {{ t('title') }}
+    </h2>
     <p class="text-sm text-muted-foreground">{{ t('description') }}</p>
   </header>
 

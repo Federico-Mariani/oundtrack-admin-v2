@@ -1,7 +1,4 @@
-<div
-  *transloco="let t; prefix: 'usersSupport.support.game'"
-  class="flex min-w-0 flex-col gap-6 pt-5"
->
+<div *transloco="let t; prefix: 'usersSupport.support.game'" class="flex min-w-0 flex-col gap-6">
   <app-user-section-state
     [request]="requests.game"
     [hasContent]="!!data.game()"
@@ -11,19 +8,28 @@
       <div class="space-y-6">
         <section class="grid gap-4 rounded-xl border bg-card p-5 sm:grid-cols-3 sm:p-6">
           <div>
-            <h2 class="text-sm text-muted-foreground">{{ t('level') }}</h2>
+            <h2 class="flex items-center gap-2 text-sm text-muted-foreground">
+              <ng-icon name="lucideLayers" class="shrink-0 text-primary" aria-hidden="true" />
+              {{ t('level') }}
+            </h2>
             <p class="mt-1 text-2xl font-semibold tabular-nums">
               {{ overview.progression.level }} / {{ overview.progression.maximumLevel }}
             </p>
           </div>
           <div>
-            <h2 class="text-sm text-muted-foreground">{{ t('xp') }}</h2>
+            <h2 class="flex items-center gap-2 text-sm text-muted-foreground">
+              <ng-icon name="lucideZap" class="shrink-0 text-primary" aria-hidden="true" />
+              {{ t('xp') }}
+            </h2>
             <p class="mt-1 text-2xl font-semibold tabular-nums">
               {{ format.integer(overview.progression.totalXp) }}
             </p>
           </div>
           <div>
-            <h2 class="text-sm text-muted-foreground">{{ t('score') }}</h2>
+            <h2 class="flex items-center gap-2 text-sm text-muted-foreground">
+              <ng-icon name="lucideTrophy" class="shrink-0 text-primary" aria-hidden="true" />
+              {{ t('score') }}
+            </h2>
             <p class="mt-1 text-2xl font-semibold tabular-nums">
               {{ format.integer(overview.ranked.totals.totalScore) }}
             </p>
@@ -78,7 +84,10 @@
     @if (data.recentMatches(); as matches) {
       <section class="space-y-4 rounded-xl border bg-card p-5 sm:p-6">
         <div>
-          <h2 class="text-base font-semibold">{{ t('recent') }}</h2>
+          <h2 class="flex items-center gap-2 text-base font-semibold">
+            <ng-icon name="lucideGamepad2" class="shrink-0 text-primary" aria-hidden="true" />
+            {{ t('recent') }}
+          </h2>
           <p class="mt-1 text-sm text-muted-foreground">{{ t('recentDescription') }}</p>
         </div>
         <ul class="divide-y border-t">

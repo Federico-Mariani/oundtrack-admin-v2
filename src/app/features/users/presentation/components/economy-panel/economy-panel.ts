@@ -2,6 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RouterLink } from '@angular/router';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideCoins, lucidePackage, lucideReceiptText, lucideWallet } from '@ng-icons/lucide';
 import { CONSUMABLES_NAVIGATION } from '@features/consumables';
 import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import { Button } from '@shared/ui/button/button';
@@ -16,7 +18,8 @@ import { UserSectionState } from '../section-state/section-state';
 @Component({
   selector: 'app-user-economy-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, RouterLink, HlmButton, Button, UserSectionState],
+  imports: [NgIcon, TranslocoDirective, RouterLink, HlmButton, Button, UserSectionState],
+  providers: [provideIcons({ lucideCoins, lucidePackage, lucideReceiptText, lucideWallet })],
   templateUrl: './economy-panel.html',
 })
 export class EconomyPanel {

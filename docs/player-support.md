@@ -1,11 +1,12 @@
 # Player support
 
 Use **Player support → Users** to find an account by ID, full handle, or the start of an email or
-username. Filter by email verification and select the username to open the record. The detail
-route contains the user UUID only; it does not put emails in the URL or in Store DevTools snapshots.
+username. Filter by email verification and select **Open record** beside the player’s avatar.
+The avatar also appears at the top of the player record; a neutral placeholder is shown if no
+image is available. The detail route contains the user UUID only; it does not put emails in the URL or in Store DevTools snapshots.
 
 - **Profile:** confirm the username, email verification, registration date, and user ID. Lives show
-  the last persisted snapshot and the next scheduled life, not a balance editor. If a player with a
+  the last persisted balance, the regeneration cap, and the next scheduled life separately. This is not a balance editor. If a player with a
   username has no unused change, select **Allow a username change**, then confirm. They choose the
   new username in the app. A failed request can be retried without granting twice; the event history
   shows the operation and its operator.

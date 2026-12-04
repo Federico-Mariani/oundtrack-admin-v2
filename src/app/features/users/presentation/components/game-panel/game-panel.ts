@@ -1,6 +1,8 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideGamepad2, lucideLayers, lucideTrophy, lucideZap } from '@ng-icons/lucide';
 import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import { LanguageService } from '@app/core/i18n/language/language.service';
 import { NotificationService } from '@app/core/notifications/notification.service';
@@ -16,12 +18,14 @@ const GameKind = { Ranked: 'ranked', Friendly: 'friendly' } as const;
   selector: 'app-user-game-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgIcon,
     TranslocoDirective,
     Button,
     UserSectionState,
     UsernameHistoryPanel,
     SoloGameHistoryPanel,
   ],
+  providers: [provideIcons({ lucideGamepad2, lucideLayers, lucideTrophy, lucideZap })],
   templateUrl: './game-panel.html',
 })
 export class GamePanel {

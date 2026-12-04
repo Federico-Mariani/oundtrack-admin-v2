@@ -1,0 +1,48 @@
+<header
+  *transloco="let t; prefix: 'usersSupport.support'"
+  class="min-w-0 space-y-4 rounded-xl border bg-card bg-linear-to-br from-primary/10 via-card to-card p-5 shadow-sm sm:p-6"
+>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p
+      class="flex items-center gap-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+    >
+      <ng-icon name="lucideIdCard" class="text-primary" aria-hidden="true" />
+      {{ t('detail') }}
+    </p>
+    <a hlmBtn size="sm" variant="outline" [routerLink]="navigation.root()">
+      <ng-icon name="lucideArrowLeft" aria-hidden="true" />
+      {{ t('back') }}
+    </a>
+  </div>
+  <div class="flex min-w-0 items-center gap-4">
+    <span
+      class="flex size-14 shrink-0 items-center justify-center rounded-xl border bg-card shadow-sm"
+    >
+      <app-avatar size="lg" [source]="account()?.avatarUrl ?? null" alt="" />
+    </span>
+    <div class="min-w-0 space-y-1">
+      <h1 class="text-xl font-semibold tracking-tight break-words sm:text-2xl">
+        {{ account()?.fullUsername || t(account() ? 'profile.noUsername' : 'detail') }}
+      </h1>
+      @if (account(); as player) {
+        <p class="break-all text-sm text-muted-foreground">{{ player.email }}</p>
+      }
+    </div>
+  </div>
+  @if (account(); as player) {
+    <p
+      class="inline-flex max-w-full items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-medium"
+    >
+      <ng-icon
+        [name]="player.emailVerified ? 'lucideBadgeCheck' : 'lucideCircleMinus'"
+        class="shrink-0"
+        [class.text-primary]="player.emailVerified"
+        [class.text-muted-foreground]="!player.emailVerified"
+        aria-hidden="true"
+      />
+      {{ t(player.emailVerified ? 'profile.emailVerifiedBadge' : 'profile.emailUnverifiedBadge') }}
+    </p>
+  } @else {
+    <p class="text-sm text-muted-foreground">{{ t('detailDescription') }}</p>
+  }
+</header>

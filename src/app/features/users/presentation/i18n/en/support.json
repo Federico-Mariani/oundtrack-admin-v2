@@ -48,10 +48,10 @@
     "copied": "User ID copied.",
     "copyFailed": "Could not copy the ID.",
     "lives": "Lives",
-    "livesDescription": "Last recorded by the server, without changing the counter.",
-    "livesMaximum": "Regeneration cap: {{max}}",
-    "nextLife": "Next life scheduled: {{time}}",
-    "noRegeneration": "No regeneration scheduled.",
+    "livesDescription": "Latest balance saved by the server.",
+    "livesMaximum": "Regeneration cap",
+    "nextLife": "Next life scheduled",
+    "noRegeneration": "Not scheduled",
     "livesUnavailable": "Life status unavailable.",
     "usernameSupport": "Username support",
     "credits": "Available changes: {{count}}",
@@ -66,7 +66,10 @@
       "claim": "Username claimed",
       "change": "Username changed",
       "grant": "Change allowed"
-    }
+    },
+    "livesBalance": "Recorded lives",
+    "emailVerifiedBadge": "Email verified",
+    "emailUnverifiedBadge": "Email not verified"
   },
   "grant": {
     "title": "Allow a username change",

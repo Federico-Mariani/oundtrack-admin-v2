@@ -15,6 +15,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideShield } from '@ng-icons/lucide';
 import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import { Button } from '@shared/ui/button/button';
 import { ModalService } from '@shared/ui/modal/modal.service';
@@ -26,8 +28,9 @@ import { ModerationConfirmation } from '../moderation-confirmation/moderation-co
 @Component({
   selector: 'app-user-moderation-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Button, TranslocoDirective, UserSectionState],
+  imports: [NgIcon, Button, TranslocoDirective, UserSectionState],
   host: { class: 'block min-w-0' },
+  providers: [provideIcons({ lucideShield })],
   templateUrl: './moderation-panel.html',
 })
 export class ModerationPanel {

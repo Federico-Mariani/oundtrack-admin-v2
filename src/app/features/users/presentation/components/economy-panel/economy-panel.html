@@ -1,7 +1,4 @@
-<div
-  *transloco="let t; prefix: 'usersSupport.support.economy'"
-  class="flex min-w-0 flex-col gap-6 pt-3"
->
+<div *transloco="let t; prefix: 'usersSupport.support.economy'" class="flex min-w-0 flex-col gap-6">
   <div class="grid min-w-0 items-stretch gap-6 lg:grid-cols-2">
     <app-user-section-state
       [request]="requests.economy"
@@ -12,7 +9,10 @@
         <section class="h-full space-y-4 rounded-xl border bg-card p-4 sm:p-6">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 class="text-base font-semibold">{{ t('wallet') }}</h2>
+              <h2 class="flex items-center gap-2 text-base font-semibold">
+                <ng-icon name="lucideWallet" class="shrink-0 text-primary" aria-hidden="true" />
+                {{ t('wallet') }}
+              </h2>
               <p class="mt-1 text-sm text-muted-foreground">{{ t('walletDescription') }}</p>
             </div>
             <app-button
@@ -61,7 +61,10 @@
       @if (data.inventory(); as inventory) {
         <section class="h-full space-y-4 rounded-xl border bg-card p-4 sm:p-6">
           <div>
-            <h2 class="text-base font-semibold">{{ t('inventory') }}</h2>
+            <h2 class="flex items-center gap-2 text-base font-semibold">
+              <ng-icon name="lucidePackage" class="shrink-0 text-primary" aria-hidden="true" />
+              {{ t('inventory') }}
+            </h2>
             <p class="mt-1 text-sm text-muted-foreground">{{ t('inventoryDescription') }}</p>
           </div>
           <ul class="max-h-72 divide-y overflow-y-auto border-t">
@@ -90,7 +93,10 @@
   <div class="grid min-w-0 items-start gap-6 xl:grid-cols-2">
     <section class="min-w-0 space-y-4 rounded-xl border bg-card p-4 sm:p-6">
       <div>
-        <h2 class="text-base font-semibold">{{ t('transactions') }}</h2>
+        <h2 class="flex items-center gap-2 text-base font-semibold">
+          <ng-icon name="lucideCoins" class="shrink-0 text-primary" aria-hidden="true" />
+          {{ t('transactions') }}
+        </h2>
         <p class="mt-1 text-sm text-muted-foreground">{{ t('transactionsDescription') }}</p>
       </div>
       <app-user-section-state
@@ -136,7 +142,10 @@
     </section>
     <section class="min-w-0 space-y-4 rounded-xl border bg-card p-4 sm:p-6">
       <div>
-        <h2 class="text-base font-semibold">{{ t('orders') }}</h2>
+        <h2 class="flex items-center gap-2 text-base font-semibold">
+          <ng-icon name="lucideReceiptText" class="shrink-0 text-primary" aria-hidden="true" />
+          {{ t('orders') }}
+        </h2>
         <p class="mt-1 text-sm text-muted-foreground">{{ t('ordersDescription') }}</p>
         @if (requests.economy.isError() || (data.economy() && !walletAllowsRefund())) {
           <p role="status" class="mt-2 text-sm text-muted-foreground">

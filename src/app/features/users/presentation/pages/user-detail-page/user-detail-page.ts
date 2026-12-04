@@ -7,21 +7,19 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { provideIcons } from '@ng-icons/core';
-import { lucideUserRound } from '@ng-icons/lucide';
-import { HlmButton } from '@spartan-ng/helm/button';
+import { lucideGamepad2, lucideUserRound, lucideWallet } from '@ng-icons/lucide';
 import { map } from 'rxjs';
 import { LanguageService } from '@app/core/i18n/language/language.service';
 import type { SupportedLanguage } from '@app/core/i18n/language/supported-language';
-import { PageHeader } from '@shared/ui/page-header/page-header';
 import { Tabs } from '@shared/ui/tabs/tabs';
 import { TabContent } from '@shared/ui/tabs/tab-content';
 import { RequestErrorCode } from '@shared/state/request/request-error';
 import { UsersFacade } from '../../../application/state/facades/users.facade';
-import { USERS_NAVIGATION } from '../../routing/users.navigation';
+import { PlayerRecordHeader } from '../../components/player-record-header/player-record-header';
 import { ProfilePanel } from '../../components/profile-panel/profile-panel';
 import { GamePanel } from '../../components/game-panel/game-panel';
 import { EconomyPanel } from '../../components/economy-panel/economy-panel';
@@ -33,10 +31,8 @@ const PlayerSection = { Profile: 'profile', Game: 'game', Economy: 'economy' } a
   selector: 'app-user-detail-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    PageHeader,
+    PlayerRecordHeader,
     TranslocoDirective,
-    RouterLink,
-    HlmButton,
     Tabs,
     TabContent,
     ProfilePanel,
@@ -44,7 +40,7 @@ const PlayerSection = { Profile: 'profile', Game: 'game', Economy: 'economy' } a
     EconomyPanel,
     UserSectionState,
   ],
-  providers: [provideIcons({ lucideUserRound })],
+  providers: [provideIcons({ lucideGamepad2, lucideUserRound, lucideWallet })],
   templateUrl: './user-detail-page.html',
 })
 export class UserDetailPage {
@@ -57,7 +53,6 @@ export class UserDetailPage {
   );
   protected readonly section = signal<string>(PlayerSection.Profile);
   protected readonly sections = PlayerSection;
-  protected readonly navigation = USERS_NAVIGATION;
   protected readonly errors = RequestErrorCode;
   protected readonly requests = this.facade.requests;
   protected readonly data = this.facade.data;

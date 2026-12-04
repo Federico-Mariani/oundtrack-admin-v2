@@ -1,3 +1,25 @@
-<hlm-avatar>
-  <img hlmAvatarImage [src]="source()" [alt]="alt()" />
+<hlm-avatar [size]="size()">
+  <span
+    hlmAvatarFallback
+    [attr.role]="alt() ? 'img' : null"
+    [attr.aria-label]="alt() || null"
+    [attr.aria-hidden]="imageLoaded() || !alt() ? true : null"
+    [class.invisible]="imageLoaded()"
+  >
+    <ng-icon name="lucideUserRound" class="text-base" aria-hidden="true" />
+  </span>
+  <span class="pointer-events-none absolute inset-0">
+    @for (imageUrl of sources(); track imageUrl) {
+      <img
+        class="size-full rounded-full object-cover"
+        [class.invisible]="!imageLoaded()"
+        [src]="imageUrl"
+        [alt]="alt()"
+        [attr.loading]="loading()"
+        decoding="async"
+        (load)="imageLoaded.set(true)"
+        (error)="imageLoaded.set(false)"
+      />
+    }
+  </span>
 </hlm-avatar>
