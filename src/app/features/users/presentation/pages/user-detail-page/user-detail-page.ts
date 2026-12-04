@@ -49,7 +49,7 @@ export class UserDetailPage {
   private readonly route = inject(ActivatedRoute);
   private readonly facade = inject(UsersFacade);
   private readonly routeId = toSignal(
-    this.route.paramMap.pipe(map((params) => params.get('userId'))),
+    this.route.paramMap.pipe(map((params) => params.get('userId')?.toLowerCase() ?? null)),
   );
   protected readonly section = signal<string>(PlayerSection.Profile);
   protected readonly sections = PlayerSection;
