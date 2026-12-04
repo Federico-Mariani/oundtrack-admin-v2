@@ -18,4 +18,9 @@ route contains the user UUID only; it does not put emails in the URL or in Store
   the order. The API enforces the existing eligibility rules and rejects incompatible changes.
 
 The feature does not change emails, mark them verified, adjust balances/XP/lives, impersonate users,
-or delete accounts. Those are not recovery shortcuts. Deploy the companion API before the Admin.
+or delete accounts. Those are not recovery shortcuts.
+
+## Deployment
+
+Follow the [companion API rollout](https://github.com/Federico-Mariani/oundtrack-api-v2/pull/61):
+apply `Migration1796340000000`, start and verify the new API and worker, then publish the Admin build.
