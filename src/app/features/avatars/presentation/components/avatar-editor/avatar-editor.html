@@ -4,8 +4,8 @@
   [description]="t(params.avatar ? 'editDescription' : 'description')"
   [closeDisabled]="busy()"
 >
-  <form class="space-y-6" (submit)="submit($event)">
-    <div class="min-w-0 space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
+  <form class="space-y-(--layout-panel)" (submit)="submit($event)">
+    <div class="min-w-0 space-y-4 rounded-2xl border bg-card p-(--layout-panel)">
       <app-image-upload-field
         translationPrefix="avatars.editor"
         previewClass="mx-auto aspect-square size-40 rounded-lg bg-muted/40"

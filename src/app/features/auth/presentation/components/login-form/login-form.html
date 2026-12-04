@@ -1,4 +1,7 @@
-<hlm-card class="h-full rounded-2xl" *transloco="let translator; prefix: i18nScope">
+<hlm-card
+  class="h-full rounded-2xl [--card-spacing:var(--layout-panel)]"
+  *transloco="let translator; prefix: i18nScope"
+>
   <hlm-card-header>
     <h2 hlmCardTitle>{{ translator('components.loginForm.title') }}</h2>
     <p hlmCardDescription>{{ translator('components.loginForm.description') }}</p>

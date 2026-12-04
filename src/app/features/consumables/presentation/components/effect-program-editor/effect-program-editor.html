@@ -42,7 +42,7 @@
     }
   </div>
   <div
-    class="grid min-w-0 gap-5 lg:gap-6 lg:auto-rows-[min(28rem,62dvh)] lg:grid-cols-[minmax(0,1fr)_20rem]"
+    class="grid min-w-0 gap-(--layout-panel) lg:auto-rows-[min(28rem,62dvh)] lg:grid-cols-[minmax(0,1fr)_20rem]"
   >
     <div class="min-h-0 min-w-0">
       @if (active(); as cue) {
@@ -52,7 +52,7 @@
         <section
           [attr.data-timeline-cue]="index"
           [attr.aria-label]="t('workspace.canvasTitle')"
-          class="flex min-h-0 min-w-0 flex-col gap-5 rounded-2xl border bg-card p-4 shadow-sm sm:p-6 lg:h-full"
+          class="flex min-h-0 min-w-0 flex-col gap-5 rounded-2xl border bg-card p-(--layout-panel) shadow-sm lg:h-full"
         >
           <div class="shrink-0 space-y-3 border-b pb-5">
             <app-timeline-event-rail
@@ -156,7 +156,7 @@
         </section>
       } @else {
         <div
-          class="grid min-h-44 place-content-center rounded-2xl border border-dashed bg-card p-6 text-center lg:h-full"
+          class="grid min-h-44 place-content-center rounded-2xl border border-dashed bg-card p-(--layout-panel) text-center lg:h-full"
         >
           <p class="font-semibold">{{ t('workspace.emptyTitle') }}</p>
           <p class="mt-1 text-sm text-muted-foreground">{{ t('empty') }}</p>
@@ -175,7 +175,7 @@
     @if (wideInspector()) {
       <aside
         [attr.aria-label]="t('workspace.inspectorLabel')"
-        class="min-h-0 min-w-0 overflow-y-auto overscroll-contain rounded-2xl border bg-card p-5 shadow-sm sm:p-6"
+        class="min-h-0 min-w-0 overflow-y-auto overscroll-contain rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
       >
         <ng-container [ngTemplateOutlet]="inspectorBody" />
       </aside>

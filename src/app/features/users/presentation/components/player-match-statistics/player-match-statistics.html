@@ -2,7 +2,7 @@
   *transloco="let t; prefix: 'usersSupport.support.game'"
   class="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-sm"
 >
-  <header class="flex min-w-0 items-start gap-3 border-b p-5 sm:p-7">
+  <header class="flex min-w-0 items-start gap-3 border-b p-(--layout-panel)">
     <span
       class="flex size-10 shrink-0 items-center justify-center rounded-lg border"
       [class]="
@@ -25,9 +25,9 @@
     </div>
   </header>
 
-  <div class="flex flex-1 flex-col gap-6 p-5 sm:p-7">
+  <div class="flex flex-1 flex-col gap-6 p-(--layout-panel)">
     <dl class="grid min-w-0 grid-cols-2 gap-3">
-      <div class="min-w-0 rounded-lg border bg-background/65 p-3">
+      <div class="min-w-0 rounded-lg border bg-background/65 p-(--layout-detail)">
         <dt class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
           <ng-icon name="lucideCircleCheck" class="shrink-0 text-success" aria-hidden="true" />
           {{ t('completed') }}
@@ -36,7 +36,7 @@
           {{ format.integer(totals().completedGames) }}
         </dd>
       </div>
-      <div class="min-w-0 rounded-lg border bg-background/65 p-3">
+      <div class="min-w-0 rounded-lg border bg-background/65 p-(--layout-detail)">
         <dt class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
           <ng-icon name="lucideCirclePause" class="shrink-0 text-warning" aria-hidden="true" />
           {{ t('interrupted') }}
@@ -47,7 +47,9 @@
       </div>
     </dl>
 
-    <div class="@container min-w-0 space-y-4 rounded-xl border bg-background/70 p-4 sm:p-5">
+    <div
+      class="@container min-w-0 space-y-4 rounded-xl border bg-background/70 p-(--layout-detail)"
+    >
       <h3 class="text-sm font-semibold">{{ t('outcomes') }}</h3>
       <div
         class="grid min-w-0 items-center gap-5 @xs:grid-cols-[minmax(0,7rem)_minmax(0,1fr)] @xs:gap-6"

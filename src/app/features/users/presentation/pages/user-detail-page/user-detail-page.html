@@ -1,4 +1,7 @@
-<div *transloco="let t; prefix: 'usersSupport.support'" class="flex min-w-0 flex-col gap-6">
+<div
+  *transloco="let t; prefix: 'usersSupport.support'"
+  class="flex min-w-0 flex-col gap-(--layout-panel)"
+>
   <app-player-record-header [account]="profile()?.account ?? null" />
 
   <app-user-section-state

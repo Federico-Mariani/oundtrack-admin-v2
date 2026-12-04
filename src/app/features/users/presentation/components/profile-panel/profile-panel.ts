@@ -89,7 +89,7 @@ export class ProfilePanel {
         {
           viewContainerRef: this.container,
           disableClose: true,
-          contentClass: 'w-[min(32rem,calc(100vw-2rem))] max-w-none p-6 sm:max-w-none sm:p-8',
+          contentClass: 'w-[min(32rem,calc(100vw-2rem))] max-w-none sm:max-w-none',
         },
       )
       .closed$.subscribe((refresh) => {

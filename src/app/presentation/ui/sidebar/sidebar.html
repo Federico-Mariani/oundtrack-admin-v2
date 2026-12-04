@@ -1,5 +1,13 @@
-<div hlmSidebarWrapper class="h-dvh min-h-0 overflow-hidden">
-  <hlm-sidebar variant="floating" collapsible="icon" *transloco="let t">
+<div
+  hlmSidebarWrapper
+  class="h-dvh min-h-0 overflow-hidden has-[>hlm-sidebar>[data-slot=sidebar-gap]]:ps-(--layout-gutter)"
+>
+  <hlm-sidebar
+    *transloco="let t"
+    variant="floating"
+    collapsible="icon"
+    sidebarContainerClass="h-dvh p-0 py-(--layout-gutter) data-[side=left]:left-(--layout-gutter) group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+--spacing(4))]"
+  >
     <div hlmSidebarHeader>
       <ul hlmSidebarMenu>
         <li hlmSidebarMenuItem>
@@ -19,7 +27,7 @@
         </li>
       </ul>
     </div>
-    <div hlmSidebarContent>
+    <div hlmSidebarContent class="group-data-[collapsible=icon]:overflow-y-auto">
       <app-sidebar-navigation [groups]="groups()" />
     </div>
     <div hlmSidebarFooter>

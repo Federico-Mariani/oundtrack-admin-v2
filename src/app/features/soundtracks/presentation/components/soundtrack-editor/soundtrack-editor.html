@@ -7,12 +7,12 @@
 >
   <form
     novalidate
-    class="grid min-w-0 gap-4 pt-3 sm:gap-6"
+    class="grid min-w-0 gap-(--layout-panel)"
     [attr.aria-busy]="busy()"
     (submit)="submit($event)"
   >
     @if (params.track; as track) {
-      <div class="space-y-2 rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:p-5">
+      <div class="space-y-2 rounded-2xl border border-primary/20 bg-primary/5 p-(--layout-panel)">
         <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           {{ t('recording') }}
         </p>
@@ -21,7 +21,7 @@
       </div>
     }
     @if (!languageOnly && !uploadOnly) {
-      <div class="min-w-0 rounded-2xl border bg-card p-4 sm:p-5">
+      <div class="min-w-0 rounded-2xl border bg-card p-(--layout-panel)">
         <app-text-input
           [formField]="externalForm.externalId"
           [label]="t('externalId')"
@@ -33,7 +33,7 @@
     }
     @if (!uploadOnly) {
       <app-form-section
-        class="rounded-2xl border bg-card p-4 sm:p-5"
+        class="rounded-2xl border bg-card p-(--layout-panel)"
         [title]="t('languages')"
         [description]="t('languagesHint')"
       >
@@ -70,7 +70,7 @@
     }
     @if (!languageOnly) {
       <app-form-section
-        class="rounded-2xl border bg-card p-4 sm:p-5"
+        class="rounded-2xl border bg-card p-(--layout-panel)"
         [title]="t('file')"
         [description]="t('fileHint')"
       >

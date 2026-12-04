@@ -32,7 +32,7 @@
     @if (!changesPending() && (cursors().length > 1 || visiblePage()?.nextCursor)) {
       <nav
         [attr.aria-label]="t('pagination')"
-        class="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4 shadow-sm"
+        class="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-(--layout-panel) shadow-sm"
       >
         <p aria-live="polite" class="text-sm text-muted-foreground">
           {{ t('page', { page: cursors().length }) }}

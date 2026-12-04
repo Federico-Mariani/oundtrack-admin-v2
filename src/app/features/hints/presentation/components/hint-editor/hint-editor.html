@@ -8,10 +8,10 @@
   "
   [closeDisabled]="busy()"
 >
-  <form class="mt-6 grid min-w-0 gap-4 sm:gap-6" (submit)="submit($event)">
+  <form class="grid min-w-0 gap-(--layout-panel)" (submit)="submit($event)">
     @if (params.mode !== modes.Delete) {
       @if (params.mode === modes.Create) {
-        <div class="min-w-0 space-y-3 rounded-2xl border bg-card p-4 sm:p-5">
+        <div class="min-w-0 space-y-3 rounded-2xl border bg-card p-(--layout-panel)">
           <p class="text-sm font-medium">{{ t('type') }}</p>
           <app-select
             [items]="typeItems()"
@@ -24,7 +24,7 @@
       }
       @if (type(); as type) {
         <div
-          class="flex items-center gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:p-5"
+          class="flex items-center gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-(--layout-panel)"
         >
           <app-hint-icon [src]="icon()" />
           <app-heading-3 [text]="t('types.' + type)" />
@@ -41,10 +41,10 @@
           />
         </div>
       }
-      <div class="grid min-w-0 gap-4 sm:gap-6">
+      <div class="grid min-w-0 gap-(--layout-panel)">
         @if (!visual()) {
           <fieldset
-            class="min-w-0 space-y-3 rounded-2xl border bg-card p-4 sm:p-5"
+            class="min-w-0 space-y-3 rounded-2xl border bg-card p-(--layout-panel)"
             [disabled]="metadataLocked()"
           >
             <legend class="px-1 text-sm font-semibold">{{ t('languageSelection') }}</legend>
@@ -74,7 +74,7 @@
           </fieldset>
         }
         @if (params.mode !== modes.Translate) {
-          <div class="min-w-0 space-y-2 rounded-2xl border bg-card p-4 sm:p-5">
+          <div class="min-w-0 space-y-2 rounded-2xl border bg-card p-(--layout-panel)">
             <p class="text-sm font-medium">{{ t('cost') }}</p>
             <p class="text-lg font-semibold tabular-nums" aria-live="polite">{{ cost() }}</p>
             <p class="text-xs leading-relaxed text-muted-foreground">{{ t('fixedCost') }}</p>
@@ -82,7 +82,7 @@
         }
       </div>
       @if (visual()) {
-        <div class="min-w-0 rounded-2xl border bg-card p-4 sm:p-5">
+        <div class="min-w-0 rounded-2xl border bg-card p-(--layout-panel)">
           <app-image-upload-field
             translationPrefix="hints.editor"
             [selection]="selection"
@@ -93,7 +93,7 @@
           />
         </div>
       } @else {
-        <div class="min-w-0 rounded-2xl border bg-card p-4 sm:p-5">
+        <div class="min-w-0 rounded-2xl border bg-card p-(--layout-panel)">
           <app-textarea [formField]="fields.text" [label]="t('text')" [messages]="textErrors()" />
         </div>
       }

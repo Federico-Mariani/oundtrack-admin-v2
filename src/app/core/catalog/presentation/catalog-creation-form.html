@@ -6,7 +6,7 @@
 >
   <fieldset
     [disabled]="busy()"
-    class="grid min-w-0 gap-4 rounded-2xl border bg-card p-4 sm:gap-5 sm:p-5"
+    class="grid min-w-0 gap-4 rounded-2xl border bg-card p-(--layout-panel) sm:gap-5"
   >
     <app-text-input [formField]="controller.form.title" [label]="t('fields.title')" />
     <app-number-input

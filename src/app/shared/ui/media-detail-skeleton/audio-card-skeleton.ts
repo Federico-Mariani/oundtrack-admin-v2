@@ -6,7 +6,7 @@ import { Shimmer } from '@shared/ui/shimmer/shimmer';
   imports: [Shimmer],
   host: { class: 'block', 'aria-hidden': 'true' },
   template: ` <div
-    class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 rounded-lg border bg-card p-5 sm:gap-x-8 sm:px-8"
+    class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-4 gap-y-3 rounded-lg border bg-card p-(--layout-panel) sm:gap-x-8"
   >
     <app-shimmer class="row-span-2 aspect-square size-11 self-center sm:size-15 rounded-full" />
     <div class="min-w-0 space-y-2">

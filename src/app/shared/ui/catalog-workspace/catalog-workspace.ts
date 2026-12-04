@@ -5,7 +5,7 @@ import { PageHeader } from '../page-header/page-header';
   selector: 'app-catalog-workspace',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [PageHeader],
-  host: { class: 'grid min-w-0 gap-6' },
+  host: { class: 'grid min-w-0 gap-(--layout-panel)' },
   templateUrl: './catalog-workspace.html',
 })
 export class CatalogWorkspace {

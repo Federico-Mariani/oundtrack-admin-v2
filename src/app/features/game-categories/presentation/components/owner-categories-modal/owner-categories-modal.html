@@ -4,8 +4,8 @@
   [description]="t('description')"
   [closeDisabled]="saving()"
 >
-  <div class="space-y-6">
-    <div class="min-w-0 space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
+  <div class="space-y-(--layout-panel)">
+    <div class="min-w-0 space-y-4 rounded-2xl border bg-card p-(--layout-panel)">
       <app-text-input
         type="search"
         inputMode="search"
@@ -27,7 +27,7 @@
       </div>
     }
     <div
-      class="max-h-80 min-h-32 min-w-0 space-y-2 overflow-y-auto overscroll-contain rounded-2xl border bg-card p-3 sm:p-4"
+      class="max-h-80 min-h-32 min-w-0 space-y-2 overflow-y-auto overscroll-contain rounded-2xl border bg-card p-(--layout-detail)"
       [attr.aria-busy]="loading()"
     >
       @if (loading() && !loaded()) {

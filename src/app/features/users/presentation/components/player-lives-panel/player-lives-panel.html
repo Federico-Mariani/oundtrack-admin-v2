@@ -1,6 +1,6 @@
 <section
   *transloco="let t; prefix: 'usersSupport.support.profile'"
-  class="h-full min-w-0 space-y-5 rounded-2xl border bg-card p-5 shadow-sm sm:p-7"
+  class="h-full min-w-0 space-y-(--layout-panel) rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
 >
   <div>
     <h2 class="flex items-center gap-2 text-base font-semibold">
@@ -10,7 +10,9 @@
     <p class="mt-1 text-sm text-muted-foreground">{{ t('livesDescription') }}</p>
   </div>
   @if (lives(); as snapshot) {
-    <div class="flex items-center gap-4 rounded-lg border border-info/20 bg-info/8 px-4 py-3">
+    <div
+      class="flex items-center gap-4 rounded-lg border border-info/20 bg-info/8 p-(--layout-detail)"
+    >
       <span
         class="flex size-10 shrink-0 items-center justify-center rounded-full bg-info/10 text-info"
       >
@@ -48,7 +50,7 @@
       </div>
     </dl>
   } @else {
-    <p class="rounded-lg border border-dashed px-4 py-5 text-sm text-muted-foreground">
+    <p class="rounded-lg border border-dashed p-(--layout-detail) text-sm text-muted-foreground">
       {{ t('livesUnavailable') }}
     </p>
   }

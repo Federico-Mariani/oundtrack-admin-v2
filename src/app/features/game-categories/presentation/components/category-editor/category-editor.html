@@ -5,9 +5,9 @@
   [closeDisabled]="busy()"
   [closeResult]="!!prepared() || uncertain()"
 >
-  <form class="space-y-6" (submit)="submit($event)">
+  <form class="space-y-(--layout-panel)" (submit)="submit($event)">
     <app-form-section
-      class="@container rounded-2xl border bg-card p-4 sm:p-5"
+      class="@container rounded-2xl border bg-card p-(--layout-panel)"
       [title]="t('names')"
       [description]="t('namesHint')"
     >
@@ -27,7 +27,7 @@
         <p role="alert" class="text-sm text-destructive">{{ t('keepExisting') }}</p>
       }
     </app-form-section>
-    <div class="min-w-0 space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
+    <div class="min-w-0 space-y-4 rounded-2xl border bg-card p-(--layout-panel)">
       <app-image-upload-field
         translationPrefix="gameCategories.editor"
         previewClass="mx-auto aspect-square size-40 rounded-lg bg-muted/40"

@@ -5,9 +5,9 @@
     (retry)="reloadGame()"
   >
     @if (data.game(); as overview) {
-      <div class="space-y-6">
+      <div class="space-y-(--layout-panel)">
         <app-player-progression-summary [overview]="overview" />
-        <div class="grid min-w-0 gap-5 lg:grid-cols-2">
+        <div class="grid min-w-0 gap-(--layout-panel) lg:grid-cols-2">
           <app-player-match-statistics [statistics]="overview.ranked" [ranked]="true" />
           <app-player-match-statistics [statistics]="overview.friendly" [ranked]="false" />
         </div>
@@ -20,7 +20,7 @@
     (retry)="reloadMatches()"
   >
     @if (data.recentMatches(); as matches) {
-      <section class="space-y-4 rounded-xl border bg-card p-5 sm:p-6">
+      <section class="space-y-4 rounded-xl border bg-card p-(--layout-panel)">
         <div>
           <h2 class="flex items-center gap-2 text-base font-semibold">
             <ng-icon name="lucideGamepad2" class="shrink-0 text-primary" aria-hidden="true" />

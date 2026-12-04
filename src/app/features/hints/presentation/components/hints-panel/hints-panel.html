@@ -1,10 +1,10 @@
 <section
   *transloco="let t; prefix: 'hints.editor'"
-  class="@container grid min-w-0 gap-4 sm:gap-6"
+  class="@container grid min-w-0 gap-(--layout-panel)"
   [attr.aria-busy]="loading()"
 >
   <div
-    class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-6"
+    class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
   >
     <div class="space-y-1">
       <h3 class="text-lg font-semibold">{{ t('title') }}</h3>
@@ -56,7 +56,7 @@
       } @empty {
         @if (loaded()) {
           <p
-            class="rounded-xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground @2xl:col-span-2 sm:px-6"
+            class="rounded-xl border border-dashed px-(--layout-panel) py-8 text-center text-sm text-muted-foreground @2xl:col-span-2"
           >
             {{ t('empty') }}
           </p>
