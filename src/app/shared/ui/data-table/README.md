@@ -74,3 +74,8 @@ regola solo le due colonne adiacenti. Le azioni mantengono la larghezza fissa.
 Gli spec verificano navigazione controllata, assenza di elaborazione locale,
 form reattivi e validazione, reset, stato vuoto/errore, dimensionamento e traduzioni.
 Le prove nel browser verificano la composizione responsive e i dialog.
+
+Una tabella con un’azione per riga può passare l'ID dell’ultima colonna a
+`pinnedEndColumn` per mantenerla visibile durante lo scorrimento orizzontale.
+Per quella colonna, usare una larghezza fissa e disabilitare ridimensionamento e
+visibilità configurabile.

@@ -1,0 +1,36 @@
+<section
+  *transloco="let t; prefix: 'usersSupport.support'"
+  class="min-w-0 space-y-4 rounded-xl border bg-card p-(--layout-panel)"
+>
+  <div>
+    <h2 class="text-base font-semibold">{{ t('activity.username') }}</h2>
+    <p class="mt-1 text-sm text-muted-foreground">{{ t('activity.usernameDescription') }}</p>
+  </div>
+  <app-user-section-state [request]="request" [hasContent]="!!page()" (retry)="loadMore()">
+    @if (page(); as history) {
+      <ul class="mb-3 grid gap-3">
+        @for (event of history.items; track event.id) {
+          <li class="min-w-0"><app-username-event-card [event]="event" /></li>
+        } @empty {
+          <li class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+            {{ t('profile.noHistory') }}
+          </li>
+        }
+      </ul>
+      <p class="sr-only" role="status">
+        {{ t('activity.loaded', { count: history.items.length }) }}
+      </p>
+      @if (history.nextCursor) {
+        <app-button
+          variant="outline"
+          size="sm"
+          [text]="t('activity.moreUsername')"
+          [loading]="request.isLoading()"
+          (click)="loadMore()"
+        />
+      } @else if (history.items.length) {
+        <p class="text-sm text-muted-foreground">{{ t('activity.end') }}</p>
+      }
+    }
+  </app-user-section-state>
+</section>

@@ -65,6 +65,18 @@ describe('ModalService', () => {
     fixture.destroy();
   });
 
+  it('uses the shared inset unless a full-bleed surface supplies its own', async () => {
+    const { fixture, service, options } = setup();
+    service.open(TestModal, { name: 'Standard' }, options);
+    service.open(TestModal, { name: 'Full bleed' }, { ...options, contentClass: 'p-0' });
+    await fixture.whenStable();
+    const [standard, fullBleed] = document.querySelectorAll('hlm-dialog-content');
+    expect(standard.classList.contains('p-(--layout-dialog)')).toBe(true);
+    expect(fullBleed.classList.contains('p-(--layout-dialog)')).toBe(false);
+    expect(fullBleed.classList.contains('p-0')).toBe(true);
+    fixture.destroy();
+  });
+
   it('immediately disposes the Spartan overlay when the calling component is destroyed', () => {
     const { fixture, service, options } = setup();
     const ref = service.open(TestModal, { name: 'Scoped' }, options);

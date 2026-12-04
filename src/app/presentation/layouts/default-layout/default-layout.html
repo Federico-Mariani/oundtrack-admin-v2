@@ -4,12 +4,19 @@
   [loggingOut]="loggingOut()"
   (logout)="logout()"
 >
-  <main hlmSidebarInset class="min-h-0 min-w-0 overflow-hidden">
-    <app-dashboard-toolbar />
-    <section class="flex min-h-0 flex-1 min-w-0 max-w-full px-4 pb-4">
-      <div class="min-h-0 min-w-0 flex-1 bg-primary-foreground border rounded-md p-4 overflow-auto">
+  <main hlmSidebarInset class="isolate min-h-0 min-w-0 overflow-hidden">
+    <div
+      data-slot="dashboard-canvas"
+      class="min-h-0 min-w-0 flex-1 overflow-auto scroll-pt-[calc(var(--layout-gutter)+--spacing(19))]"
+    >
+      <div
+        class="pointer-events-none sticky top-0 z-20 px-(--layout-gutter) pt-(--layout-gutter) before:absolute before:inset-x-0 before:top-0 before:-bottom-5 before:-z-10 before:bg-linear-to-b before:from-background before:via-background before:via-46% before:to-transparent"
+      >
+        <app-dashboard-toolbar />
+      </div>
+      <div class="px-(--layout-gutter) pt-(--layout-panel) pb-(--layout-gutter)">
         <router-outlet />
       </div>
-    </section>
+    </div>
   </main>
 </app-sidebar>

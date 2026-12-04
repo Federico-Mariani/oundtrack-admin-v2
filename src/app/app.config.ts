@@ -12,6 +12,7 @@ import { provideRouter } from '@angular/router';
 import { provideStore } from '@ngrx/store';
 import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { routes } from './app.routes';
+import { sanitizeUsersSupportAction, sanitizeUsersSupportState } from '@features/users';
 import { authTokenInterceptor, provideAuth } from '@features/auth';
 import { provideAppTransloco } from '@app/core/i18n/transloco/transloco.providers';
 import { provideAppTheme } from '@app/core/theme/theme.providers';
@@ -27,7 +28,11 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(withInterceptors([authTokenInterceptor, languageInterceptor])),
     provideStore(),
-    provideStoreDevtools({ logOnly: !isDevMode() }),
+    provideStoreDevtools({
+      logOnly: !isDevMode(),
+      actionSanitizer: sanitizeUsersSupportAction,
+      stateSanitizer: sanitizeUsersSupportState,
+    }),
     provideAppTransloco(),
     provideAppTheme(),
     provideAuth(),

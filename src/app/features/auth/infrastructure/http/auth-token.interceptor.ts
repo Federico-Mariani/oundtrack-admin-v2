@@ -8,6 +8,7 @@ export const authTokenInterceptor: HttpInterceptorFn = (request, next) => {
   const baseUrl = environment.apiUrl.replace(/\/$/, '');
   const path = request.url.split(/[?#]/)[0].replace(/\/+$/, '');
   if (
+    (path === `${baseUrl}/auth/me` && request.headers.has('Authorization')) ||
     !(path === baseUrl || path.startsWith(`${baseUrl}/`)) ||
     [`${baseUrl}/auth/sign-in`, `${baseUrl}/auth/sign-up`, `${baseUrl}/auth/refresh`].includes(path)
   ) {

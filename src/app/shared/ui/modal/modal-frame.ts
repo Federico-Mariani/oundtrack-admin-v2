@@ -27,8 +27,8 @@ import { IconButton } from '../icon-button/icon-button';
       *transloco="let t; prefix: 'modal'"
       [class]="
         overlayHeader()
-          ? 'absolute right-5 top-5 sm:right-8 sm:top-8 z-20 rounded-lg bg-background/90 p-1 shadow-sm'
-          : 'mb-5 flex items-start justify-between gap-4'
+          ? 'absolute end-(--layout-panel) top-(--layout-panel) z-20 rounded-lg bg-background/90 p-1 shadow-sm'
+          : 'mb-(--layout-panel) flex items-start justify-between gap-4'
       "
     >
       <div [class.sr-only]="overlayHeader()">

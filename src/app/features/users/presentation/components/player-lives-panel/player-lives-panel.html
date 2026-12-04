@@ -1,0 +1,55 @@
+<section
+  *transloco="let t; prefix: 'usersSupport.support.profile'"
+  class="h-full min-w-0 space-y-(--layout-panel) rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
+>
+  <app-panel-heading
+    icon="lucideHeartPulse"
+    [title]="t('lives')"
+    [description]="t('livesDescription')"
+  />
+  @if (lives(); as snapshot) {
+    <div
+      class="flex items-center gap-4 rounded-lg border border-info/20 bg-info/8 p-(--layout-detail)"
+    >
+      <span
+        class="flex size-10 shrink-0 items-center justify-center rounded-full bg-info/10 text-info"
+      >
+        <ng-icon name="lucideHeart" class="text-xl" aria-hidden="true" />
+      </span>
+      <dl class="min-w-0">
+        <dt class="text-sm font-medium text-muted-foreground">{{ t('livesBalance') }}</dt>
+        <dd class="text-3xl leading-tight font-semibold tracking-tight tabular-nums">
+          {{ format.integer(snapshot.remaining) }}
+        </dd>
+      </dl>
+    </div>
+    <dl class="divide-y text-sm">
+      <div class="py-3">
+        <dt class="flex items-center gap-2 text-muted-foreground">
+          <ng-icon name="lucideRepeat2" class="shrink-0" aria-hidden="true" />
+          {{ t('livesMaximum') }}
+        </dt>
+        <dd class="mt-1.5 pl-6 font-medium tabular-nums">
+          {{ format.integer(snapshot.maxRegeneratingLives) }}
+        </dd>
+      </div>
+      <div class="py-3">
+        <dt class="flex items-center gap-2 text-muted-foreground">
+          <ng-icon name="lucideClock3" class="shrink-0" aria-hidden="true" />
+          {{ t('nextLife') }}
+        </dt>
+        <dd class="mt-1.5 pl-6 font-medium tabular-nums">
+          {{
+            snapshot.nextLifeAt !== null
+              ? format.timestamp(snapshot.nextLifeAt)
+              : t('noRegeneration')
+          }}
+        </dd>
+      </div>
+    </dl>
+  } @else {
+    <p class="rounded-lg border border-dashed p-(--layout-detail) text-sm text-muted-foreground">
+      {{ t('livesUnavailable') }}
+    </p>
+  }
+</section>

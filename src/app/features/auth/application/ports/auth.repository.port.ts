@@ -16,5 +16,5 @@ export interface AuthRepositoryPort {
 
   refreshSession(refreshToken: string): Observable<AuthSessionModel>;
 
-  getCurrentUser(): Observable<UserModel>;
+  getCurrentUser(accessToken?: string): Observable<UserModel>;
 }

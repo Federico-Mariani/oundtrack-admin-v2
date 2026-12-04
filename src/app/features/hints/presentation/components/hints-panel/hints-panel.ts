@@ -67,7 +67,7 @@ export class HintsPanel {
         {
           viewContainerRef: this.viewContainerRef,
           contentClass:
-            'w-[min(40rem,calc(100vw-2rem))] max-w-none max-h-[calc(100dvh-2rem)] overflow-y-auto p-6 sm:p-8',
+            'w-[min(40rem,calc(100vw-2rem))] max-w-none max-h-[calc(100dvh-2rem)] overflow-y-auto',
         },
       )
       .closed$.subscribe(() => {
@@ -91,7 +91,7 @@ export class HintsPanel {
         {
           viewContainerRef: this.viewContainerRef,
           disableClose: true,
-          contentClass: 'w-[min(36rem,calc(100vw-2rem))] max-w-none p-6 sm:p-8',
+          contentClass: 'w-[min(36rem,calc(100vw-2rem))] max-w-none',
         },
       )
       .closed$.subscribe(() => {

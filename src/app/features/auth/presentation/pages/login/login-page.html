@@ -1,3 +1,30 @@
-<section class="w-screen h-screen flex items-center justify-center">
-  <app-login-form [navigating]="navigating()" />
-</section>
+<main
+  *transloco="let t; prefix: 'auth.components.loginForm'"
+  class="grid min-h-dvh min-w-0 place-items-center px-(--layout-gutter) py-8 sm:py-12"
+>
+  <div
+    class="grid w-full max-w-4xl items-stretch gap-(--layout-panel) md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]"
+  >
+    <section
+      class="flex min-w-0 flex-col justify-center gap-5 rounded-2xl border bg-card bg-linear-to-br from-info/12 via-card to-card p-(--layout-panel) shadow-sm"
+    >
+      <img
+        class="size-12 rounded-xl object-contain"
+        src="assets/images/logo.png"
+        alt=""
+        width="48"
+        height="48"
+      />
+      <div class="min-w-0 space-y-3">
+        <p class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+          {{ t('workspace') }}
+        </p>
+        <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">Oundtrack</h1>
+        <p class="max-w-xs text-sm leading-relaxed text-muted-foreground">
+          {{ t('workspaceDescription') }}
+        </p>
+      </div>
+    </section>
+    <app-login-form [navigating]="navigating()" />
+  </div>
+</main>

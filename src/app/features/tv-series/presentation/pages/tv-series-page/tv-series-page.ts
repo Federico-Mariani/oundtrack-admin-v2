@@ -1,4 +1,4 @@
-import { PageHeader } from '@shared/ui/page-header/page-header';
+import { CatalogWorkspace } from '@shared/ui/catalog-workspace/catalog-workspace';
 import { CreateTvSeriesModal } from '../../components/create-tv-series-modal/create-tv-series-modal';
 import { CatalogCreationDialog } from '@app/core/catalog/presentation/catalog-creation-dialog';
 import { Button } from '@shared/ui/button/button';
@@ -45,7 +45,7 @@ import { TvSeriesDetailModal } from '../../components/tv-series-detail-modal/tv-
   selector: 'app-tv-series-page',
   templateUrl: './tv-series-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeader, Button, TranslocoDirective, TvSeriesFilters, TvSeriesTable],
+  imports: [CatalogWorkspace, Button, TranslocoDirective, TvSeriesFilters, TvSeriesTable],
   providers: [provideIcons({ lucideTv, lucidePlus })],
 })
 export class TvSeriesPage {

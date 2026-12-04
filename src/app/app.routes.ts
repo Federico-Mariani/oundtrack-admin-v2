@@ -1,4 +1,5 @@
 import { CONSUMABLES_PATHS, loadConsumablesRoutes } from '@features/consumables';
+import { USERS_PATHS, loadUsersRoutes } from '@features/users';
 import { AVATARS_PATHS } from '@features/avatars';
 import type { Routes } from '@angular/router';
 import { AUTH_PATHS, authGuard } from '@features/auth';
@@ -24,6 +25,7 @@ export const routes: Routes = [
         path: CONSUMABLES_PATHS.root,
         loadChildren: loadConsumablesRoutes,
       },
+      { path: USERS_PATHS.root, loadChildren: loadUsersRoutes },
       {
         path: AVATARS_PATHS.root,
         loadChildren: () => import('@features/avatars').then((m) => m.AVATARS_ROUTES),

@@ -13,7 +13,7 @@ export class CatalogCreationDialog {
       .open(component, undefined, {
         viewContainerRef: this.container,
         disableClose: true,
-        contentClass: 'w-[min(36rem,calc(100vw-2rem))] max-w-none p-6 sm:p-8',
+        contentClass: 'w-[min(36rem,calc(100vw-2rem))] max-w-none',
       })
       .closed$.subscribe((changed) => {
         this.opened = false;

@@ -1,4 +1,4 @@
-import { PageHeader } from '@shared/ui/page-header/page-header';
+import { CatalogWorkspace } from '@shared/ui/catalog-workspace/catalog-workspace';
 import { CreateMovieModal } from '../../components/create-movie-modal/create-movie-modal';
 import { CatalogCreationDialog } from '@app/core/catalog/presentation/catalog-creation-dialog';
 import { Button } from '@shared/ui/button/button';
@@ -45,7 +45,7 @@ import { MoviesTable } from '../../components/movies-table/movies-table';
   selector: 'app-movies-page',
   templateUrl: './movies-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeader, Button, MoviesFilters, MoviesTable, TranslocoDirective],
+  imports: [CatalogWorkspace, Button, MoviesFilters, MoviesTable, TranslocoDirective],
   providers: [provideIcons({ lucideFilm, lucidePlus })],
 })
 export class MoviesPage {

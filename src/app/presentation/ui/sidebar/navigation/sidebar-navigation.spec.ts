@@ -3,7 +3,15 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { provideIcons } from '@ng-icons/core';
-import { lucideFilm, lucideHome, lucideTags, lucideTv, lucideUserRound } from '@ng-icons/lucide';
+import {
+  lucideFilm,
+  lucideLayoutGrid,
+  lucidePackage,
+  lucideTags,
+  lucideTv,
+  lucideUserRound,
+  lucideUsers,
+} from '@ng-icons/lucide';
 import { HlmSidebarService } from '@spartan-ng/helm/sidebar';
 import { of } from 'rxjs';
 import { SidebarNavigation } from './sidebar-navigation';
@@ -35,9 +43,25 @@ describe('Configured sidebar navigation', () => {
           { path: 'tv-series', component: SidebarTestPage },
           { path: 'avatars', component: SidebarTestPage },
           { path: 'game-categories', component: SidebarTestPage },
+          { path: 'consumables', component: SidebarTestPage },
+          {
+            path: 'users',
+            children: [
+              { path: '', component: SidebarTestPage },
+              { path: ':userId', component: SidebarTestPage },
+            ],
+          },
           { path: 'reports', component: SidebarTestPage },
         ]),
-        provideIcons({ lucideFilm, lucideHome, lucideTags, lucideTv, lucideUserRound }),
+        provideIcons({
+          lucideFilm,
+          lucideLayoutGrid,
+          lucidePackage,
+          lucideTags,
+          lucideTv,
+          lucideUserRound,
+          lucideUsers,
+        }),
         provideTransloco({
           config: {
             availableLangs: ['en', 'it'],
@@ -77,6 +101,28 @@ describe('Configured sidebar navigation', () => {
     expect(element.querySelectorAll('a[aria-current="page"]')).toHaveLength(1);
   });
 
+  it('groups the main links by task, translates the headings, and highlights the player area on detail routes', async () => {
+    const { fixture, element, router } = await setup();
+    const catalog = element.querySelector('[aria-labelledby="admin-menu-game-catalog"]');
+    const players = element.querySelector('[aria-labelledby="admin-menu-players-and-profiles"]');
+    const links = (group: Element | null) =>
+      Array.from(group?.querySelectorAll('a') ?? [], (link) => link.getAttribute('href'));
+
+    expect(catalog?.querySelector('[id]')?.textContent.trim()).toBe('Game catalog');
+    expect(players?.querySelector('[id]')?.textContent.trim()).toBe('Players and profiles');
+    expect(links(catalog)).toEqual(['/movies', '/tv-series', '/game-categories', '/consumables']);
+    expect(links(players)).toEqual(['/users', '/avatars']);
+    expect(element.querySelector('a[href="/"]')?.textContent.trim()).toBe('Overview');
+
+    TestBed.inject(TranslocoService).setActiveLang('it');
+    await router.navigateByUrl('/users/demo-player');
+    await fixture.whenStable();
+    expect(catalog?.querySelector('[id]')?.textContent.trim()).toBe('Catalogo di gioco');
+    expect(players?.querySelector('[id]')?.textContent.trim()).toBe('Giocatori e profili');
+    expect(element.querySelector('a[aria-current="page"]')?.getAttribute('href')).toBe('/users');
+    expect(element.querySelectorAll('a[aria-current="page"]')).toHaveLength(1);
+  });
+
   it('closes the mobile panel on normal navigation but preserves modifier clicks', async () => {
     const { fixture, element } = await setup();
     const close = vi.spyOn(TestBed.inject(HlmSidebarService), 'setOpenMobile');
@@ -93,7 +139,7 @@ describe('Configured sidebar navigation', () => {
     fixture.componentRef.setInput('groups', [
       {
         id: 'custom',
-        items: [{ id: 'reports', labelKey: 'sidebar.menu.home', commands: ['/reports'] }],
+        items: [{ id: 'reports', labelKey: 'sidebar.menu.overview', commands: ['/reports'] }],
       },
     ]);
     await fixture.whenStable();

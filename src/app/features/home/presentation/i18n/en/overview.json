@@ -1,0 +1,28 @@
+{
+  "title": "Overview",
+  "description": "Open an Oundtrack management area.",
+  "support": {
+    "title": "Player support",
+    "description": "Find a player, review activity and transactions, or manage account access."
+  },
+  "consumables": {
+    "title": "Consumables",
+    "description": "Manage the catalog, offers, and effect timelines."
+  },
+  "movies": {
+    "title": "Movies",
+    "description": "Organize movies, soundtracks, and hints."
+  },
+  "series": {
+    "title": "TV series",
+    "description": "Manage series, soundtracks, and hints."
+  },
+  "avatars": {
+    "title": "Avatars",
+    "description": "Upload and organize profile artwork."
+  },
+  "categories": {
+    "title": "Game categories",
+    "description": "Manage categories and their available languages."
+  }
+}

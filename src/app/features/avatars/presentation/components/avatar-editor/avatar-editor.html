@@ -4,22 +4,24 @@
   [description]="t(params.avatar ? 'editDescription' : 'description')"
   [closeDisabled]="busy()"
 >
-  <form class="space-y-6" (submit)="submit($event)">
-    <app-image-upload-field
-      translationPrefix="avatars.editor"
-      previewClass="mx-auto aspect-square size-40 rounded-lg bg-muted/40"
-      [selection]="selection"
-      [disabled]="busy()"
-      [submitted]="submitted()"
-      [existingImage]="params.avatar?.path ?? null"
-    />
-    @if (busy()) {
-      <app-upload-progress [label]="t('phases.' + phase())" [value]="progress()" />
-    }
-    @if (error(); as failure) {
-      <p role="alert" class="text-sm text-destructive">{{ t('errors.' + failure.code) }}</p>
-    }
-    <div class="grid gap-3 pt-2">
+  <form class="space-y-(--layout-panel)" (submit)="submit($event)">
+    <div class="min-w-0 space-y-4 rounded-2xl border bg-card p-(--layout-panel)">
+      <app-image-upload-field
+        translationPrefix="avatars.editor"
+        previewClass="mx-auto aspect-square size-40 rounded-lg bg-muted/40"
+        [selection]="selection"
+        [disabled]="busy()"
+        [submitted]="submitted()"
+        [existingImage]="params.avatar?.path ?? null"
+      />
+      @if (busy()) {
+        <app-upload-progress [label]="t('phases.' + phase())" [value]="progress()" />
+      }
+      @if (error(); as failure) {
+        <p role="alert" class="text-sm text-destructive">{{ t('errors.' + failure.code) }}</p>
+      }
+    </div>
+    <div class="grid gap-3">
       <app-button
         type="submit"
         [text]="t('save')"

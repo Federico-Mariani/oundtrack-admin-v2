@@ -8,10 +8,10 @@
   "
   [closeDisabled]="busy()"
 >
-  <form class="mt-7 space-y-6" (submit)="submit($event)">
+  <form class="grid min-w-0 gap-(--layout-panel)" (submit)="submit($event)">
     @if (params.mode !== modes.Delete) {
       @if (params.mode === modes.Create) {
-        <div class="space-y-2.5">
+        <div class="min-w-0 space-y-3 rounded-2xl border bg-card p-(--layout-panel)">
           <p class="text-sm font-medium">{{ t('type') }}</p>
           <app-select
             [items]="typeItems()"
@@ -23,7 +23,9 @@
         </div>
       }
       @if (type(); as type) {
-        <div class="flex items-center gap-4 rounded-lg bg-muted/50 p-4">
+        <div
+          class="flex items-center gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-(--layout-panel)"
+        >
           <app-hint-icon [src]="icon()" />
           <app-heading-3 [text]="t('types.' + type)" />
         </div>
@@ -39,10 +41,13 @@
           />
         </div>
       }
-      <div class="grid gap-6">
+      <div class="grid min-w-0 gap-(--layout-panel)">
         @if (!visual()) {
-          <fieldset class="space-y-3" [disabled]="metadataLocked()">
-            <legend class="mb-2 text-sm font-medium">{{ t('languageSelection') }}</legend>
+          <fieldset
+            class="min-w-0 space-y-3 rounded-2xl border bg-card p-(--layout-panel)"
+            [disabled]="metadataLocked()"
+          >
+            <legend class="px-1 text-sm font-semibold">{{ t('languageSelection') }}</legend>
             <p class="text-sm leading-relaxed text-muted-foreground">
               {{ t(params.mode === modes.Edit ? 'editLanguagesHint' : 'languagesHint') }}
             </p>
@@ -69,7 +74,7 @@
           </fieldset>
         }
         @if (params.mode !== modes.Translate) {
-          <div class="space-y-2.5">
+          <div class="min-w-0 space-y-2 rounded-2xl border bg-card p-(--layout-panel)">
             <p class="text-sm font-medium">{{ t('cost') }}</p>
             <p class="text-lg font-semibold tabular-nums" aria-live="polite">{{ cost() }}</p>
             <p class="text-xs leading-relaxed text-muted-foreground">{{ t('fixedCost') }}</p>
@@ -77,16 +82,20 @@
         }
       </div>
       @if (visual()) {
-        <app-image-upload-field
-          translationPrefix="hints.editor"
-          [selection]="selection"
-          [disabled]="busy() || uncertain()"
-          [submitted]="submitted()"
-          [existingImage]="existingImage()"
-          [required]="imageRequired()"
-        />
+        <div class="min-w-0 rounded-2xl border bg-card p-(--layout-panel)">
+          <app-image-upload-field
+            translationPrefix="hints.editor"
+            [selection]="selection"
+            [disabled]="busy() || uncertain()"
+            [submitted]="submitted()"
+            [existingImage]="existingImage()"
+            [required]="imageRequired()"
+          />
+        </div>
       } @else {
-        <app-textarea [formField]="fields.text" [label]="t('text')" [messages]="textErrors()" />
+        <div class="min-w-0 rounded-2xl border bg-card p-(--layout-panel)">
+          <app-textarea [formField]="fields.text" [label]="t('text')" [messages]="textErrors()" />
+        </div>
       }
     }
     @if (busy()) {

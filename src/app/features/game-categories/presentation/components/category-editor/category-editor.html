@@ -5,45 +5,49 @@
   [closeDisabled]="busy()"
   [closeResult]="!!prepared() || uncertain()"
 >
-  <form class="mt-6 space-y-6" (submit)="submit($event)">
-    <section class="space-y-4">
-      <div class="space-y-1">
-        <h3 class="text-sm font-semibold">{{ t('names') }}</h3>
-        <p class="text-sm text-muted-foreground">{{ t('namesHint') }}</p>
+  <form class="space-y-(--layout-panel)" (submit)="submit($event)">
+    <app-form-section
+      class="@container rounded-2xl border bg-card p-(--layout-panel)"
+      [title]="t('names')"
+      [description]="t('namesHint')"
+    >
+      <div class="grid min-w-0 gap-4 @xs:grid-cols-2">
+        @for (locale of locales; track locale) {
+          <app-text-input
+            [formField]="fields[locale]"
+            [label]="t('languages.' + locale)"
+            [messages]="nameErrors()"
+          />
+        }
       </div>
-      @for (locale of locales; track locale) {
-        <app-text-input
-          [formField]="fields[locale]"
-          [label]="t('languages.' + locale)"
-          [messages]="nameErrors()"
-        />
-      }
       @if (submitted() && !names().length) {
         <p role="alert" class="text-sm text-destructive">{{ t('requiredName') }}</p>
       }
       @if (removedExisting()) {
         <p role="alert" class="text-sm text-destructive">{{ t('keepExisting') }}</p>
       }
-    </section>
-    <app-image-upload-field
-      translationPrefix="gameCategories.editor"
-      previewClass="mx-auto aspect-square size-40 rounded-lg bg-muted/40"
-      [selection]="selection"
-      [disabled]="busy() || uncertain()"
-      [submitted]="submitted()"
-      [existingImage]="image()"
-      [required]="false"
-    />
-    @if (busy()) {
-      <app-upload-progress [label]="t('phases.' + phase())" [value]="progress()" />
-    }
+    </app-form-section>
+    <div class="min-w-0 space-y-4 rounded-2xl border bg-card p-(--layout-panel)">
+      <app-image-upload-field
+        translationPrefix="gameCategories.editor"
+        previewClass="mx-auto aspect-square size-40 rounded-lg bg-muted/40"
+        [selection]="selection"
+        [disabled]="busy() || uncertain()"
+        [submitted]="submitted()"
+        [existingImage]="image()"
+        [required]="false"
+      />
+      @if (busy()) {
+        <app-upload-progress [label]="t('phases.' + phase())" [value]="progress()" />
+      }
+    </div>
     @if (prepared() && error()) {
       <p class="text-sm text-muted-foreground">{{ t('resume') }}</p>
     }
     @if (error()) {
       <p role="alert" class="text-sm text-destructive">{{ t(errorKey()) }}</p>
     }
-    <div class="grid gap-3 pt-2">
+    <div class="grid gap-3">
       <app-button
         type="submit"
         [text]="t('save')"

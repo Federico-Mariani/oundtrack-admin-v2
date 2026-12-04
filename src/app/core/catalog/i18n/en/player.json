@@ -10,5 +10,10 @@
   "seek": "Playback position",
   "mute": "Mute",
   "unmute": "Unmute",
-  "buffering": "Loading audio…"
+  "buffering": "Loading audio…",
+  "manageAudio": "Manage soundtrack",
+  "languages": "Edit languages",
+  "replaceAudio": "Replace audio",
+  "uploadAudio": "Upload audio",
+  "info": "Track details"
 }

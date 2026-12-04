@@ -1,46 +1,72 @@
-<div hlmSidebarWrapper class="h-dvh min-h-0 overflow-hidden">
-  <hlm-sidebar collapsible="icon" *transloco="let t">
-    <div hlmSidebarHeader>
+<div
+  hlmSidebarWrapper
+  class="h-dvh min-h-0 overflow-hidden has-[>hlm-sidebar>[data-slot=sidebar-gap]]:ps-(--layout-gutter)"
+>
+  <hlm-sidebar
+    *transloco="let t"
+    variant="floating"
+    collapsible="icon"
+    sidebarContainerClass="h-dvh p-0 py-(--layout-gutter) data-[side=left]:left-(--layout-gutter) group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+--spacing(4))]"
+  >
+    <div hlmSidebarHeader class="p-(--layout-detail) group-data-[collapsible=icon]:p-2">
       <ul hlmSidebarMenu>
         <li hlmSidebarMenuItem>
-          <div class="flex items-center gap-2 overflow-hidden rounded-md p-2">
-            <img class="w-8 h-8" src="assets/images/logo.png" alt="Oundtrack logo" />
+          <div class="flex min-w-0 items-center gap-3 overflow-hidden rounded-xl p-2">
+            <img
+              class="size-8 shrink-0 rounded-lg border border-sidebar-border object-contain"
+              src="assets/images/logo.png"
+              alt=""
+            />
             <div class="grid flex-1 text-start text-sm leading-tight">
               <span class="truncate font-medium">{{ t('sidebar.menu.title') }}</span>
-              <span class="truncate text-xs">{{ t('sidebar.menu.subTitle') }}</span>
+              <span class="truncate text-xs text-muted-foreground">{{
+                t('sidebar.menu.subTitle')
+              }}</span>
             </div>
           </div>
         </li>
       </ul>
     </div>
-    <div hlmSidebarContent>
+    <div hlmSidebarContent class="group-data-[collapsible=icon]:overflow-y-auto">
       <app-sidebar-navigation [groups]="groups()" />
     </div>
-    <div hlmSidebarFooter>
-      <ul hlmSidebarMenu>
-        <li hlmSidebarMenuItem>
+    <div hlmSidebarFooter class="p-(--layout-detail) group-data-[collapsible=icon]:p-2">
+      <ul hlmSidebarMenu class="group-data-[collapsible=icon]:items-center">
+        <li hlmSidebarMenuItem class="group-data-[collapsible=icon]:w-8">
           <button
             hlmSidebarMenuButton
+            class="rounded-xl border border-sidebar-border bg-sidebar-accent/40 group-data-[collapsible=icon]:justify-center"
             size="lg"
             align="end"
             side="right"
             [hlmDropdownMenuTrigger]="menu"
             [disabled]="loggingOut()"
             [attr.aria-busy]="loggingOut()"
+            [attr.aria-label]="t('sidebar.menu.account')"
+            [attr.title]="t('sidebar.menu.account')"
           >
-            @if (user()?.avatar) {
-              <app-avatar [alt]="'avatar'" [source]="user()!.avatar!" />
+            @if (user(); as operator) {
+              <app-avatar
+                class="flex shrink-0 group-data-[collapsible=icon]:[&_hlm-avatar]:size-7"
+                [class]="loggingOut() ? 'group-data-[collapsible=icon]:hidden' : ''"
+                alt=""
+                [source]="operator.avatar ?? null"
+              />
             }
-            <div class="grid flex-1 text-start text-sm leading-tight">
+            <div
+              class="grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden"
+            >
               <span class="truncate font-medium"
                 >{{ user()?.firstName }} {{ user()?.lastName }}</span
               >
-              <span class="truncate text-xs">{{ user()?.email }}</span>
+              <span class="truncate text-xs text-muted-foreground">{{ user()?.email }}</span>
             </div>
             @if (loggingOut()) {
               <hlm-spinner />
             } @else {
-              <ng-icon name="lucideChevronsUpDown" />
+              <span class="flex shrink-0 group-data-[collapsible=icon]:hidden">
+                <ng-icon name="lucideChevronsUpDown" aria-hidden="true" />
+              </span>
             }
           </button>
           <ng-template #menu>
@@ -54,7 +80,7 @@
                     <span class="truncate font-medium"
                       >{{ user()?.firstName }} {{ user()?.lastName }}</span
                     >
-                    <span class="truncate text-xs">{{ user()?.email }}</span>
+                    <span class="truncate text-xs text-muted-foreground">{{ user()?.email }}</span>
                   </div>
                 </button>
               </hlm-dropdown-menu-group>

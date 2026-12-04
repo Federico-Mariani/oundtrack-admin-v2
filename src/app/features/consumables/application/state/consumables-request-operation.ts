@@ -4,6 +4,4 @@ export const ConsumablesOperation = {
   Detail: 'Read offer',
   Change: 'Change offer',
   Icon: 'Upload icon',
-  Refund: 'Refund purchase',
-  Reconcile: 'Reconcile wallet',
 } as const;

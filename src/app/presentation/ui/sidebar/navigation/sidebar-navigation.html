@@ -1,15 +1,24 @@
 <nav *transloco="let t" [attr.aria-label]="t('sidebar.menu.navigation')">
   @for (group of groups(); track group.id) {
-    <div hlmSidebarGroup>
+    <div
+      hlmSidebarGroup
+      class="px-(--layout-detail) py-2 group-data-[collapsible=icon]:px-2"
+      [attr.role]="group.labelKey ? 'group' : null"
+      [attr.aria-labelledby]="group.labelKey ? 'admin-menu-' + group.id : null"
+    >
       @if (group.labelKey; as label) {
-        <div hlmSidebarGroupLabel class="group-data-[collapsible=icon]:pointer-events-none">
+        <div
+          hlmSidebarGroupLabel
+          [id]="'admin-menu-' + group.id"
+          class="font-semibold tracking-wide text-muted-foreground group-data-[collapsible=icon]:pointer-events-none"
+        >
           {{ t(label) }}
         </div>
       }
       <div hlmSidebarGroupContent>
-        <ul hlmSidebarMenu>
+        <ul hlmSidebarMenu class="group-data-[collapsible=icon]:items-center">
           @for (item of group.items; track item.id) {
-            <li hlmSidebarMenuItem>
+            <li hlmSidebarMenuItem class="group-data-[collapsible=icon]:w-8">
               @if (item.children?.length) {
                 <div
                   hlmCollapsible
@@ -23,18 +32,21 @@
                     type="button"
                     hlmSidebarMenuButton
                     hlmCollapsibleTrigger
+                    class="h-10 group-data-[collapsible=icon]:justify-center"
                     [closeMobileSidebarOnClick]="false"
                     [attr.title]="t(item.labelKey)"
                   >
                     @if (item.icon; as icon) {
                       <ng-icon [name]="icon" aria-hidden="true" />
                     }
-                    <span>{{ t(item.labelKey) }}</span>
-                    <ng-icon
-                      name="lucideChevronRight"
-                      aria-hidden="true"
-                      class="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-90"
-                    />
+                    <span class="group-data-[collapsible=icon]:sr-only">{{
+                      t(item.labelKey)
+                    }}</span>
+                    <span
+                      class="ml-auto flex shrink-0 transition-transform group-data-[collapsible=icon]:hidden group-data-[state=open]/collapsible:rotate-90"
+                    >
+                      <ng-icon name="lucideChevronRight" aria-hidden="true" />
+                    </span>
                   </button>
                   <hlm-collapsible-content>
                     <ul hlmSidebarMenuSub>
@@ -64,6 +76,7 @@
               } @else {
                 <a
                   hlmSidebarMenuButton
+                  class="h-10 rounded-lg group-data-[collapsible=icon]:justify-center aria-[current=page]:bg-info/10! aria-[current=page]:text-sidebar-accent-foreground!"
                   [closeMobileSidebarOnClick]="false"
                   [routerLink]="item.commands"
                   routerLinkActive
@@ -77,7 +90,7 @@
                   @if (item.icon; as icon) {
                     <ng-icon [name]="icon" aria-hidden="true" />
                   }
-                  <span>{{ t(item.labelKey) }}</span>
+                  <span class="group-data-[collapsible=icon]:sr-only">{{ t(item.labelKey) }}</span>
                 </a>
               }
             </li>

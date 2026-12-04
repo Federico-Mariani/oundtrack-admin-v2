@@ -81,6 +81,7 @@ export class DataTable<TData extends RowData> {
   readonly pageChange = output<PageRequest>();
   readonly resetQuery = output();
   readonly showPagination = input(true);
+  readonly pinnedEndColumn = input<string | null>(null);
 
   protected readonly density = signal<DataTableDensity>('comfortable');
   protected readonly table = injectTable(() => ({

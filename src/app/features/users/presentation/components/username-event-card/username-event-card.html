@@ -1,0 +1,25 @@
+<app-user-history-card
+  *transloco="let t; prefix: 'usersSupport.support.profile'"
+  [title]="t('events.' + event().action)"
+  [icon]="
+    event().action === actions.Grant
+      ? 'lucideKeyRound'
+      : event().action === actions.Change
+        ? 'lucidePencilLine'
+        : 'lucideUserPlus'
+  "
+  [tone]="event().action === actions.Grant ? historyTone.Warning : historyTone.Neutral"
+  [meta]="format.timestamp(event().createdAt)"
+>
+  <div historyDetail class="text-sm wrap-anywhere">
+    @if (event().nextFullUsername; as username) {
+      {{
+        event().previousFullUsername
+          ? t('rename', { from: event().previousFullUsername, to: username })
+          : username
+      }}
+    } @else if (event().actorId; as actorId) {
+      <p class="text-xs text-muted-foreground">{{ t('operator', { id: actorId }) }}</p>
+    }
+  </div>
+</app-user-history-card>

@@ -4,14 +4,54 @@ Every new or changed Admin page, dialog and control must look and behave like th
 
 ## Layout and spacing
 
-| Surface | Convention                                                                                                                                                                                                                                         |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Page    | Let `DefaultLayout` supply the page gutter and scrolling area. Align the header, filters and content to the same edge. Catalogs use `PageHeader` and `gap-6` between the header and table.                                                         |
-| Form    | Use `FormSection` for related fields. Follow the editor’s `space-y-8` between sections and `gap-4` within field grids. Keep labels and errors close to their field. Inputs, selects and buttons in the same row use matching heights.              |
-| Dialog  | Use `ModalFrame`. For standard editor dialogs, start with `p-6 sm:p-8`. Align title, content and actions to the same inset. Keep width stable when the language or loading state changes; limit it to the viewport and scroll long content inside. |
-| Actions | Keep one primary action per task. In editor dialogs, stack primary and secondary actions at full width (`h-11 w-full`, `gap-3`). Use the compact variants for table and toolbar actions.                                                           |
+| Surface | Convention                                                                                                                                                                                                                                           |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page    | Let `DefaultLayout` supply the page gutter and scrolling area. Align the header, filters and content to the same edge. Catalogs use `CatalogWorkspace` and the shared panel gap between the header, filters and table.                               |
+| Form    | Use `FormSection` for related fields. Follow the editor’s `space-y-8` between sections and `gap-4` within field grids. Keep labels and errors close to their field. Inputs, selects and buttons in the same row use matching heights.                |
+| Dialog  | Use `ModalFrame` and let `ModalService` supply the standard dialog inset. Align title, content and actions to the same inset. Keep width stable when the language or loading state changes; limit it to the viewport and scroll long content inside. |
+| Actions | Keep one primary action per task. In editor dialogs, stack primary and secondary actions at full width (`h-11 w-full`, `gap-3`). Use the compact variants for table and toolbar actions.                                                             |
 
-These values describe the reference layouts. Give each gutter one owner: when a container supplies padding, its children should not add a second inset. Preserve equal side padding and a visible bottom inset when a card expands. Prefer a heading and a list to nested cards or extra dividers. If a different layout solves a specific usability problem, explain the reason in the PR and extend the shared component when the pattern recurs.
+Use the responsive spacing tokens defined in `src/styles.css`. Do not re-create these
+rules with local `p-*` / `sm:p-*` combinations.
+
+| Token             | Below `sm` | `sm` and wider | Use                                                              |
+| ----------------- | ---------- | -------------- | ---------------------------------------------------------------- |
+| `--layout-gutter` | 16 px      | 24 px          | Outer canvas, toolbar alignment and desktop sidebar clearance    |
+| `--layout-panel`  | 20 px      | 24 px          | Top-level card inset and separation between independent surfaces |
+| `--layout-detail` | 12 px      | 16 px          | Nested rows, compact boxes and toolbars                          |
+| `--layout-dialog` | 24 px      | 32 px          | Standard modal shell inset; editors do not repeat it             |
+
+For example, use `p-(--layout-panel)` on a standalone card and `gap-(--layout-panel)`
+for its bento grid. Card headers and bodies separated by a divider share the same inset.
+Loading and empty states should align with populated content. Keep controls, table cells and
+full-bleed media on their appropriate density: standard dialogs receive one outer inset,
+while full-bleed dialogs put it on their inner content only. Give each gutter one owner: when a container supplies padding, its children should not add a second inset. Preserve equal side padding and a visible bottom inset when a card expands. Prefer a heading and a list to nested cards or extra dividers. If a different layout solves a specific usability problem, explain the reason in the PR and extend the shared component when the pattern recurs.
+
+## Bento dashboards
+
+Use a bento layout for new or substantially revised dashboard overviews and record summaries.
+The dashboard shell provides an unframed scrolling canvas and page gutters, not a bordered
+container around the whole page. The shell shares one responsive outer gutter between the
+desktop sidebar, floating toolbar and page, while the mobile sidebar keeps the Spartan drawer.
+Keep the toolbar surface aligned with the page and let only a non-interactive background fade
+extend beyond it during scrolling. Use independent cards with responsive column spans and clear
+separation between topics. Put the key value or next action first; group related secondary
+information with typography and spacing before adding a divider or another surface.
+
+Use the existing cards, buttons, tabs, badges and semantic color tokens. Color should mark a
+meaningful difference (status, series or action) and never be the only way to distinguish it.
+Keep tables for scan-heavy datasets and existing form components for editing. A chart should
+describe recorded data and have readable labels; do not invent trends or show a chart for
+missing data. Check narrow, medium and wide widths before shipping a bento layout.
+
+## Alignment and visual rhythm
+
+Use the same leading and trailing edges for page headers, controls and content. Align
+titles and descriptions to one text column. Center icons and actions inside their controls
+and use the same height for a filter input and its companion buttons. Use `PanelHeading`
+for peer support-card headings. Give peer cards equal columns when they have the same
+importance; reserve asymmetry for a genuinely featured panel. Keep text start-aligned
+where users read and compare it.
 
 ## Components and visual language
 

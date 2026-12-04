@@ -1,9 +1,20 @@
-<hlm-card *transloco="let translator; prefix: i18nScope">
+<hlm-card
+  class="h-full rounded-2xl [--card-spacing:var(--layout-panel)]"
+  *transloco="let translator; prefix: i18nScope"
+>
   <hlm-card-header>
-    <h3 hlmCardTitle>{{ translator('components.loginForm.title') }}</h3>
+    <h2 hlmCardTitle>{{ translator('components.loginForm.title') }}</h2>
     <p hlmCardDescription>{{ translator('components.loginForm.description') }}</p>
   </hlm-card-header>
   <div hlmCardContent>
+    @if (accessError(); as code) {
+      <p
+        role="alert"
+        class="mb-(--layout-detail) rounded-lg border border-destructive/25 bg-destructive/5 p-(--layout-detail) text-sm text-destructive"
+      >
+        {{ translator('errors.login.' + code) }}
+      </p>
+    }
     <form [formRoot]="loginFormController.form" id="login-form">
       <hlm-field-group>
         <app-email-input [formField]="loginFormController.form.email" />
@@ -12,8 +23,9 @@
     </form>
   </div>
   <hlm-card-footer>
-    <hlm-field>
+    <hlm-field class="grid w-full grid-cols-2 gap-3">
       <app-button
+        buttonClass="w-full"
         [loading]="busy()"
         [text]="translator('components.loginForm.actions.submit')"
         [disabled]="!canSubmit() || busy()"
@@ -24,6 +36,7 @@
         (click)="reset()"
         [text]="translator('components.loginForm.actions.reset')"
         [disabled]="!canSubmit() || busy()"
+        buttonClass="w-full"
         variant="outline"
       />
     </hlm-field>

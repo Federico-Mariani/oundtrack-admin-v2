@@ -1,4 +1,4 @@
-import { PageHeader } from '@shared/ui/page-header/page-header';
+import { CatalogWorkspace } from '@shared/ui/catalog-workspace/catalog-workspace';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -21,7 +21,7 @@ import { ConsumablesTable } from '../../components/consumables-table/consumables
 @Component({
   selector: 'app-consumables-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageHeader, TranslocoDirective, Button, ConsumablesTable],
+  imports: [CatalogWorkspace, TranslocoDirective, Button, ConsumablesTable],
   providers: [provideIcons({ lucidePackage, lucidePlus })],
   templateUrl: './consumables-page.html',
 })
@@ -51,8 +51,8 @@ export class ConsumablesPage {
         disableClose: true,
         contentClass:
           params.mode === CatalogDialogMode.Create || params.mode === CatalogDialogMode.Edit
-            ? 'w-[min(66rem,calc(100vw-2rem))] max-w-none p-6 sm:max-w-none sm:p-8'
-            : 'w-[min(42rem,calc(100vw-2rem))] max-w-none p-6 sm:max-w-none sm:p-8',
+            ? 'w-[min(66rem,calc(100vw-2rem))] max-w-none sm:max-w-none'
+            : 'w-[min(42rem,calc(100vw-2rem))] max-w-none sm:max-w-none',
       })
       .closed$.subscribe((changed) => {
         this.opened = false;

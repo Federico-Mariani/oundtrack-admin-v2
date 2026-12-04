@@ -10,5 +10,10 @@
   "seek": "Posizione di riproduzione",
   "mute": "Disattiva audio",
   "unmute": "Attiva audio",
-  "buffering": "Caricamento audio…"
+  "buffering": "Caricamento audio…",
+  "manageAudio": "Gestisci colonna sonora",
+  "languages": "Modifica lingue",
+  "replaceAudio": "Sostituisci audio",
+  "uploadAudio": "Carica audio",
+  "info": "Dettagli del brano"
 }

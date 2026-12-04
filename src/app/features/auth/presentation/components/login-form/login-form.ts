@@ -27,7 +27,7 @@ import type { LoginFormModel } from '../../models/login-form.model';
     TranslocoDirective,
     Button,
   ],
-  host: { class: 'w-full sm:max-w-md' },
+  host: { class: 'block h-full min-w-0 w-full' },
 })
 export class LoginForm {
   private readonly authFacade = inject(AuthFacade);
@@ -43,6 +43,13 @@ export class LoginForm {
   protected readonly isLoggingIn = this.authFacade.requests.login.isLoading;
   protected readonly isLoadingCurrentUser = this.authFacade.requests.currentUser.isLoading;
   protected readonly loginError = this.authFacade.requests.login.error;
+
+  protected readonly accessError = computed(() => {
+    if (this.loginError()?.code === 'forbidden') {
+      return 'forbidden';
+    }
+    return this.authFacade.requests.currentUser.error()?.code ?? null;
+  });
 
   private readonly loginFieldErrors = computed(() => this.loginError()?.fieldErrors);
   protected readonly canSubmit: Signal<boolean> = computed(() => {

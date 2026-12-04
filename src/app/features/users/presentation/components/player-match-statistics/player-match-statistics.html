@@ -1,0 +1,146 @@
+<section
+  *transloco="let t; prefix: 'usersSupport.support.game'"
+  class="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-sm"
+>
+  <app-panel-heading
+    class="border-b p-(--layout-panel)"
+    [icon]="ranked() ? 'lucideTrophy' : 'lucideUsersRound'"
+    [title]="t(ranked() ? 'kinds.ranked' : 'kinds.friendly')"
+    [description]="t(ranked() ? 'rankedDescription' : 'friendlyDescription')"
+    [accent]="ranked() ? 'warning' : 'info'"
+  />
+
+  <div class="flex flex-1 flex-col gap-6 p-(--layout-panel)">
+    <dl class="grid min-w-0 grid-cols-2 gap-3">
+      <div class="min-w-0 rounded-lg border bg-background/65 p-(--layout-detail)">
+        <dt class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+          <ng-icon name="lucideCircleCheck" class="shrink-0 text-success" aria-hidden="true" />
+          {{ t('completed') }}
+        </dt>
+        <dd class="mt-1 text-xl font-semibold tabular-nums wrap-anywhere">
+          {{ format.integer(totals().completedGames) }}
+        </dd>
+      </div>
+      <div class="min-w-0 rounded-lg border bg-background/65 p-(--layout-detail)">
+        <dt class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+          <ng-icon name="lucideCirclePause" class="shrink-0 text-warning" aria-hidden="true" />
+          {{ t('interrupted') }}
+        </dt>
+        <dd class="mt-1 text-xl font-semibold tabular-nums wrap-anywhere">
+          {{ format.integer(totals().interruptedGames) }}
+        </dd>
+      </div>
+    </dl>
+
+    <div
+      class="@container min-w-0 space-y-4 rounded-xl border bg-background/70 p-(--layout-detail)"
+    >
+      <h3 class="text-sm font-semibold">{{ t('outcomes') }}</h3>
+      <div
+        class="grid min-w-0 items-center gap-5 @xs:grid-cols-[minmax(0,7rem)_minmax(0,1fr)] @xs:gap-6"
+      >
+        @if (outcomeChart(); as chart) {
+          <div class="relative mx-auto size-28 shrink-0" aria-hidden="true">
+            <svg data-slot="outcome-distribution" viewBox="0 0 120 120" class="size-full">
+              <g transform="rotate(-90 60 60)" fill="none" stroke-width="9">
+                <circle cx="60" cy="60" r="51" class="stroke-muted" />
+                @if (chart.wins > 0) {
+                  <circle
+                    data-outcome="wins"
+                    cx="60"
+                    cy="60"
+                    r="51"
+                    pathLength="100"
+                    class="stroke-success"
+                    [attr.stroke-dasharray]="chart.wins + ' 100'"
+                  />
+                }
+                @if (chart.draws > 0) {
+                  <circle
+                    data-outcome="draws"
+                    cx="60"
+                    cy="60"
+                    r="51"
+                    pathLength="100"
+                    class="stroke-muted-foreground"
+                    [attr.stroke-dasharray]="chart.draws + ' 100'"
+                    [attr.stroke-dashoffset]="-chart.wins"
+                  />
+                }
+                @if (chart.losses > 0) {
+                  <circle
+                    data-outcome="losses"
+                    cx="60"
+                    cy="60"
+                    r="51"
+                    pathLength="100"
+                    class="stroke-destructive"
+                    [attr.stroke-dasharray]="chart.losses + ' 100'"
+                    [attr.stroke-dashoffset]="-(chart.wins + chart.draws)"
+                  />
+                }
+              </g>
+            </svg>
+            <div class="absolute inset-3 flex flex-col items-center justify-center">
+              <p class="max-w-full text-xl leading-none font-semibold tabular-nums wrap-anywhere">
+                {{ format.integer(chart.total) }}
+              </p>
+              <p class="mt-1 text-center text-xs text-muted-foreground">{{ t('outcomeCount') }}</p>
+            </div>
+          </div>
+        } @else {
+          <p
+            class="rounded-lg border border-dashed p-3 text-xs leading-relaxed text-muted-foreground"
+          >
+            {{ t('noOutcomes') }}
+          </p>
+        }
+        <dl class="min-w-0 divide-y text-sm">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 py-2 first:pt-0">
+            <dt class="flex items-center gap-2 text-muted-foreground">
+              <span class="size-2 shrink-0 rounded-full bg-success" aria-hidden="true"></span
+              >{{ t('won') }}
+            </dt>
+            <dd class="font-semibold tabular-nums wrap-anywhere">
+              {{ format.integer(totals().wins) }}
+            </dd>
+          </div>
+          <div class="flex flex-wrap items-baseline justify-between gap-2 py-2">
+            <dt class="flex items-center gap-2 text-muted-foreground">
+              <span
+                class="size-2 shrink-0 rounded-full bg-muted-foreground"
+                aria-hidden="true"
+              ></span
+              >{{ t('drawn') }}
+            </dt>
+            <dd class="font-semibold tabular-nums wrap-anywhere">
+              {{ format.integer(totals().draws) }}
+            </dd>
+          </div>
+          <div class="flex flex-wrap items-baseline justify-between gap-2 py-2 last:pb-0">
+            <dt class="flex items-center gap-2 text-muted-foreground">
+              <span class="size-2 shrink-0 rounded-full bg-destructive" aria-hidden="true"></span
+              >{{ t('lost') }}
+            </dt>
+            <dd class="font-semibold tabular-nums wrap-anywhere">
+              {{ format.integer(totals().losses) }}
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <dl class="mt-auto flex min-w-0 flex-wrap items-center justify-between gap-2 border-t pt-4">
+      <dt class="flex items-center gap-2 text-sm text-muted-foreground">
+        <ng-icon name="lucideCrosshair" class="shrink-0 text-info" aria-hidden="true" />
+        {{ t('accuracy') }}
+      </dt>
+      <dd
+        class="text-sm font-medium tabular-nums"
+        [class.text-muted-foreground]="accuracy() === null"
+      >
+        {{ accuracy() ?? t('notEnoughGames') }}
+      </dd>
+    </dl>
+  </div>
+</section>

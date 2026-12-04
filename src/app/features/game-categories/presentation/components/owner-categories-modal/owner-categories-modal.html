@@ -4,24 +4,32 @@
   [description]="t('description')"
   [closeDisabled]="saving()"
 >
-  <div class="space-y-6">
-    <app-text-input
-      type="search"
-      inputMode="search"
-      [formField]="fields.search"
-      [label]="t('search')"
-      [placeholder]="t('searchPlaceholder')"
-    />
-    <p class="text-sm text-muted-foreground" aria-live="polite">
-      {{ t('selected', { count: selected().length }) }}
-    </p>
+  <div class="space-y-(--layout-panel)">
+    <div class="min-w-0 space-y-4 rounded-2xl border bg-card p-(--layout-panel)">
+      <app-text-input
+        type="search"
+        inputMode="search"
+        [formField]="fields.search"
+        [label]="t('search')"
+        [placeholder]="t('searchPlaceholder')"
+      />
+      <p
+        class="inline-flex max-w-full items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-sm font-medium wrap-anywhere"
+        aria-live="polite"
+      >
+        {{ t('selected', { count: selected().length }) }}
+      </p>
+    </div>
     @if (loadError()) {
       <div class="space-y-3" role="alert">
         <p class="text-sm text-destructive">{{ t('loadFailed') }}</p>
         <app-button variant="outline" [text]="t('retry')" (click)="reload()" />
       </div>
     }
-    <div class="max-h-80 min-h-32 overflow-y-auto space-y-2" [attr.aria-busy]="loading()">
+    <div
+      class="max-h-80 min-h-32 min-w-0 space-y-2 overflow-y-auto overscroll-contain rounded-2xl border bg-card p-(--layout-detail)"
+      [attr.aria-busy]="loading()"
+    >
       @if (loading() && !loaded()) {
         @for (item of [0, 1, 2]; track item) {
           <app-shimmer class="h-14 rounded-md" />
@@ -29,6 +37,7 @@
       } @else {
         @for (category of categories(); track category.id) {
           <app-checkbox-choice
+            [outlined]="false"
             [label]="category.name"
             [checked]="selected().includes(category.id)"
             [disabled]="saving() || loading() || !!loadError()"

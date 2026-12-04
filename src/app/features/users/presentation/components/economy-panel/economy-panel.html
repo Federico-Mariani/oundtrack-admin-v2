@@ -1,0 +1,263 @@
+<div
+  *transloco="let t; prefix: 'usersSupport.support.economy'"
+  class="flex min-w-0 flex-col gap-(--layout-panel)"
+>
+  <div class="grid min-w-0 items-stretch gap-(--layout-panel) xl:grid-cols-2">
+    <app-user-section-state
+      [request]="requests.economy"
+      [hasContent]="!!data.economy()"
+      (retry)="reloadWallet()"
+    >
+      @if (data.economy(); as wallet) {
+        <section
+          class="h-full min-w-0 space-y-(--layout-panel) rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
+        >
+          <app-panel-heading
+            icon="lucideWallet"
+            [title]="t('wallet')"
+            [description]="t('walletDescription')"
+          >
+            <app-button
+              variant="outline"
+              size="sm"
+              [text]="t('recheckWallet')"
+              [loading]="requests.economy.isLoading()"
+              (click)="reloadWallet()"
+            />
+          </app-panel-heading>
+          <div class="rounded-xl border border-info/20 bg-info/8 p-(--layout-detail)">
+            <div class="text-sm text-muted-foreground">{{ t('balance') }}</div>
+            <div class="mt-1.5 text-4xl font-semibold tracking-tight tabular-nums wrap-anywhere">
+              {{ format.integer(wallet.balance) }}
+            </div>
+          </div>
+          <p
+            role="status"
+            class="rounded-md border p-(--layout-detail) text-sm font-medium"
+            [class]="
+              wallet.reconciled
+                ? 'border-success/35 bg-success/10'
+                : 'border-destructive/35 bg-destructive/10'
+            "
+          >
+            {{ t(wallet.reconciled ? 'consistent' : 'mismatch') }}
+          </p>
+          <dl
+            class="grid min-w-0 gap-4 rounded-xl border bg-background/70 p-(--layout-detail) text-sm sm:grid-cols-2 sm:gap-6"
+          >
+            <div>
+              <dt class="text-muted-foreground">{{ t('latest') }}</dt>
+              <dd class="font-medium tabular-nums">
+                {{ wallet.latestBalance === null ? '—' : format.integer(wallet.latestBalance) }}
+              </dd>
+            </div>
+            <div>
+              <dt class="text-muted-foreground">{{ t('ledgerSum') }}</dt>
+              <dd class="font-medium tabular-nums">
+                {{ format.integer(wallet.ledgerSum) }}
+              </dd>
+            </div>
+          </dl>
+        </section>
+      }
+    </app-user-section-state>
+    <app-user-section-state
+      [request]="requests.inventory"
+      [hasContent]="data.inventory() !== null"
+      (retry)="reloadInventory()"
+    >
+      @if (data.inventory(); as inventory) {
+        <section
+          class="h-full min-w-0 space-y-(--layout-panel) rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
+        >
+          <app-panel-heading
+            icon="lucidePackage"
+            [title]="t('inventory')"
+            [description]="t('inventoryDescription')"
+          />
+          <ul class="grid max-h-80 gap-3 overflow-y-auto px-0.5 pb-0.5">
+            @for (item of inventory; track item.itemId) {
+              <li class="min-w-0">
+                <app-user-history-card icon="lucidePackage" [title]="item.name">
+                  <dl historyDetail class="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs">
+                    <div class="flex flex-col-reverse gap-0.5">
+                      <dt class="text-muted-foreground">{{ t('available') }}</dt>
+                      <dd class="font-semibold tabular-nums">
+                        {{ format.integer(item.available) }}
+                      </dd>
+                    </div>
+                    <div class="flex flex-col-reverse gap-0.5">
+                      <dt class="text-muted-foreground">{{ t('reserved') }}</dt>
+                      <dd class="font-semibold tabular-nums">
+                        {{ format.integer(item.reserved) }}
+                      </dd>
+                    </div>
+                    <div class="flex flex-col-reverse gap-0.5">
+                      <dt class="text-muted-foreground">{{ t('owned') }}</dt>
+                      <dd class="font-semibold tabular-nums">{{ format.integer(item.owned) }}</dd>
+                    </div>
+                  </dl>
+                </app-user-history-card>
+              </li>
+            } @empty {
+              <li class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                {{ t('noInventory') }}
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    </app-user-section-state>
+  </div>
+
+  <div class="grid min-w-0 items-start gap-(--layout-panel) xl:grid-cols-2">
+    <section class="min-w-0 space-y-4 rounded-xl border bg-card p-(--layout-panel)">
+      <div>
+        <h2 class="flex items-center gap-2 text-base font-semibold">
+          <ng-icon name="lucideCoins" class="shrink-0 text-primary" aria-hidden="true" />
+          {{ t('transactions') }}
+        </h2>
+        <p class="mt-1 text-sm text-muted-foreground">{{ t('transactionsDescription') }}</p>
+      </div>
+      <app-user-section-state
+        [request]="requests.transactions"
+        [hasContent]="!!data.transactions()"
+        (retry)="loadTransactions()"
+      >
+        @if (data.transactions(); as ledger) {
+          <ul class="mb-3 grid gap-3">
+            @for (entry of ledger.items; track entry.id) {
+              <li class="min-w-0">
+                <app-user-history-card
+                  [title]="t('reasons.' + entry.reason)"
+                  [icon]="entry.delta >= 0 ? 'lucideArrowDownLeft' : 'lucideArrowUpRight'"
+                  [tone]="entry.delta > 0 ? historyTone.Success : historyTone.Neutral"
+                  [meta]="format.timestamp(entry.createdAt)"
+                >
+                  <code historyDetail class="block break-all text-xs text-muted-foreground">{{
+                    entry.reference
+                  }}</code>
+                  <div
+                    historyAction
+                    class="w-full rounded-lg border bg-card px-3 py-2 tabular-nums sm:w-auto sm:text-right"
+                  >
+                    <p class="text-base font-semibold">
+                      {{ entry.delta > 0 ? '+' : '' }}{{ format.integer(entry.delta) }}
+                    </p>
+                    <p class="text-xs text-muted-foreground">
+                      {{ t('balanceAfter', { amount: format.integer(entry.balanceAfter) }) }}
+                    </p>
+                  </div>
+                </app-user-history-card>
+              </li>
+            } @empty {
+              <li class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                {{ t('noTransactions') }}
+              </li>
+            }
+          </ul>
+          @if (ledger.nextCursor) {
+            <app-button
+              variant="outline"
+              size="sm"
+              [text]="t('moreTransactions')"
+              [loading]="requests.transactions.isLoading()"
+              (click)="loadTransactions()"
+            />
+          }
+        }
+      </app-user-section-state>
+    </section>
+    <section class="min-w-0 space-y-4 rounded-xl border bg-card p-(--layout-panel)">
+      <div>
+        <h2 #ordersHeading tabindex="-1" class="flex items-center gap-2 text-base font-semibold">
+          <ng-icon name="lucideReceiptText" class="shrink-0 text-primary" aria-hidden="true" />
+          {{ t('orders') }}
+        </h2>
+        <p class="mt-1 text-sm text-muted-foreground">{{ t('ordersDescription') }}</p>
+        @if (requests.economy.isError() || (data.economy() && !walletAllowsRefund())) {
+          <p role="status" class="mt-2 text-sm text-muted-foreground">
+            {{ t('refundUnavailable') }}
+          </p>
+        } @else if (walletAllowsRefund() && !actorId()) {
+          <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <p role="status">{{ t('operatorUnavailable') }}</p>
+            <app-button
+              variant="outline"
+              size="sm"
+              [text]="t('reloadOperator')"
+              (click)="reloadOperator()"
+            />
+          </div>
+        }
+      </div>
+      <app-user-section-state
+        [request]="requests.orders"
+        [hasContent]="!!data.orders()"
+        (retry)="loadOrders()"
+      >
+        @if (data.orders(); as orders) {
+          <ul class="mb-3 grid gap-3">
+            @for (order of orders.items; track order.id) {
+              <li class="min-w-0">
+                <app-user-history-card
+                  [title]="order.itemName"
+                  [icon]="order.kind === orderKind.Refund ? 'lucideRotateCcw' : 'lucideShoppingBag'"
+                  [tone]="
+                    order.kind === orderKind.Refund || isRefunded(order)
+                      ? historyTone.Success
+                      : historyTone.Neutral
+                  "
+                  [status]="isRefunded(order) ? t('refunded') : t('kinds.' + order.kind)"
+                  [meta]="format.timestamp(order.createdAt)"
+                >
+                  <div historyDetail class="space-y-1">
+                    <p class="font-semibold tabular-nums">
+                      {{ t('orderQuantity', { quantity: format.integer(order.quantity) }) }} ·
+                      {{
+                        order.channel === coinsChannel
+                          ? t('orderCoins', { amount: format.integer(order.total) })
+                          : t('orderChannel', { channel: order.channel })
+                      }}
+                    </p>
+                    <code class="block break-all text-xs text-muted-foreground">{{
+                      order.orderId
+                    }}</code>
+                    @if (order.originalOrderId; as originalId) {
+                      <p class="break-all text-xs text-muted-foreground">
+                        {{ t('originalOrder', { id: originalId }) }}
+                      </p>
+                    }
+                  </div>
+                  @if (isRefundCandidate(order) && walletAllowsRefund()) {
+                    <app-button
+                      historyAction
+                      variant="outline"
+                      size="sm"
+                      [text]="t('refund')"
+                      [disabled]="!actorId()"
+                      (click)="reviewRefund(order)"
+                    />
+                  }
+                </app-user-history-card>
+              </li>
+            } @empty {
+              <li class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+                {{ t('noOrders') }}
+              </li>
+            }
+          </ul>
+          @if (orders.nextCursor) {
+            <app-button
+              variant="outline"
+              size="sm"
+              [text]="t('moreOrders')"
+              [loading]="requests.orders.isLoading()"
+              (click)="loadOrders()"
+            />
+          }
+        }
+      </app-user-section-state>
+    </section>
+  </div>
+</div>

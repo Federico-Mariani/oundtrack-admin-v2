@@ -1,0 +1,96 @@
+<div *transloco="let t; prefix: 'usersSupport.support.game'" class="flex min-w-0 flex-col gap-6">
+  <app-user-section-state
+    [request]="requests.game"
+    [hasContent]="!!data.game()"
+    (retry)="reloadGame()"
+  >
+    @if (data.game(); as overview) {
+      <div class="space-y-(--layout-panel)">
+        <app-player-progression-summary [overview]="overview" />
+        <div class="grid min-w-0 gap-(--layout-panel) lg:grid-cols-2">
+          <app-player-match-statistics [statistics]="overview.ranked" [ranked]="true" />
+          <app-player-match-statistics [statistics]="overview.friendly" [ranked]="false" />
+        </div>
+      </div>
+    }
+  </app-user-section-state>
+  <app-user-section-state
+    [request]="requests.recentMatches"
+    [hasContent]="data.recentMatches() !== null"
+    (retry)="reloadMatches()"
+  >
+    @if (data.recentMatches(); as matches) {
+      <section class="space-y-4 rounded-xl border bg-card p-(--layout-panel)">
+        <app-panel-heading
+          icon="lucideGamepad2"
+          [title]="t('recent')"
+          [description]="t('recentDescription')"
+        />
+        <ul class="grid gap-3">
+          @for (match of matches.items; track match.id) {
+            <li class="min-w-0">
+              <app-user-history-card
+                [title]="t('matchKinds.' + match.kind)"
+                [icon]="match.kind === gameKind.Ranked ? 'lucideTrophy' : 'lucideUsersRound'"
+                [status]="t('statuses.' + match.status)"
+                [tone]="
+                  match.status === matchStatus.Completed
+                    ? historyTone.Success
+                    : match.status === matchStatus.Pending
+                      ? historyTone.Warning
+                      : historyTone.Neutral
+                "
+                [meta]="t('started', { time: format.timestamp(match.createdAt) })"
+              >
+                <div historyDetail class="space-y-1">
+                  @if (match.updatedAt !== match.createdAt) {
+                    <p class="text-xs text-muted-foreground">
+                      {{ t('lastUpdate', { time: format.timestamp(match.updatedAt) }) }}
+                    </p>
+                  }
+                  <code class="block break-all text-xs text-muted-foreground">{{ match.id }}</code>
+                </div>
+                <div historyAction class="flex w-full flex-wrap gap-2 sm:w-auto">
+                  <app-button
+                    variant="outline"
+                    size="sm"
+                    icon="lucideCopy"
+                    [text]="t('copyMatch')"
+                    (click)="copy(match.id)"
+                  />
+                  @if (match.gameId; as id) {
+                    <app-button
+                      variant="outline"
+                      size="sm"
+                      icon="lucideCopy"
+                      [text]="t('copyGame')"
+                      (click)="copy(id)"
+                    />
+                  }
+                </div>
+              </app-user-history-card>
+            </li>
+          } @empty {
+            <li class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+              {{ t('noMatches') }}
+            </li>
+          }
+        </ul>
+        <p class="sr-only" role="status">{{ t('loaded', { count: matches.items.length }) }}</p>
+        @if (matches.nextCursor) {
+          <app-button
+            variant="outline"
+            size="sm"
+            [text]="t('moreMatches')"
+            [loading]="requests.recentMatches.isLoading()"
+            (click)="reloadMatches()"
+          />
+        } @else if (matches.items.length) {
+          <p class="text-sm text-muted-foreground">{{ t('end') }}</p>
+        }
+      </section>
+    }
+  </app-user-section-state>
+  <app-user-solo-game-history-panel [userId]="userId()" (copyGame)="copy($event)" />
+  <app-user-username-history-panel [userId]="userId()" />
+</div>

@@ -1,0 +1,94 @@
+<div
+  *transloco="let t; prefix: 'usersSupport.support.profile'"
+  class="grid min-w-0 items-stretch gap-(--layout-panel) xl:grid-cols-2"
+>
+  <section
+    class="min-w-0 space-y-(--layout-panel) rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
+  >
+    <app-panel-heading
+      icon="lucideIdCard"
+      [title]="t('identity')"
+      [description]="t('identityDescription')"
+    />
+
+    <dl class="grid min-w-0 gap-x-(--layout-panel) text-sm sm:grid-cols-2">
+      <div class="min-w-0 space-y-2 border-b py-(--layout-detail)">
+        <dt class="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <ng-icon name="lucideUserRound" class="shrink-0 text-info" aria-hidden="true" />
+          {{ t('username') }}
+        </dt>
+        <dd class="font-semibold wrap-anywhere">
+          {{ profile().account.fullUsername || t('noUsername') }}
+        </dd>
+      </div>
+      <div class="min-w-0 space-y-2 border-b py-(--layout-detail)">
+        <dt class="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <ng-icon name="lucideMail" class="shrink-0 text-info" aria-hidden="true" />
+          {{ t('email') }}
+        </dt>
+        <dd class="space-y-2">
+          <p class="font-semibold wrap-anywhere">{{ profile().account.email }}</p>
+          <app-email-verification-badge
+            [verified]="profile().account.emailVerified"
+            [label]="
+              t(profile().account.emailVerified ? 'emailVerifiedBadge' : 'emailUnverifiedBadge')
+            "
+          />
+        </dd>
+      </div>
+      <div class="min-w-0 space-y-2 border-b py-(--layout-detail) sm:border-b-0">
+        <dt class="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <ng-icon name="lucideCalendarDays" class="shrink-0 text-info" aria-hidden="true" />
+          {{ t('createdAt') }}
+        </dt>
+        <dd class="font-semibold wrap-anywhere">
+          {{ format.timestamp(profile().account.createdAt) }}
+        </dd>
+      </div>
+      <div class="min-w-0 space-y-2 py-(--layout-detail)">
+        <dt class="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <ng-icon name="lucideFingerprint" class="shrink-0 text-info" aria-hidden="true" />
+          {{ t('id') }}
+        </dt>
+        <dd class="flex flex-wrap items-center gap-2">
+          <code class="min-w-0 break-all text-xs">{{ profile().account.id }}</code>
+          <app-button
+            variant="outline"
+            size="sm"
+            icon="lucideCopy"
+            [text]="t('copy')"
+            (click)="copy(profile().account.id)"
+          />
+        </dd>
+      </div>
+    </dl>
+  </section>
+  <app-player-lives-panel [lives]="profile().lives" />
+  <app-user-moderation-panel [player]="profile().account" />
+  <section
+    class="min-w-0 space-y-(--layout-panel) rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
+  >
+    <app-panel-heading
+      icon="lucideAtSign"
+      [title]="t('usernameSupport')"
+      [description]="t('credits', { count: profile().account.usernameChangeCredits })"
+    >
+      @if (profile().account.fullUsername && !profile().account.usernameChangeCredits) {
+        <app-button size="sm" [text]="t('grant')" (click)="reviewGrant()" />
+      }
+    </app-panel-heading>
+    <p class="text-sm text-muted-foreground">
+      {{ t(profile().account.fullUsername ? 'grantHelp' : 'claimHelp') }}
+    </p>
+    <h3 class="text-sm font-medium">{{ t('history') }}</h3>
+    <ul class="grid gap-3">
+      @for (event of profile().usernameHistory; track event.id) {
+        <li class="min-w-0"><app-username-event-card [event]="event" /></li>
+      } @empty {
+        <li class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+          {{ t('noHistory') }}
+        </li>
+      }
+    </ul>
+  </section>
+</div>

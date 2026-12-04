@@ -15,12 +15,12 @@ import { HlmSidebarInset } from '@spartan-ng/helm/sidebar';
 import { provideIcons } from '@ng-icons/core';
 import {
   lucidePackage,
-  lucideCoins,
   lucideFilm,
-  lucideHome,
+  lucideLayoutGrid,
   lucideTags,
   lucideTv,
   lucideUserRound,
+  lucideUsers,
 } from '@ng-icons/lucide';
 import { AuthFacade, AuthNavigationService } from '@features/auth';
 import { toSidebarUser } from './mappers/sidebar-user.mapper';
@@ -32,9 +32,9 @@ import { toSidebarUser } from './mappers/sidebar-user.mapper';
   providers: [
     provideIcons({
       lucideUserRound,
-      lucideHome,
+      lucideUsers,
+      lucideLayoutGrid,
       lucidePackage,
-      lucideCoins,
       lucideFilm,
       lucideTags,
       lucideTv,

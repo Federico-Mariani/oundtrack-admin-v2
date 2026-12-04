@@ -23,8 +23,14 @@ export const authUserReducers: Array<ReducerTypes<AuthState, ReadonlyArray<Actio
       ? { ...state, user, currentUserRequest: succeededRequest() }
       : { ...state, currentUserRequest: idleRequest() },
   ),
-  on(AuthCurrentUserActions.failed, (state, { error }): AuthState => ({
-    ...state,
-    currentUserRequest: failedRequest(error),
-  })),
+  on(AuthCurrentUserActions.failed, (state, { error }): AuthState => {
+    const retainVerifiedSession =
+      state.user && error.code !== 'forbidden' && error.code !== 'unauthorized';
+    return {
+      ...state,
+      session: retainVerifiedSession ? state.session : null,
+      user: retainVerifiedSession ? state.user : null,
+      currentUserRequest: failedRequest(error),
+    };
+  }),
 ];

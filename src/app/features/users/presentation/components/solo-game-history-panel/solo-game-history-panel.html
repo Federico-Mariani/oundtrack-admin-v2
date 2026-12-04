@@ -1,0 +1,60 @@
+<section
+  *transloco="let t; prefix: 'usersSupport.support'"
+  class="min-w-0 space-y-4 rounded-xl border bg-card p-(--layout-panel)"
+>
+  <div>
+    <h2 class="text-base font-semibold">{{ t('activity.solo') }}</h2>
+    <p class="mt-1 text-sm text-muted-foreground">{{ t('activity.soloDescription') }}</p>
+  </div>
+  <app-user-section-state [request]="request" [hasContent]="!!page()" (retry)="loadMore()">
+    @if (page(); as history) {
+      <ul class="mb-3 grid gap-3">
+        @for (game of history.items; track game.id) {
+          <li class="min-w-0">
+            <app-user-history-card
+              icon="lucideGamepad2"
+              [title]="t('activity.soloScore', { score: format.integer(game.totalScore) })"
+              [status]="game.archived ? t('activity.soloArchived') : ''"
+              [meta]="t('game.started', { time: format.timestamp(game.createdAt) })"
+            >
+              <div historyDetail class="space-y-1">
+                @if (game.updatedAt !== game.createdAt) {
+                  <p class="text-xs text-muted-foreground">
+                    {{ t('game.lastUpdate', { time: format.timestamp(game.updatedAt) }) }}
+                  </p>
+                }
+                <code class="block break-all text-xs text-muted-foreground">{{ game.id }}</code>
+              </div>
+              <app-button
+                historyAction
+                variant="outline"
+                size="sm"
+                icon="lucideCopy"
+                [text]="t('game.copyGame')"
+                (click)="copyGame.emit(game.id)"
+              />
+            </app-user-history-card>
+          </li>
+        } @empty {
+          <li class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+            {{ t('activity.noSolo') }}
+          </li>
+        }
+      </ul>
+      <p class="sr-only" role="status">
+        {{ t('activity.soloLoaded', { count: history.items.length }) }}
+      </p>
+      @if (history.nextCursor) {
+        <app-button
+          variant="outline"
+          size="sm"
+          [text]="t('activity.moreSolo')"
+          [loading]="request.isLoading()"
+          (click)="loadMore()"
+        />
+      } @else if (history.items.length) {
+        <p class="text-sm text-muted-foreground">{{ t('activity.end') }}</p>
+      }
+    }
+  </app-user-section-state>
+</section>

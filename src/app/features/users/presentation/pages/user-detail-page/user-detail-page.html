@@ -1,0 +1,39 @@
+<div
+  *transloco="let t; prefix: 'usersSupport.support'"
+  class="flex min-w-0 flex-col gap-(--layout-panel)"
+>
+  <app-player-record-header [account]="profile()?.account ?? null" />
+
+  <app-user-section-state
+    [request]="requests.profile"
+    [message]="requests.profile.error()?.code === errors.NotFound ? t('notFound') : ''"
+    [hasContent]="!!profile()"
+    (retry)="reloadProfile()"
+  >
+    @if (profile(); as profile) {
+      <app-tabs [(value)]="section" [label]="t('sectionLabel')" [separatePanels]="true">
+        <ng-template
+          [appTabContent]="sections.Profile"
+          [label]="t('profile.title')"
+          icon="lucideUserRound"
+        >
+          <app-user-profile-panel [profile]="profile" (refresh)="reloadProfile()" />
+        </ng-template>
+        <ng-template
+          [appTabContent]="sections.Game"
+          [label]="t('game.title')"
+          icon="lucideGamepad2"
+        >
+          <app-user-game-panel [userId]="profile.account.id" />
+        </ng-template>
+        <ng-template
+          [appTabContent]="sections.Economy"
+          [label]="t('economy.title')"
+          icon="lucideWallet"
+        >
+          <app-user-economy-panel [userId]="profile.account.id" />
+        </ng-template>
+      </app-tabs>
+    }
+  </app-user-section-state>
+</div>

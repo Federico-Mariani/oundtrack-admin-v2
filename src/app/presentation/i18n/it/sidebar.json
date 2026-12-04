@@ -1,8 +1,8 @@
 {
   "title": "Oundtrack",
   "subTitle": "Staging",
-  "home": "Home",
-  "entities": "Entità",
+  "overview": "Panoramica",
+  "gameCatalog": "Catalogo di gioco",
   "gameCategories": {
     "label": "Categorie di gioco",
     "all": "Tutte"
@@ -17,15 +17,16 @@
     "all": "Tutte",
     "createOne": "Creane una"
   },
+  "account": "Menu account",
   "logout": "Esci",
   "navigation": "Navigazione principale",
   "toggleSection": "Apri o chiudi il menu {{section}}",
-  "avatars": "Avatar",
-  "economy": "Economia",
+  "avatars": "Catalogo avatar",
   "consumables": "Consumabili",
-  "economyOperations": "Operazioni monete",
   "toggleSidebar": "Apri o chiudi la navigazione",
   "language": "Lingua della dashboard",
   "useDarkTheme": "Attiva il tema scuro",
-  "useLightTheme": "Attiva il tema chiaro"
+  "useLightTheme": "Attiva il tema chiaro",
+  "playersAndProfiles": "Giocatori e profili",
+  "users": "Gestione utenti"
 }
