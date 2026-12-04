@@ -8,11 +8,11 @@ export const recentMatchesEffect = createEffect(
   (actions$ = inject(Actions), repository = inject(USERS_SUPPORT_REPOSITORY)) =>
     actions$.pipe(
       ofType(request.requested),
-      switchMap((query) =>
+      switchMap(({ id, before }) =>
         resolveRequest(
-          repository.recentMatches(query),
-          (result) => request.succeeded({ result }),
-          (error) => request.failed({ error }),
+          repository.recentMatches({ id, before }),
+          (result) => request.succeeded({ query: { id, before }, result }),
+          (error) => request.failed({ query: { id, before }, error }),
         ).pipe(takeUntil(actions$.pipe(ofType(request.reset)))),
       ),
     ),

@@ -1,4 +1,5 @@
 import type { PlayerAccount } from './player-account.model';
+import type { PlayerUsernameEvent } from './player-username-event.model';
 
 export interface PlayerProfile {
   readonly account: PlayerAccount;
@@ -7,12 +8,5 @@ export interface PlayerProfile {
     readonly maxRegeneratingLives: number;
     readonly nextLifeAt: number | null;
   } | null;
-  readonly usernameHistory: ReadonlyArray<{
-    readonly id: string;
-    readonly actorId: string;
-    readonly action: string;
-    readonly previousFullUsername: string | null;
-    readonly nextFullUsername: string | null;
-    readonly createdAt: number;
-  }>;
+  readonly usernameHistory: ReadonlyArray<PlayerUsernameEvent>;
 }

@@ -81,7 +81,7 @@
     "refresh": "Aggiorna scheda"
   },
   "game": {
-    "title": "Partite e progressione",
+    "title": "Gioco e attività",
     "level": "Livello",
     "xp": "XP totali",
     "score": "Punteggio ranked",
@@ -99,13 +99,17 @@
     "results": "Vinte / pari / perse",
     "accuracy": "Precisione",
     "notEnoughGames": "Dati insufficienti",
-    "recent": "Partite recenti",
-    "recentDescription": "Fino a 15 partite online, incluse quelle non ancora completate.",
+    "recent": "Storico partite online",
+    "recentDescription": "Partite classificate e sfide tra amici registrate dal server, dalle più recenti.",
     "lastUpdate": "Ultimo aggiornamento: {{time}}",
     "copyMatch": "Copia ID partita",
     "copyGame": "Copia ID sessione",
     "copied": "ID copiato.",
-    "noMatches": "Nessuna partita online trovata."
+    "noMatches": "Nessuna partita online trovata.",
+    "started": "Creata: {{time}}",
+    "moreMatches": "Carica partite precedenti",
+    "end": "Fine dello storico.",
+    "loaded": "Partite caricate: {{count}}"
   },
   "economy": {
     "title": "Monete e consumabili",
@@ -122,7 +126,7 @@
     "inventoryCounts": "{{available}} disponibili · {{reserved}} riservate · {{owned}} totali",
     "noInventory": "Inventario vuoto.",
     "transactions": "Movimenti monete",
-    "transactionsDescription": "Accrediti, acquisti e rimborsi registrati dal server.",
+    "transactionsDescription": "Storico dei movimenti registrati dal server, dal più recente: saldo iniziale, ricompense, acquisti e rimborsi.",
     "reasons": {
       "opening": "Saldo iniziale",
       "ranked": "Ricompensa classificata",
@@ -133,7 +137,7 @@
     "noTransactions": "Nessun movimento registrato.",
     "moreTransactions": "Carica altri movimenti",
     "orders": "Acquisti e rimborsi",
-    "ordersDescription": "Apri il flusso di rimborso a partire dall’ordine. Il server verifica l’idoneità al momento della conferma.",
+    "ordersDescription": "Storico degli ordini, dai più recenti. Il server verifica l’idoneità di ogni rimborso alla conferma.",
     "kinds": {
       "purchase": "Acquisto",
       "refund": "Rimborso"
@@ -142,6 +146,52 @@
     "refundUnavailable": "Il rimborso è disponibile solo dopo aver verificato che il saldo coincide con il registro.",
     "refunded": "Già rimborsato",
     "noOrders": "Nessun ordine registrato.",
-    "moreOrders": "Carica altri ordini"
+    "moreOrders": "Carica altri ordini",
+    "orderCoins": "{{amount}} monete",
+    "originalOrder": "Ordine originale: {{id}}",
+    "orderChannel": "Canale: {{channel}}"
+  },
+  "activity": {
+    "username": "Storico username",
+    "usernameDescription": "Nomi scelti, cambi e autorizzazioni registrati. I più recenti sono in cima.",
+    "moreUsername": "Carica altre operazioni",
+    "end": "Fine dello storico.",
+    "loaded": "Operazioni caricate: {{count}}",
+    "solo": "Sessioni in solitaria",
+    "soloDescription": "Sessioni registrate sul server e non collegate a una partita online. Le partite salvate solo sul dispositivo non compaiono qui.",
+    "soloScore": "Punteggio: {{score}}",
+    "soloArchived": "Archiviata",
+    "noSolo": "Nessuna sessione registrata.",
+    "moreSolo": "Carica sessioni precedenti",
+    "soloLoaded": "Sessioni caricate: {{count}}"
+  },
+  "moderation": {
+    "title": "Accesso all’account",
+    "description": "Blocca o riattiva l’accesso ai servizi online di Oundtrack. Le partite e lo storico non vengono cancellati.",
+    "blocked": "Accesso bloccato",
+    "active": "Accesso attivo",
+    "protected": "Gli account amministratore sono protetti da questa operazione.",
+    "refresh": "Aggiorna",
+    "block": "Blocca account",
+    "unblock": "Sblocca account",
+    "history": "Registro blocchi e sblocchi",
+    "empty": "Nessun intervento registrato.",
+    "operator": "Operatore: {{id}}",
+    "removedOperator": "Operatore non più disponibile",
+    "more": "Mostra interventi precedenti",
+    "blockDescription": "{{player}} non potrà accedere ai servizi online di Oundtrack fino allo sblocco.",
+    "unblockDescription": "{{player}} potrà tornare ad accedere ai servizi online di Oundtrack.",
+    "reason": "Motivazione",
+    "reasonHelp": "Da 3 a 250 caratteri. Verrà salvata nel registro amministrativo: non includere dati sensibili.",
+    "stale": "Lo stato è cambiato mentre la finestra era aperta. Torna alla scheda per ricaricarlo.",
+    "unavailable": "Non puoi modificare questo account. Torna alla scheda per ricaricarla.",
+    "failed": "Non è stato possibile confermare l’esito. Riprova senza inviare una seconda operazione.",
+    "invalidKey": "Non è stato possibile preparare l’operazione. Ricarica la pagina e riprova.",
+    "backToProfile": "Torna alla scheda",
+    "cancel": "Annulla",
+    "retry": "Riprova",
+    "blockConfirm": "Conferma blocco",
+    "unblockConfirm": "Conferma sblocco",
+    "saved": "Intervento registrato."
   }
 }

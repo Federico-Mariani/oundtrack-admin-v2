@@ -2,8 +2,12 @@ import type { RequestError } from '@shared/state/request/request-error';
 import type { RequestState } from '@shared/state/request/request-state';
 import { idleRequest } from '@shared/state/request/request-state.transitions';
 import type { PlayerAccount, SupportPage } from '../../domain/models/player-account.model';
+import type { PlayerModeration } from '../../domain/models/player-moderation.model';
 import type { PlayerProfile } from '../../domain/models/player-profile.model';
 import type { PlayerProgression, PlayerMatch } from '../../domain/models/player-game.model';
+import type { PlayerUsernameEvent } from '../../domain/models/player-username-event.model';
+import type { PlayerSoloGame } from '../../domain/models/player-solo-game.model';
+import type { PlayerHistoryQuery } from '../queries/users-directory.query';
 import type {
   PlayerWallet,
   PlayerInventoryItem,
@@ -17,8 +21,15 @@ export interface UsersState {
   readonly profileRequest: RequestState<RequestError>;
   readonly game: PlayerProgression | null;
   readonly gameRequest: RequestState<RequestError>;
-  readonly recentMatches: ReadonlyArray<PlayerMatch> | null;
+  readonly recentMatches: SupportPage<PlayerMatch> | null;
+  readonly recentMatchesQuery: PlayerHistoryQuery | null;
   readonly recentMatchesRequest: RequestState<RequestError>;
+  readonly usernameHistory: SupportPage<PlayerUsernameEvent> | null;
+  readonly usernameHistoryQuery: PlayerHistoryQuery | null;
+  readonly usernameHistoryRequest: RequestState<RequestError>;
+  readonly soloGames: SupportPage<PlayerSoloGame> | null;
+  readonly soloGamesQuery: PlayerHistoryQuery | null;
+  readonly soloGamesRequest: RequestState<RequestError>;
   readonly economy: PlayerWallet | null;
   readonly economyRequest: RequestState<RequestError>;
   readonly inventory: ReadonlyArray<PlayerInventoryItem> | null;
@@ -27,6 +38,9 @@ export interface UsersState {
   readonly transactionsRequest: RequestState<RequestError>;
   readonly orders: SupportPage<PlayerOrder> | null;
   readonly ordersRequest: RequestState<RequestError>;
+  readonly moderation: PlayerModeration | null;
+  readonly moderationRequest: RequestState<RequestError>;
+  readonly setModerationRequest: RequestState<RequestError>;
   readonly grant: { readonly remainingCredits: number } | null;
   readonly grantRequest: RequestState<RequestError>;
 }
@@ -38,7 +52,14 @@ export const initialUsersState: UsersState = {
   game: null,
   gameRequest: idleRequest(),
   recentMatches: null,
+  recentMatchesQuery: null,
   recentMatchesRequest: idleRequest(),
+  usernameHistory: null,
+  usernameHistoryQuery: null,
+  usernameHistoryRequest: idleRequest(),
+  soloGames: null,
+  soloGamesQuery: null,
+  soloGamesRequest: idleRequest(),
   economy: null,
   economyRequest: idleRequest(),
   inventory: null,
@@ -47,6 +68,9 @@ export const initialUsersState: UsersState = {
   transactionsRequest: idleRequest(),
   orders: null,
   ordersRequest: idleRequest(),
+  moderation: null,
+  moderationRequest: idleRequest(),
+  setModerationRequest: idleRequest(),
   grant: null,
   grantRequest: idleRequest(),
 };

@@ -9,8 +9,9 @@ route contains the user UUID only; it does not put emails in the URL or in Store
   username has no unused change, select **Allow a username change**, then confirm. They choose the
   new username in the app. A failed request can be retried without granting twice; the event history
   shows the operation and its operator.
-- **Matches and progression:** compare ranked and friendly results separately, inspect XP and level,
-  and copy match or player session IDs when investigating an interruption.
+- **Game & activity:** compare ranked and friendly statistics, inspect XP and level, and browse
+  [complete server-recorded histories](player-activity-history.md) for online matches, solo
+  sessions, and username events. Copy match or player session IDs when investigating an interruption.
 - **Coins and consumables:** compare the coin balance with the ledger, inspect available and reserved
   items, and page through transactions and purchases. **Review refund** fills the original order ID
   in the existing coin operations panel. An unmatched or unavailable wallet must be checked before this shortcut is offered. Review and confirm there; opening the panel does not refund

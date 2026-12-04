@@ -8,10 +8,14 @@ import * as list from './application/state/effects/users-list.effects';
 import * as profile from './application/state/effects/users-profile.effects';
 import * as game from './application/state/effects/users-game.effects';
 import * as recentMatches from './application/state/effects/users-recent-matches.effects';
+import * as usernameHistory from './application/state/effects/users-username-history.effects';
+import * as soloGames from './application/state/effects/users-solo-games.effects';
 import * as inventory from './application/state/effects/users-inventory.effects';
 import * as economy from './application/state/effects/users-economy.effects';
 import * as transactions from './application/state/effects/users-transactions.effects';
 import * as orders from './application/state/effects/users-orders.effects';
+import * as moderation from './application/state/effects/users-moderation.effects';
+import * as setModeration from './application/state/effects/users-set-moderation.effects';
 import * as grant from './application/state/effects/users-grant.effects';
 export function provideUsersSupport(): EnvironmentProviders {
   return makeEnvironmentProviders([
@@ -22,10 +26,14 @@ export function provideUsersSupport(): EnvironmentProviders {
       profile,
       game,
       recentMatches,
+      usernameHistory,
+      soloGames,
       economy,
       inventory,
       transactions,
       orders,
+      moderation,
+      setModeration,
       grant,
     ),
   ]);

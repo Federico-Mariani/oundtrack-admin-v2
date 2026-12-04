@@ -13,6 +13,8 @@ import { UsersListActions } from '../actions/users-list.actions';
 import { UsersOrdersActions } from '../actions/users-orders.actions';
 import { UsersProfileActions } from '../actions/users-profile.actions';
 import { UsersRecentMatchesActions } from '../actions/users-recent-matches.actions';
+import { UsersUsernameHistoryActions } from '../actions/users-username-history.actions';
+import { UsersSoloGamesActions } from '../actions/users-solo-games.actions';
 import { UsersTransactionsActions } from '../actions/users-transactions.actions';
 import { economyEffect } from './users-economy.effects';
 import { gameEffect } from './users-game.effects';
@@ -22,6 +24,8 @@ import { listEffect } from './users-list.effects';
 import { ordersEffect } from './users-orders.effects';
 import { profileEffect } from './users-profile.effects';
 import { recentMatchesEffect } from './users-recent-matches.effects';
+import { usernameHistoryEffect } from './users-username-history.effects';
+import { soloGamesEffect } from './users-solo-games.effects';
 import { transactionsEffect } from './users-transactions.effects';
 
 const requestError = { code: RequestErrorCode.Network };
@@ -39,11 +43,15 @@ function repository(
     profile: fail,
     game: fail,
     recentMatches: fail,
+    usernameHistory: fail,
+    soloGames: fail,
     economy: fail,
     inventory: fail,
     transactions: fail,
     orders: fail,
     grant: fail,
+    moderation: fail,
+    setModeration: fail,
     ...overrides,
   };
 }
@@ -72,7 +80,17 @@ describe('Player support effects', () => {
     {
       run: recentMatchesEffect,
       request: UsersRecentMatchesActions.requested(user),
-      failed: UsersRecentMatchesActions.failed({ error: requestError }),
+      failed: UsersRecentMatchesActions.failed({ query: user, error: requestError }),
+    },
+    {
+      run: usernameHistoryEffect,
+      request: UsersUsernameHistoryActions.requested(user),
+      failed: UsersUsernameHistoryActions.failed({ query: user, error: requestError }),
+    },
+    {
+      run: soloGamesEffect,
+      request: UsersSoloGamesActions.requested(user),
+      failed: UsersSoloGamesActions.failed({ query: user, error: requestError }),
     },
     {
       run: economyEffect,

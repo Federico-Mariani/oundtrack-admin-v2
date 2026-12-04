@@ -82,15 +82,20 @@
           <p class="mt-1 text-sm text-muted-foreground">{{ t('recentDescription') }}</p>
         </div>
         <ul class="divide-y border-t">
-          @for (match of matches; track match.id) {
+          @for (match of matches.items; track match.id) {
             <li class="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
               <div class="min-w-0 space-y-1">
                 <p class="font-medium">
                   {{ t('kinds.' + match.kind) }} · {{ t('statuses.' + match.status) }}
                 </p>
                 <p class="text-muted-foreground">
-                  {{ t('lastUpdate', { time: format.timestamp(match.updatedAt) }) }}
+                  {{ t('started', { time: format.timestamp(match.createdAt) }) }}
                 </p>
+                @if (match.updatedAt !== match.createdAt) {
+                  <p class="text-muted-foreground">
+                    {{ t('lastUpdate', { time: format.timestamp(match.updatedAt) }) }}
+                  </p>
+                }
                 <code class="block break-all text-xs text-muted-foreground">{{ match.id }}</code>
               </div>
               <div class="flex flex-wrap gap-2">
@@ -114,7 +119,21 @@
             <li class="py-3 text-sm text-muted-foreground">{{ t('noMatches') }}</li>
           }
         </ul>
+        <p class="sr-only" role="status">{{ t('loaded', { count: matches.items.length }) }}</p>
+        @if (matches.nextCursor) {
+          <app-button
+            variant="outline"
+            size="sm"
+            [text]="t('moreMatches')"
+            [loading]="requests.recentMatches.isLoading()"
+            (click)="reloadMatches()"
+          />
+        } @else if (matches.items.length) {
+          <p class="text-sm text-muted-foreground">{{ t('end') }}</p>
+        }
       </section>
     }
   </app-user-section-state>
+  <app-user-solo-game-history-panel [userId]="userId()" (copyGame)="copy($event)" />
+  <app-user-username-history-panel [userId]="userId()" />
 </div>

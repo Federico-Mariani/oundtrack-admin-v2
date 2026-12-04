@@ -161,9 +161,21 @@
                   <p class="text-muted-foreground">
                     {{ t('kinds.' + order.kind) }} · {{ format.timestamp(order.createdAt) }}
                   </p>
+                  <p class="text-muted-foreground">
+                    {{
+                      order.channel === coinsChannel
+                        ? t('orderCoins', { amount: format.integer(order.total) })
+                        : t('orderChannel', { channel: order.channel })
+                    }}
+                  </p>
                   <code class="block break-all text-xs text-muted-foreground">{{
                     order.orderId
                   }}</code>
+                  @if (order.originalOrderId; as originalId) {
+                    <p class="break-all text-xs text-muted-foreground">
+                      {{ t('originalOrder', { id: originalId }) }}
+                    </p>
+                  }
                 </div>
                 @if (isRefundCandidate(order) && walletAllowsRefund()) {
                   <a

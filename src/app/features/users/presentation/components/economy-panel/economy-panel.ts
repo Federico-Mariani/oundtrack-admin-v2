@@ -26,6 +26,7 @@ export class EconomyPanel {
   protected readonly data = this.facade.data;
   protected readonly requests = this.facade.requests;
   protected readonly refundRoute = CONSUMABLES_NAVIGATION.operations();
+  protected readonly coinsChannel = PlayerOrderChannel.Coins;
   private readonly refunded = computed(
     () =>
       new Set(

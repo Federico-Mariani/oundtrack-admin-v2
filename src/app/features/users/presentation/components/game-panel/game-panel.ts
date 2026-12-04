@@ -7,13 +7,21 @@ import { NotificationService } from '@app/core/notifications/notification.servic
 import { Button } from '@shared/ui/button/button';
 import { UsersFacade } from '../../../application/state/facades/users.facade';
 import { UserSectionState } from '../section-state/section-state';
+import { UsernameHistoryPanel } from '../username-history-panel/username-history-panel';
+import { SoloGameHistoryPanel } from '../solo-game-history-panel/solo-game-history-panel';
 
 const GameKind = { Ranked: 'ranked', Friendly: 'friendly' } as const;
 
 @Component({
   selector: 'app-user-game-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, Button, UserSectionState],
+  imports: [
+    TranslocoDirective,
+    Button,
+    UserSectionState,
+    UsernameHistoryPanel,
+    SoloGameHistoryPanel,
+  ],
   templateUrl: './game-panel.html',
 })
 export class GamePanel {
@@ -44,7 +52,11 @@ export class GamePanel {
   }
 
   protected reloadMatches(): void {
-    this.facade.actions.recentMatches({ id: this.userId() });
+    if (this.requests.recentMatches.isLoading()) return;
+    const page = this.data.recentMatches();
+    const before = page?.nextCursor ?? undefined;
+    if (page && !before) return;
+    this.facade.actions.recentMatches({ id: this.userId(), before });
   }
 
   protected copy(id: string): void {

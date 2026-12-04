@@ -81,7 +81,7 @@
     "refresh": "Refresh record"
   },
   "game": {
-    "title": "Matches and progression",
+    "title": "Game & activity",
     "level": "Level",
     "xp": "Total XP",
     "score": "Ranked score",
@@ -99,13 +99,17 @@
     "results": "Wins / draws / losses",
     "accuracy": "Accuracy",
     "notEnoughGames": "Not enough data",
-    "recent": "Recent matches",
-    "recentDescription": "Up to 15 online matches, including matches not yet completed.",
+    "recent": "Online match history",
+    "recentDescription": "Recorded ranked matches and friendly challenges, newest first.",
     "lastUpdate": "Last update: {{time}}",
     "copyMatch": "Copy match ID",
     "copyGame": "Copy game ID",
     "copied": "ID copied.",
-    "noMatches": "No online matches found."
+    "noMatches": "No online matches found.",
+    "started": "Created: {{time}}",
+    "moreMatches": "Load older matches",
+    "end": "End of history.",
+    "loaded": "Matches loaded: {{count}}"
   },
   "economy": {
     "title": "Coins and consumables",
@@ -122,7 +126,7 @@
     "inventoryCounts": "{{available}} available · {{reserved}} reserved · {{owned}} total",
     "noInventory": "Inventory is empty.",
     "transactions": "Coin transactions",
-    "transactionsDescription": "Credits, purchases, and refunds recorded by the server.",
+    "transactionsDescription": "All recorded coin movements, newest first: opening balance, rewards, purchases, and refunds.",
     "reasons": {
       "opening": "Opening balance",
       "ranked": "Ranked reward",
@@ -133,7 +137,7 @@
     "noTransactions": "No transactions recorded.",
     "moreTransactions": "Load more transactions",
     "orders": "Purchases and refunds",
-    "ordersDescription": "Open the refund workflow from the order. The server verifies eligibility on confirmation.",
+    "ordersDescription": "Order history, newest first. The server verifies each refund’s eligibility at confirmation.",
     "kinds": {
       "purchase": "Purchase",
       "refund": "Refund"
@@ -142,6 +146,52 @@
     "refundUnavailable": "Refund review is available only after the wallet balance has been verified against the ledger.",
     "refunded": "Refunded",
     "noOrders": "No orders recorded.",
-    "moreOrders": "Load more orders"
+    "moreOrders": "Load more orders",
+    "orderCoins": "{{amount}} coins",
+    "originalOrder": "Original order: {{id}}",
+    "orderChannel": "Channel: {{channel}}"
+  },
+  "activity": {
+    "username": "Username history",
+    "usernameDescription": "Recorded username claims, changes and grants, newest first.",
+    "moreUsername": "Load older username events",
+    "end": "End of history.",
+    "loaded": "Username events loaded: {{count}}",
+    "solo": "Solo sessions",
+    "soloDescription": "Sessions stored on the server that are not linked to an online match. Games stored only on a device do not appear here.",
+    "soloScore": "Score: {{score}}",
+    "soloArchived": "Archived",
+    "noSolo": "No recorded solo sessions.",
+    "moreSolo": "Load older solo sessions",
+    "soloLoaded": "Solo sessions loaded: {{count}}"
+  },
+  "moderation": {
+    "title": "Account access",
+    "description": "Suspend or restore access to Oundtrack online services. This does not erase games or history.",
+    "blocked": "Access blocked",
+    "active": "Access active",
+    "protected": "Administrator accounts are protected from this action.",
+    "refresh": "Refresh",
+    "block": "Block account",
+    "unblock": "Unblock account",
+    "history": "Block and unblock log",
+    "empty": "No moderation actions recorded.",
+    "operator": "Operator: {{id}}",
+    "removedOperator": "Operator no longer available",
+    "more": "Show older actions",
+    "blockDescription": "{{player}} will not be able to access Oundtrack online services until the account is unblocked.",
+    "unblockDescription": "{{player}} will be able to access Oundtrack online services again.",
+    "reason": "Reason",
+    "reasonHelp": "3 to 250 characters. This is saved in the admin log. Do not include sensitive information.",
+    "stale": "Account access changed while this dialog was open. Return to the profile to refresh it.",
+    "unavailable": "This account cannot be changed. Return to the profile to refresh it.",
+    "failed": "The outcome could not be confirmed. Retry to reuse the same operation.",
+    "invalidKey": "The operation could not be prepared. Refresh the page and try again.",
+    "backToProfile": "Back to profile",
+    "cancel": "Cancel",
+    "retry": "Retry",
+    "blockConfirm": "Confirm block",
+    "unblockConfirm": "Confirm unblock",
+    "saved": "Moderation action recorded."
   }
 }

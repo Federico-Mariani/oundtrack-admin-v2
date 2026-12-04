@@ -15,12 +15,13 @@ import { ModalService } from '@shared/ui/modal/modal.service';
 import { Button } from '@shared/ui/button/button';
 import type { PlayerProfile } from '../../../domain/models/player-profile.model';
 import { UsersFacade } from '../../../application/state/facades/users.facade';
+import { ModerationPanel } from '../moderation-panel/moderation-panel';
 import { GrantConfirmation } from '../grant-confirmation/grant-confirmation';
 
 @Component({
   selector: 'app-user-profile-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Button, TranslocoDirective],
+  imports: [Button, TranslocoDirective, ModerationPanel],
   templateUrl: './profile-panel.html',
 })
 export class ProfilePanel {

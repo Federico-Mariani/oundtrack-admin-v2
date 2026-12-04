@@ -6,6 +6,8 @@ import type { ApiResponse } from '@app/core/http/api-response';
 import { toRequestError } from '@app/core/http/http-error.mapper';
 import { RequestErrorCode } from '@shared/state/request/request-error';
 import type { UsersSupportRepositoryPort } from '../../application/ports/users-support-repository.port';
+import type { SetPlayerModerationCommand } from '../../application/commands/set-player-moderation.command';
+import type { PlayerModeration } from '../../domain/models/player-moderation.model';
 import type { GrantUsernameCommand } from '../../application/commands/grant-username.command';
 import type {
   UsersDirectoryQuery,
@@ -21,6 +23,8 @@ import type {
 } from '../../domain/models/player-economy.model';
 import type { PlayerProgression, PlayerMatch } from '../../domain/models/player-game.model';
 import type { PlayerProfile } from '../../domain/models/player-profile.model';
+import type { PlayerUsernameEvent } from '../../domain/models/player-username-event.model';
+import type { PlayerSoloGame } from '../../domain/models/player-solo-game.model';
 import { UsernameGrantAttempt } from '../storage/username-grant-attempt';
 
 @Injectable()
@@ -50,8 +54,28 @@ export class HttpUsersSupportRepository implements UsersSupportRepositoryPort {
     return this.get<PlayerProgression>(`users/${encodeURIComponent(id)}/progression`);
   }
 
-  recentMatches({ id }: PlayerQuery): Observable<ReadonlyArray<PlayerMatch>> {
-    return this.get<ReadonlyArray<PlayerMatch>>(`users/${encodeURIComponent(id)}/matches`);
+  recentMatches({ id, before }: PlayerHistoryQuery): Observable<SupportPage<PlayerMatch>> {
+    return this.get<SupportPage<PlayerMatch>>(
+      `users/${encodeURIComponent(id)}/matches`,
+      this.cursor(before),
+    );
+  }
+
+  usernameHistory({
+    id,
+    before,
+  }: PlayerHistoryQuery): Observable<SupportPage<PlayerUsernameEvent>> {
+    return this.get<SupportPage<PlayerUsernameEvent>>(
+      `users/${encodeURIComponent(id)}/username-history`,
+      this.cursor(before),
+    );
+  }
+
+  soloGames({ id, before }: PlayerHistoryQuery): Observable<SupportPage<PlayerSoloGame>> {
+    return this.get<SupportPage<PlayerSoloGame>>(
+      `users/${encodeURIComponent(id)}/solo-games`,
+      this.cursor(before),
+    );
   }
 
   economy({ id }: PlayerQuery): Observable<PlayerWallet> {
@@ -78,6 +102,24 @@ export class HttpUsersSupportRepository implements UsersSupportRepositoryPort {
     );
   }
 
+  moderation({ id, before }: PlayerHistoryQuery): Observable<PlayerModeration> {
+    return this.get<PlayerModeration>(
+      `users/${encodeURIComponent(id)}/moderation`,
+      this.cursor(before),
+    );
+  }
+  setModeration({
+    id,
+    operationId,
+    blocked,
+    reason,
+    expectedRevision,
+  }: SetPlayerModerationCommand): Observable<null> {
+    const path = `users/${encodeURIComponent(id)}/moderation/${encodeURIComponent(operationId)}`;
+    return this.http
+      .put<null>(`${this.base}/${path}`, { blocked, reason, expectedRevision })
+      .pipe(catchError((error: unknown) => this.failure(error)));
+  }
   grant({ id, actorId }: GrantUsernameCommand): Observable<{ readonly remainingCredits: number }> {
     return defer(() => {
       const attempt = this.attempts.begin(actorId, id);

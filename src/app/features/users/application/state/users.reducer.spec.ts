@@ -50,7 +50,9 @@ describe('Player support request isolation', () => {
       friendly: stats,
     };
     const game = usersReducer(initialUsersState, UsersGameActions.succeeded({ result: overview }));
-    const failed = usersReducer(game, UsersRecentMatchesActions.failed(failure));
+    const query = { id: 'player' };
+    const pending = usersReducer(game, UsersRecentMatchesActions.requested(query));
+    const failed = usersReducer(pending, UsersRecentMatchesActions.failed({ ...failure, query }));
 
     expect(failed.game).toBe(overview);
     expect(failed.gameRequest.status).toBe(RequestStatus.Success);

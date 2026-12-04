@@ -27,5 +27,6 @@ export interface PlayerMatch {
   readonly gameId: string | null;
   readonly kind: string;
   readonly status: string;
+  readonly createdAt: number;
   readonly updatedAt: number;
 }

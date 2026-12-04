@@ -1,0 +1,56 @@
+<app-modal-frame
+  *transloco="let t; prefix: 'usersSupport.support.moderation'"
+  [title]="t(params.blocked ? 'block' : 'unblock')"
+  [description]="
+    t(params.blocked ? 'blockDescription' : 'unblockDescription', { player: params.player })
+  "
+  [closeDisabled]="request.isLoading()"
+  [closeResult]="attempted()"
+  [dismissOnEscape]="true"
+>
+  <form class="space-y-5" (submit)="confirm($event)">
+    <div class="space-y-2.5">
+      <label class="block text-sm font-medium" for="player-moderation-reason">{{
+        t('reason')
+      }}</label>
+      <textarea
+        hlmTextarea
+        #reasonField
+        id="player-moderation-reason"
+        class="min-h-28 w-full resize-y"
+        aria-describedby="player-moderation-help"
+        [value]="reason()"
+        [readOnly]="attempted()"
+        required
+        minlength="3"
+        maxlength="250"
+        (input)="reason.set(reasonField.value)"
+      ></textarea>
+      <p class="text-xs text-muted-foreground" id="player-moderation-help">{{ t('reasonHelp') }}</p>
+    </div>
+
+    @if (request.isError() || invalidKey()) {
+      <p class="text-sm text-destructive" role="alert">
+        {{ t(invalidKey() ? 'invalidKey' : outcome()) }}
+      </p>
+    }
+
+    <div class="grid grid-cols-2 gap-3">
+      <app-button
+        variant="outline"
+        buttonClass="h-11 w-full"
+        [text]="t(attempted() ? 'backToProfile' : 'cancel')"
+        [disabled]="request.isLoading()"
+        (click)="ref.close(attempted())"
+      />
+      <app-button
+        type="submit"
+        buttonClass="h-11 w-full"
+        [variant]="params.blocked ? 'destructive' : 'default'"
+        [text]="t(attempted() ? 'retry' : params.blocked ? 'blockConfirm' : 'unblockConfirm')"
+        [loading]="request.isLoading()"
+        [disabled]="mustRefresh() || reason().trim().length < 3"
+      />
+    </div>
+  </form>
+</app-modal-frame>
