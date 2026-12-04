@@ -1,13 +1,17 @@
 import {
+  afterRenderEffect,
   ChangeDetectionStrategy,
   Component,
   computed,
   DestroyRef,
+  type ElementRef,
   ViewContainerRef,
   effect,
   inject,
   input,
+  signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslocoDirective } from '@jsverse/transloco';
@@ -32,6 +36,8 @@ export class ModerationPanel {
   private readonly modal = inject(ModalService);
   private readonly destroyRef = inject(DestroyRef);
   private dialogOpen = false;
+  private readonly statusHeading = viewChild<ElementRef<HTMLHeadingElement>>('statusHeading');
+  private readonly focusStatus = signal(false);
   private before: string | undefined;
   readonly player = input.required<PlayerAccount>();
   private readonly playerId = computed(() => this.player().id);
@@ -40,6 +46,11 @@ export class ModerationPanel {
   protected readonly request = this.facade.requests.moderation;
 
   constructor() {
+    afterRenderEffect(() => {
+      if (!this.focusStatus() || this.request.isLoading()) return;
+      this.statusHeading()?.nativeElement.focus();
+      this.focusStatus.set(false);
+    });
     effect((onCleanup) => {
       const id = this.playerId();
       untracked(() => {
@@ -91,7 +102,10 @@ export class ModerationPanel {
       .subscribe((refresh) => {
         this.dialogOpen = false;
         this.facade.actions.resetSetModeration();
-        if (refresh && this.player().id === player.id) this.fetch(player.id);
+        if (refresh && this.playerId() === player.id) {
+          this.focusStatus.set(true);
+          this.fetch(player.id);
+        }
       });
   }
 

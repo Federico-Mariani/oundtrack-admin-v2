@@ -14,6 +14,8 @@ import { provideIcons } from '@ng-icons/core';
 import { lucideUserRound } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { map } from 'rxjs';
+import { LanguageService } from '@app/core/i18n/language/language.service';
+import type { SupportedLanguage } from '@app/core/i18n/language/supported-language';
 import { PageHeader } from '@shared/ui/page-header/page-header';
 import { Tabs } from '@shared/ui/tabs/tabs';
 import { TabContent } from '@shared/ui/tabs/tab-content';
@@ -47,6 +49,8 @@ const PlayerSection = { Profile: 'profile', Game: 'game', Economy: 'economy' } a
 })
 export class UserDetailPage {
   private readonly route = inject(ActivatedRoute);
+  private readonly language = inject(LanguageService).activeLanguage;
+  private economyLanguage: SupportedLanguage | null = null;
   private readonly facade = inject(UsersFacade);
   private readonly routeId = toSignal(
     this.route.paramMap.pipe(map((params) => params.get('userId')?.toLowerCase() ?? null)),
@@ -76,18 +80,14 @@ export class UserDetailPage {
     effect(() => {
       const id = this.routeId();
       const section = this.section();
+      const language = this.language();
       if (!id || this.data.profile()?.account.id !== id) return;
       untracked(() => {
         if (section === PlayerSection.Game) {
           if (this.requests.game.isIdle()) this.facade.actions.game({ id });
           if (this.requests.recentMatches.isIdle()) this.facade.actions.recentMatches({ id });
         }
-        if (section === PlayerSection.Economy && this.requests.economy.isIdle()) {
-          this.facade.actions.economy({ id });
-          this.facade.actions.inventory({ id });
-          this.facade.actions.orders({ id });
-          this.facade.actions.transactions({ id });
-        }
+        if (section === PlayerSection.Economy) this.loadEconomy(id, language);
       });
     });
   }
@@ -97,7 +97,21 @@ export class UserDetailPage {
     if (id) this.facade.actions.profile({ id });
   }
 
+  private loadEconomy(id: string, language: SupportedLanguage): void {
+    if (this.requests.economy.isIdle()) this.facade.actions.economy({ id });
+    if (this.requests.transactions.isIdle()) this.facade.actions.transactions({ id });
+
+    if (this.economyLanguage !== language) {
+      this.economyLanguage = language;
+      this.facade.actions.resetInventory();
+      this.facade.actions.resetOrders();
+      this.facade.actions.inventory({ id });
+      this.facade.actions.orders({ id });
+    }
+  }
+
   private reset(): void {
+    this.economyLanguage = null;
     this.facade.actions.resetProfile();
     this.facade.actions.resetGame();
     this.facade.actions.resetRecentMatches();
