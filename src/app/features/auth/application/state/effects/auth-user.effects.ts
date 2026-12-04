@@ -2,6 +2,7 @@ import { inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, map, of, switchMap, takeUntil } from 'rxjs';
 import { AUTH_REPOSITORY } from '../../tokens/auth-repository.token';
+import { AuthLoginActions } from '../actions/auth-login.actions';
 import { AuthLogoutActions } from '../actions/auth-logout.actions';
 import { AuthSessionActions } from '../actions/auth-session.actions';
 import { AuthCurrentUserActions } from '../actions/auth-current-user.actions';
@@ -17,7 +18,11 @@ export const loadCurrentUser$ = createEffect(
           catchError((error: RequestError) => of(AuthCurrentUserActions.failed({ error }))),
           takeUntil(
             actions$.pipe(
-              ofType(AuthLogoutActions.logoutSubmitted, AuthSessionActions.sessionExpired),
+              ofType(
+                AuthLogoutActions.logoutSubmitted,
+                AuthSessionActions.sessionExpired,
+                AuthLoginActions.requested,
+              ),
             ),
           ),
         ),

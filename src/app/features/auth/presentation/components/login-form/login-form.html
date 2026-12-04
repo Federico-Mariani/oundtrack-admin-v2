@@ -7,6 +7,14 @@
     <p hlmCardDescription>{{ translator('components.loginForm.description') }}</p>
   </hlm-card-header>
   <div hlmCardContent>
+    @if (accessError(); as code) {
+      <p
+        role="alert"
+        class="mb-(--layout-detail) rounded-lg border border-destructive/25 bg-destructive/5 p-(--layout-detail) text-sm text-destructive"
+      >
+        {{ translator('errors.login.' + code) }}
+      </p>
+    }
     <form [formRoot]="loginFormController.form" id="login-form">
       <hlm-field-group>
         <app-email-input [formField]="loginFormController.form.email" />

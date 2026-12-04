@@ -44,6 +44,13 @@ export class LoginForm {
   protected readonly isLoadingCurrentUser = this.authFacade.requests.currentUser.isLoading;
   protected readonly loginError = this.authFacade.requests.login.error;
 
+  protected readonly accessError = computed(() => {
+    if (this.loginError()?.code === 'forbidden') {
+      return 'forbidden';
+    }
+    return this.authFacade.requests.currentUser.error()?.code ?? null;
+  });
+
   private readonly loginFieldErrors = computed(() => this.loginError()?.fieldErrors);
   protected readonly canSubmit: Signal<boolean> = computed(() => {
     return this.loginFormController.form().valid();

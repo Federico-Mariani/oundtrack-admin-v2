@@ -1,7 +1,11 @@
 import { type ActionCreator, on, type ReducerTypes } from '@ngrx/store';
 import { AuthSessionActions } from '../actions/auth-session.actions';
 import type { AuthState } from '../auth.state';
-import { pendingRequest, succeededRequest } from '@shared/state/request/request-state.transitions';
+import {
+  idleRequest,
+  pendingRequest,
+  succeededRequest,
+} from '@shared/state/request/request-state.transitions';
 import { AuthSessionStorageActions } from '../actions/auth-session-storage.actions';
 
 /**
@@ -16,6 +20,7 @@ export const authSessionReducers: Array<ReducerTypes<AuthState, ReadonlyArray<Ac
   on(AuthSessionStorageActions.sessionRestored, (state, { session }): AuthState => ({
     ...state,
     session,
+    user: null,
     sessionRestoreRequest: succeededRequest(),
   })),
   on(AuthSessionStorageActions.sessionNotFound, (state): AuthState => ({
@@ -26,5 +31,6 @@ export const authSessionReducers: Array<ReducerTypes<AuthState, ReadonlyArray<Ac
     ...state,
     session: null,
     user: null,
+    currentUserRequest: idleRequest(),
   })),
 ];

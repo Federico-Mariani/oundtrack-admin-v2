@@ -1,6 +1,6 @@
 # Player support
 
-Use **Player support → Users** to find an account by ID, full handle, or the start of an email or
+Use **Players and profiles → Manage users** to find an account by ID, full handle, or the start of an email or
 username. Filter by email verification and select **Open** in the **Actions** column.
 The avatar also appears at the top of the player record; a neutral placeholder is shown if no
 image is available. The detail route contains the user UUID only; it does not put emails in the URL or in Store DevTools snapshots.
@@ -23,6 +23,17 @@ image is available. The detail route contains the user UUID only; it does not pu
 
 The feature does not change emails, mark them verified, adjust balances/XP/lives, impersonate users,
 or delete accounts. Those are not recovery shortcuts.
+
+## Admin access
+
+The dashboard requires the existing `admin` role. It checks the roles returned by
+`GET /auth/me` before storing a new dashboard session or opening a protected route
+with a saved session. Confirm that at least one authorized operator already has the
+role before publishing the dashboard. Standard game accounts can still sign in to
+the game; no roles are granted by the dashboard.
+
+Admin-only API operations independently check the current roles on each request.
+Removing the role does not require waiting for a previously issued token to expire.
 
 ## Avatar troubleshooting
 

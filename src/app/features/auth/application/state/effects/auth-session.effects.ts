@@ -44,13 +44,19 @@ export const persistSession$ = createEffect(
 );
 
 export const clearPersistedSession$ = createEffect(
-  (actions$ = inject(Actions), sessionStorage = inject(AUTH_SESSION_STORAGE)) =>
+  (
+    actions$ = inject(Actions),
+    sessionStorage = inject(AUTH_SESSION_STORAGE),
+    store = inject(Store),
+  ) =>
     actions$.pipe(
       ofType(
         AuthLogoutActions.logoutSubmitted,
         AuthSessionActions.sessionExpired,
         AuthSessionStorageActions.sessionNotFound,
+        AuthCurrentUserActions.failed,
       ),
+      filter(() => store.selectSignal(authFeature.selectSession)() === null),
       tap(() => {
         sessionStorage.clear();
       }),
@@ -61,7 +67,22 @@ export const clearPersistedSession$ = createEffect(
 export const loadUserAfterSessionEstablished$ = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
-      ofType(AuthLoginActions.succeeded, AuthSessionStorageActions.sessionRestored),
+      ofType(AuthSessionStorageActions.sessionRestored),
+      map(() => AuthCurrentUserActions.requested()),
+    ),
+  { functional: true },
+);
+
+export const recheckAdminAfterTokenRefresh$ = createEffect(
+  (actions$ = inject(Actions), store = inject(Store)) =>
+    actions$.pipe(
+      ofType(AuthRefreshActions.succeeded),
+      filter(
+        ({ session }) =>
+          store.selectSignal(authFeature.selectSession)() === session &&
+          store.selectSignal(authFeature.selectUser)() !== null &&
+          store.selectSignal(authFeature.selectCurrentUserRequest)().status !== 'pending',
+      ),
       map(() => AuthCurrentUserActions.requested()),
     ),
   { functional: true },

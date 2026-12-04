@@ -12,5 +12,6 @@ export class AuthStoreDataFacade {
   readonly session = this.store.selectSignal(authFeature.selectSession);
   readonly user = this.store.selectSignal(authFeature.selectUser);
   readonly isAuthenticated = this.store.selectSignal(authFeature.selectIsAuthenticated);
+  readonly adminAccess$ = this.store.select(authFeature.selectAdminAccess);
   readonly accessToken = this.store.selectSignal(authFeature.selectAccessToken);
 }
