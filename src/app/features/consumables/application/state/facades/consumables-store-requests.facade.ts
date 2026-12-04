@@ -20,10 +20,4 @@ export class ConsumablesStoreRequestsFacade {
   readonly icon = createRequestSignals(
     this.store.selectSignal(consumablesFeature.selectIconRequest),
   );
-  readonly refund = createRequestSignals(
-    this.store.selectSignal(consumablesFeature.selectRefundRequest),
-  );
-  readonly reconcile = createRequestSignals(
-    this.store.selectSignal(consumablesFeature.selectReconcileRequest),
-  );
 }

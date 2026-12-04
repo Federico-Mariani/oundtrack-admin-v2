@@ -41,6 +41,9 @@ export class UsersStoreRequestsFacade {
   readonly setModeration = createRequestSignals(
     this.store.selectSignal(usersSupportFeature.selectSetModerationRequest),
   );
+  readonly refund = createRequestSignals(
+    this.store.selectSignal(usersSupportFeature.selectRefundRequest),
+  );
   readonly grant = createRequestSignals(
     this.store.selectSignal(usersSupportFeature.selectGrantRequest),
   );

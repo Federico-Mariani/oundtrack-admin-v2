@@ -2,20 +2,20 @@ import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { environment } from '@environments/environment';
-import { HttpEconomyOperationsRepository } from './http-economy-operations.repository';
-describe('Administrative coin operations', () => {
+import { HttpUsersSupportRepository } from './http-users-support.repository';
+describe('Player purchase refunds', () => {
   const base = environment.apiUrl + '/admin',
     actorId = 'admin',
     orderId = '7df9e116-329e-46ae-8784-86cde1782517',
     refund = base + '/consumables/purchases/' + orderId + '/refund';
-  let http: HttpTestingController, repo: HttpEconomyOperationsRepository;
+  let http: HttpTestingController, repo: HttpUsersSupportRepository;
   beforeEach(() => {
     sessionStorage.clear();
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), HttpEconomyOperationsRepository],
+      providers: [provideHttpClient(), provideHttpClientTesting(), HttpUsersSupportRepository],
     });
     http = TestBed.inject(HttpTestingController);
-    repo = TestBed.inject(HttpEconomyOperationsRepository);
+    repo = TestBed.inject(HttpUsersSupportRepository);
   });
   afterEach(() => {
     http.verify();
@@ -58,14 +58,5 @@ describe('Administrative coin operations', () => {
     expect(error).toHaveBeenCalledWith(
       expect.objectContaining({ fieldErrors: { idempotencyKey: [] } }),
     );
-  });
-  it('reports a mismatching wallet without mutating it', () => {
-    const next = vi.fn(),
-      audit = { balance: 6, latestBalance: 8, ledgerSum: 9, reconciled: false };
-    repo.reconcile('user').subscribe(next);
-    http
-      .expectOne({ method: 'GET', url: base + '/economy/users/user/reconciliation' })
-      .flush({ data: audit });
-    expect(next).toHaveBeenCalledWith(audit);
   });
 });

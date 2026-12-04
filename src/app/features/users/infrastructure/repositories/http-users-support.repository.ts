@@ -25,12 +25,17 @@ import type { PlayerProgression, PlayerMatch } from '../../domain/models/player-
 import type { PlayerProfile } from '../../domain/models/player-profile.model';
 import type { PlayerUsernameEvent } from '../../domain/models/player-username-event.model';
 import type { PlayerSoloGame } from '../../domain/models/player-solo-game.model';
+import { mapHttpFailure } from '@app/core/http/map-http-failure';
+import type { RefundPurchaseCommand } from '../../application/commands/refund-purchase.command';
+import type { RefundReceipt } from '../../domain/models/refund-receipt.model';
+import { RefundAttemptKeys } from '../storage/refund-attempt-keys';
 import { UsernameGrantAttempt } from '../storage/username-grant-attempt';
 
 @Injectable()
 export class HttpUsersSupportRepository implements UsersSupportRepositoryPort {
   private readonly http = inject(HttpClient);
   private readonly attempts = inject(UsernameGrantAttempt);
+  private readonly refundKeys = inject(RefundAttemptKeys);
   private readonly base = environment.apiUrl + '/admin';
 
   list(query: UsersDirectoryQuery): Observable<SupportPage<PlayerAccount>> {
@@ -133,6 +138,35 @@ export class HttpUsersSupportRepository implements UsersSupportRepositoryPort {
             attempt.complete();
           }),
           catchError((error: unknown) => this.failure(error)),
+        );
+    });
+  }
+
+  refund({ actorId, orderId }: RefundPurchaseCommand): Observable<RefundReceipt> {
+    return defer(() => {
+      const idempotencyKey = this.refundKeys.forOrder(actorId, orderId);
+      if (!idempotencyKey)
+        return throwError(() => ({
+          code: RequestErrorCode.Unknown,
+          fieldErrors: { idempotencyKey: [] },
+        }));
+      return this.http
+        .post<ApiResponse<RefundReceipt>>(
+          this.base + '/consumables/purchases/' + encodeURIComponent(orderId) + '/refund',
+          { idempotencyKey },
+        )
+        .pipe(
+          map(({ data }) => ({
+            orderId: data.orderId,
+            originalOrderId: data.originalOrderId,
+            quantity: data.quantity,
+            unitPrice: data.unitPrice,
+            total: data.total,
+            balanceAfter: data.balanceAfter,
+            createdAt: data.createdAt,
+            item: { code: data.item.code, version: data.item.version },
+          })),
+          mapHttpFailure(),
         );
     });
   }

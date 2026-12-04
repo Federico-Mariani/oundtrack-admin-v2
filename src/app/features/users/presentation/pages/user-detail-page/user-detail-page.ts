@@ -115,5 +115,6 @@ export class UserDetailPage {
     this.facade.actions.resetOrders();
     this.facade.actions.resetTransactions();
     this.facade.actions.resetGrant();
+    this.facade.actions.resetRefund();
   }
 }

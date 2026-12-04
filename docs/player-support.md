@@ -13,10 +13,13 @@ image is available. The detail route contains the user UUID only; it does not pu
 - **Game & activity:** compare ranked and friendly statistics, inspect XP and level, and browse
   [complete server-recorded histories](player-activity-history.md) for online matches, solo
   sessions, and username events. Copy match or player session IDs when investigating an interruption.
-- **Coins and consumables:** compare the coin balance with the ledger, inspect available and reserved
-  items, and page through transactions and purchases. **Review refund** fills the original order ID
-  in the existing coin operations panel. An unmatched or unavailable wallet must be checked before this shortcut is offered. Review and confirm there; opening the panel does not refund
-  the order. The API enforces the existing eligibility rules and rejects incompatible changes.
+- **Coins and consumables:** compare the balance and ledger directly in the player's record and
+  inspect inventory, coin movements, and purchases. Select **Review refund** on an eligible
+  coin purchase to review the original order in place. The refund is sent only after confirmation
+  and the server checks eligibility again. The dialog shows the refund receipt; the wallet,
+  inventory, movements, and purchases refresh when it closes. A failed or unmatched wallet check
+  blocks refund confirmation. If the network drops, retrying in the same browser session reuses
+  the same request reference.
 
 The feature does not change emails, mark them verified, adjust balances/XP/lives, impersonate users,
 or delete accounts. Those are not recovery shortcuts.

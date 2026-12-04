@@ -15,5 +15,6 @@ export class UsersStoreDataFacade {
   readonly transactions = this.store.selectSignal(usersSupportFeature.selectTransactions);
   readonly orders = this.store.selectSignal(usersSupportFeature.selectOrders);
   readonly moderation = this.store.selectSignal(usersSupportFeature.selectModeration);
+  readonly receipt = this.store.selectSignal(usersSupportFeature.selectReceipt);
   readonly grant = this.store.selectSignal(usersSupportFeature.selectGrant);
 }

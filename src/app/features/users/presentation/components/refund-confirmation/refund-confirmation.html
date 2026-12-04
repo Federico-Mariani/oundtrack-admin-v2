@@ -1,0 +1,70 @@
+<app-modal-frame
+  *transloco="let t; prefix: 'usersSupport.support.refund'"
+  [title]="t(receipt() ? 'refunded' : 'confirmTitle')"
+  [description]="t(receipt() ? 'receiptHelp' : 'refundNotice')"
+  [dismissOnEscape]="true"
+  [closeDisabled]="request.isLoading()"
+>
+  @if (receipt(); as receipt) {
+    <div class="space-y-5">
+      <h3 #receiptHeading tabindex="-1" class="font-semibold">{{ t('receipt') }}</h3>
+      <app-detail-list
+        [entries]="[
+          { label: t('refundedCoins'), value: format.integer(receipt.total) },
+          { label: t('newBalance'), value: format.integer(receipt.balanceAfter) },
+          { label: t('refundedAt'), value: format.timestamp(receipt.createdAt) },
+          { label: t('refundId'), value: receipt.orderId, identifier: true, wide: true },
+        ]"
+      />
+      <app-button
+        buttonClass="h-11 w-full"
+        [text]="t('returnToOrders')"
+        (click)="ref.close(true)"
+      />
+    </div>
+  } @else {
+    <div class="space-y-5">
+      <app-detail-list
+        [entries]="[
+          { label: t('item'), value: params.order.itemName },
+          { label: t('units'), value: format.integer(params.order.quantity) },
+          { label: t('refundedTotal'), value: format.integer(params.order.total) },
+          { label: t('orderId'), value: params.command.orderId, identifier: true, wide: true },
+        ]"
+      />
+      <p class="text-sm leading-relaxed text-muted-foreground">{{ t('refundTerms') }}</p>
+      @if (request.error(); as error) {
+        <div role="alert" class="space-y-1 text-sm text-destructive">
+          @if (error.fieldErrors?.['idempotencyKey']) {
+            <p>{{ t('storage') }}</p>
+          } @else if (error.code === codes.Conflict) {
+            <p>{{ t('ineligible') }}</p>
+          } @else if (error.code === codes.Network || error.code === codes.Server) {
+            <p>{{ t('retryRefund') }}</p>
+          } @else {
+            <p>{{ t('refundFailed') }}</p>
+          }
+        </div>
+      } @else if (!canConfirm() && !request.isLoading()) {
+        <p role="status" class="text-sm text-muted-foreground">{{ t('contextChanged') }}</p>
+      }
+      <div class="grid gap-3 sm:grid-cols-2">
+        <app-button
+          variant="outline"
+          [text]="t('cancel')"
+          [disabled]="request.isLoading()"
+          buttonClass="h-11 w-full"
+          (click)="ref.close(false)"
+        />
+        <app-button
+          variant="destructive"
+          [text]="t('confirm')"
+          [disabled]="!canConfirm()"
+          [loading]="request.isLoading()"
+          buttonClass="h-11 w-full"
+          (click)="confirm()"
+        />
+      </div>
+    </div>
+  }
+</app-modal-frame>

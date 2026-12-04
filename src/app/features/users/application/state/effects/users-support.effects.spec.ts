@@ -49,6 +49,7 @@ function repository(
     inventory: fail,
     transactions: fail,
     orders: fail,
+    refund: fail,
     grant: fail,
     moderation: fail,
     setModeration: fail,

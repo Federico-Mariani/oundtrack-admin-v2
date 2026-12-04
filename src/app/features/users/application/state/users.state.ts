@@ -1,3 +1,4 @@
+import type { RefundReceipt } from '../../domain/models/refund-receipt.model';
 import type { RequestError } from '@shared/state/request/request-error';
 import type { RequestState } from '@shared/state/request/request-state';
 import { idleRequest } from '@shared/state/request/request-state.transitions';
@@ -41,6 +42,8 @@ export interface UsersState {
   readonly moderation: PlayerModeration | null;
   readonly moderationRequest: RequestState<RequestError>;
   readonly setModerationRequest: RequestState<RequestError>;
+  readonly receipt: RefundReceipt | null;
+  readonly refundRequest: RequestState<RequestError>;
   readonly grant: { readonly remainingCredits: number } | null;
   readonly grantRequest: RequestState<RequestError>;
 }
@@ -71,6 +74,8 @@ export const initialUsersState: UsersState = {
   moderation: null,
   moderationRequest: idleRequest(),
   setModerationRequest: idleRequest(),
+  receipt: null,
+  refundRequest: idleRequest(),
   grant: null,
   grantRequest: idleRequest(),
 };

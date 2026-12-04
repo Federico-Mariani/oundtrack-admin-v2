@@ -152,7 +152,9 @@
     "moreOrders": "Load more orders",
     "orderCoins": "{{amount}} coins",
     "originalOrder": "Original order: {{id}}",
-    "orderChannel": "Channel: {{channel}}"
+    "orderChannel": "Channel: {{channel}}",
+    "operatorUnavailable": "Load the administrator profile to issue a refund.",
+    "reloadOperator": "Reload administrator profile"
   },
   "activity": {
     "username": "Username history",
@@ -196,5 +198,29 @@
     "blockConfirm": "Confirm block",
     "unblockConfirm": "Confirm unblock",
     "saved": "Moderation action recorded."
+  },
+  "refund": {
+    "orderId": "Original order ID",
+    "confirmTitle": "Confirm full refund",
+    "refundNotice": "This operation returns coins to the player at the original purchase price.",
+    "refundTerms": "This refunds the entire receipt. All original units must still be available; later purchases cannot replace consumed units.",
+    "confirm": "Refund order",
+    "cancel": "Cancel",
+    "refunded": "Refund confirmed.",
+    "refundFailed": "Refund not confirmed. See the details.",
+    "ineligible": "The order may already be refunded, contain consumed or reserved units, or the wallet may be blocked.",
+    "retryRefund": "If the response was lost, retry in this tab to reuse the same request.",
+    "storage": "The refund key could not be stored. No request was sent. Check that session storage is available.",
+    "receipt": "Refund receipt",
+    "refundId": "Refund order ID",
+    "item": "Item",
+    "units": "Quantity",
+    "refundedTotal": "Coins to return",
+    "newBalance": "Balance after refund",
+    "refundedAt": "Refunded on",
+    "contextChanged": "The record or balance changed. Return to purchases and check the data.",
+    "returnToOrders": "Back to purchases",
+    "refundedCoins": "Coins refunded",
+    "receiptHelp": "When you close this dialog, the balance and history refresh in this record."
   }
 }

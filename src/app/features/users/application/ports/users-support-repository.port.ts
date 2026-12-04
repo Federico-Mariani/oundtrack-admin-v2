@@ -1,3 +1,5 @@
+import type { RefundPurchaseCommand } from '../commands/refund-purchase.command';
+import type { RefundReceipt } from '../../domain/models/refund-receipt.model';
 import type { Observable } from 'rxjs';
 import type { PlayerAccount, SupportPage } from '../../domain/models/player-account.model';
 import type {
@@ -32,5 +34,6 @@ export interface UsersSupportRepositoryPort {
   orders(query: PlayerHistoryQuery): Observable<SupportPage<PlayerOrder>>;
   moderation(query: PlayerHistoryQuery): Observable<PlayerModeration>;
   setModeration(command: SetPlayerModerationCommand): Observable<null>;
+  refund(command: RefundPurchaseCommand): Observable<RefundReceipt>;
   grant(command: GrantUsernameCommand): Observable<{ readonly remainingCredits: number }>;
 }

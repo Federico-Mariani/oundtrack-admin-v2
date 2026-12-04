@@ -142,7 +142,7 @@
     </section>
     <section class="min-w-0 space-y-4 rounded-xl border bg-card p-4 sm:p-6">
       <div>
-        <h2 class="flex items-center gap-2 text-base font-semibold">
+        <h2 #ordersHeading tabindex="-1" class="flex items-center gap-2 text-base font-semibold">
           <ng-icon name="lucideReceiptText" class="shrink-0 text-primary" aria-hidden="true" />
           {{ t('orders') }}
         </h2>
@@ -151,6 +151,16 @@
           <p role="status" class="mt-2 text-sm text-muted-foreground">
             {{ t('refundUnavailable') }}
           </p>
+        } @else if (walletAllowsRefund() && !actorId()) {
+          <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <p role="status">{{ t('operatorUnavailable') }}</p>
+            <app-button
+              variant="outline"
+              size="sm"
+              [text]="t('reloadOperator')"
+              (click)="reloadOperator()"
+            />
+          </div>
         }
       </div>
       <app-user-section-state
@@ -187,14 +197,13 @@
                   }
                 </div>
                 @if (isRefundCandidate(order) && walletAllowsRefund()) {
-                  <a
-                    hlmBtn
+                  <app-button
                     variant="outline"
                     size="sm"
-                    [routerLink]="refundRoute"
-                    [queryParams]="{ orderId: order.orderId }"
-                    >{{ t('refund') }}</a
-                  >
+                    [text]="t('refund')"
+                    [disabled]="!actorId()"
+                    (click)="reviewRefund(order)"
+                  />
                 } @else if (isRefunded(order)) {
                   <span class="text-muted-foreground">{{ t('refunded') }}</span>
                 }

@@ -1,3 +1,4 @@
+import { usersRefundReducer } from './reducers/users-refund.reducer';
 import { createReducer } from '@ngrx/store';
 import { initialUsersState } from './users.state';
 import { usersListReducer } from './reducers/users-list.reducer';
@@ -27,5 +28,6 @@ export const usersReducer = createReducer(
   ...usersOrdersReducer,
   ...usersModerationReducer,
   ...usersSetModerationReducer,
+  ...usersRefundReducer,
   ...usersGrantReducer,
 );

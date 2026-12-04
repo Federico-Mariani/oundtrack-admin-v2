@@ -1,3 +1,4 @@
+import * as refunds from './application/state/effects/users-refund.effects';
 import { makeEnvironmentProviders, type EnvironmentProviders } from '@angular/core';
 import { provideState } from '@ngrx/store';
 import { provideEffects } from '@ngrx/effects';
@@ -34,6 +35,7 @@ export function provideUsersSupport(): EnvironmentProviders {
       orders,
       moderation,
       setModeration,
+      refunds,
       grant,
     ),
   ]);

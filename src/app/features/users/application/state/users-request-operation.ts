@@ -11,6 +11,7 @@ export const UsersRequestOperation = {
   Orders: 'Read Orders',
   Moderation: 'Read Account Moderation',
   SetModeration: 'Set Account Moderation',
+  Refund: 'Refund Coin Purchase',
   Grant: 'Grant Username Change',
 } as const;
 export type UsersRequestOperation =

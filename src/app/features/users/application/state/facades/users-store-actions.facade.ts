@@ -1,3 +1,5 @@
+import type { RefundPurchaseCommand } from '../../commands/refund-purchase.command';
+import { UsersRefundActions } from '../actions/users-refund.actions';
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import type {
@@ -94,6 +96,12 @@ export class UsersStoreActionsFacade {
   }
   resetSetModeration(): void {
     this.store.dispatch(UsersSetModerationActions.reset());
+  }
+  refundPurchase(command: RefundPurchaseCommand): void {
+    this.store.dispatch(UsersRefundActions.requested({ command }));
+  }
+  resetRefund(): void {
+    this.store.dispatch(UsersRefundActions.reset());
   }
   grant(value: GrantUsernameCommand): void {
     this.store.dispatch(UsersGrantActions.requested(value));

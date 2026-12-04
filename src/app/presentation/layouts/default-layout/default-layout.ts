@@ -15,7 +15,6 @@ import { HlmSidebarInset } from '@spartan-ng/helm/sidebar';
 import { provideIcons } from '@ng-icons/core';
 import {
   lucidePackage,
-  lucideCoins,
   lucideFilm,
   lucideHome,
   lucideTags,
@@ -36,7 +35,6 @@ import { toSidebarUser } from './mappers/sidebar-user.mapper';
       lucideUsers,
       lucideHome,
       lucidePackage,
-      lucideCoins,
       lucideFilm,
       lucideTags,
       lucideTv,

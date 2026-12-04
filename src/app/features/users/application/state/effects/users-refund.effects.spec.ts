@@ -1,13 +1,10 @@
 import { Actions } from '@ngrx/effects';
 import type { Action } from '@ngrx/store';
-import { Subject, throwError, EMPTY, of } from 'rxjs';
+import { Subject, throwError, of } from 'rxjs';
 import { RequestErrorCode } from '@shared/state/request/request-error';
 import type { RefundReceipt } from '../../../domain/models/refund-receipt.model';
-import { refundPurchase, reconcileWallet } from './economy.effects';
-import { uploadIcon } from './icon.effects';
-import { RefundActions } from '../actions/refund.actions';
-import { ReconcileActions } from '../actions/reconcile.actions';
-import { IconActions } from '../actions/icon.actions';
+import { refundPurchase } from './users-refund.effects';
+import { UsersRefundActions } from '../actions/users-refund.actions';
 describe('Economy side effects', () => {
   const command = { orderId: 'order', actorId: 'admin' };
   it('ignores repeated refund confirmations while a request is pending', () => {
@@ -17,10 +14,9 @@ describe('Economy side effects', () => {
       next = vi.fn();
     const sub = refundPurchase(new Actions(stream), {
       refund: send,
-      reconcile: () => EMPTY,
     }).subscribe(next);
-    stream.next(RefundActions.requested({ command }));
-    stream.next(RefundActions.requested({ command }));
+    stream.next(UsersRefundActions.requested({ command }));
+    stream.next(UsersRefundActions.requested({ command }));
     expect(send).toHaveBeenCalledTimes(1);
     const receipt: RefundReceipt = {
       orderId: 'refund',
@@ -34,26 +30,28 @@ describe('Economy side effects', () => {
     };
     request.next(receipt);
     request.complete();
-    expect(next).toHaveBeenCalledWith(RefundActions.succeeded({ receipt }));
+    expect(next).toHaveBeenCalledWith(UsersRefundActions.succeeded({ receipt }));
+    sub.unsubscribe();
+  });
+  it('ignores a late result after leaving a player record', () => {
+    const request = new Subject<RefundReceipt>();
+    const stream = new Subject<Action>();
+    const next = vi.fn();
+    const sub = refundPurchase(new Actions(stream), { refund: () => request }).subscribe(next);
+    stream.next(UsersRefundActions.requested({ command }));
+    stream.next(UsersRefundActions.reset());
+    request.error(new Error('late response'));
+    expect(next).not.toHaveBeenCalled();
     sub.unsubscribe();
   });
   it('preserves failures without replaying writes', () => {
     const error = { code: RequestErrorCode.Server, status: 503 };
     const fail = () => throwError(() => error),
-      repo = { refund: fail, reconcile: fail },
+      repo = { refund: fail },
       next = vi.fn();
-    refundPurchase(new Actions(of(RefundActions.requested({ command }))), repo).subscribe(next);
-    reconcileWallet(new Actions(of(ReconcileActions.requested({ userId: 'u' }))), repo).subscribe(
+    refundPurchase(new Actions(of(UsersRefundActions.requested({ command }))), repo).subscribe(
       next,
     );
-    uploadIcon(
-      new Actions(of(IconActions.requested({ command: { id: 'item', fileKey: 'local' } }))),
-      { upload: fail },
-    ).subscribe(next);
-    expect(next.mock.calls).toEqual([
-      [RefundActions.failed({ error })],
-      [ReconcileActions.failed({ error })],
-      [IconActions.failed({ error })],
-    ]);
+    expect(next.mock.calls).toEqual([[UsersRefundActions.failed({ error })]]);
   });
 });

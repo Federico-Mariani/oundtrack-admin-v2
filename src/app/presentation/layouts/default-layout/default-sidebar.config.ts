@@ -69,12 +69,6 @@ export const DEFAULT_SIDEBAR_GROUPS: ReadonlyArray<SidebarGroup> = [
         icon: 'lucidePackage',
         commands: CONSUMABLES_NAVIGATION.root(),
       },
-      {
-        id: 'economy-operations',
-        labelKey: 'sidebar.menu.economyOperations',
-        icon: 'lucideCoins',
-        commands: CONSUMABLES_NAVIGATION.operations(),
-      },
     ],
   },
 ];
