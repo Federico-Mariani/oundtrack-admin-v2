@@ -1,19 +1,13 @@
+import { PlayerMatchStatistics } from '../player-match-statistics/player-match-statistics';
+import { PlayerProgressionSummary } from '../player-progression-summary/player-progression-summary';
 import { HistoryTone } from '../user-history-card/history-tone';
 import { UserHistoryCard } from '../user-history-card/user-history-card';
 import { Clipboard } from '@angular/cdk/clipboard';
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import {
-  lucideUsersRound,
-  lucideCopy,
-  lucideGamepad2,
-  lucideLayers,
-  lucideTrophy,
-  lucideZap,
-} from '@ng-icons/lucide';
+import { lucideUsersRound, lucideCopy, lucideGamepad2, lucideTrophy } from '@ng-icons/lucide';
 import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
-import { LanguageService } from '@app/core/i18n/language/language.service';
 import { NotificationService } from '@app/core/notifications/notification.service';
 import { Button } from '@shared/ui/button/button';
 import { UsersFacade } from '../../../application/state/facades/users.facade';
@@ -28,6 +22,8 @@ const GameKind = { Ranked: 'ranked', Friendly: 'friendly' } as const;
   selector: 'app-user-game-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    PlayerMatchStatistics,
+    PlayerProgressionSummary,
     UserHistoryCard,
     NgIcon,
     TranslocoDirective,
@@ -41,9 +37,7 @@ const GameKind = { Ranked: 'ranked', Friendly: 'friendly' } as const;
       lucideUsersRound,
       lucideCopy,
       lucideGamepad2,
-      lucideLayers,
       lucideTrophy,
-      lucideZap,
     }),
   ],
   templateUrl: './game-panel.html',
@@ -57,23 +51,9 @@ export class GamePanel {
   protected readonly historyTone = HistoryTone;
   protected readonly matchStatus = MatchStatus;
   protected readonly format = inject(LocaleFormatService);
-  private readonly locale = inject(LanguageService).activeLocale;
   private readonly clipboard = inject(Clipboard);
   private readonly toast = inject(NotificationService);
   private readonly i18n = inject(TranslocoService);
-  protected readonly percent = computed(
-    () => new Intl.NumberFormat(this.locale(), { style: 'percent', maximumFractionDigits: 1 }),
-  );
-  protected readonly kinds = computed(() => {
-    const overview = this.data.game();
-    return overview
-      ? [
-          { key: GameKind.Ranked, statistics: overview.ranked },
-          { key: GameKind.Friendly, statistics: overview.friendly },
-        ]
-      : [];
-  });
-
   protected reloadGame(): void {
     this.facade.actions.game({ id: this.userId() });
   }

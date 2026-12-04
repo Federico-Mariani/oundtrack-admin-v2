@@ -6,72 +6,10 @@
   >
     @if (data.game(); as overview) {
       <div class="space-y-6">
-        <section class="grid gap-4 rounded-xl border bg-card p-5 sm:grid-cols-3 sm:p-6">
-          <div>
-            <h2 class="flex items-center gap-2 text-sm text-muted-foreground">
-              <ng-icon name="lucideLayers" class="shrink-0 text-primary" aria-hidden="true" />
-              {{ t('level') }}
-            </h2>
-            <p class="mt-1 text-2xl font-semibold tabular-nums">
-              {{ overview.progression.level }} / {{ overview.progression.maximumLevel }}
-            </p>
-          </div>
-          <div>
-            <h2 class="flex items-center gap-2 text-sm text-muted-foreground">
-              <ng-icon name="lucideZap" class="shrink-0 text-primary" aria-hidden="true" />
-              {{ t('xp') }}
-            </h2>
-            <p class="mt-1 text-2xl font-semibold tabular-nums">
-              {{ format.integer(overview.progression.totalXp) }}
-            </p>
-          </div>
-          <div>
-            <h2 class="flex items-center gap-2 text-sm text-muted-foreground">
-              <ng-icon name="lucideTrophy" class="shrink-0 text-primary" aria-hidden="true" />
-              {{ t('score') }}
-            </h2>
-            <p class="mt-1 text-2xl font-semibold tabular-nums">
-              {{ format.integer(overview.ranked.totals.totalScore) }}
-            </p>
-          </div>
-        </section>
-        <div class="grid gap-5 lg:grid-cols-2">
-          @for (kind of kinds(); track kind.key) {
-            @let totals = kind.statistics.totals;
-            <section class="space-y-4 rounded-xl border bg-card p-5 sm:p-6">
-              <h2 class="text-base font-semibold">{{ t('kinds.' + kind.key) }}</h2>
-              <dl class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
-                <div>
-                  <dt class="text-muted-foreground">{{ t('completed') }}</dt>
-                  <dd class="font-medium tabular-nums">
-                    {{ format.integer(totals.completedGames) }}
-                  </dd>
-                </div>
-                <div>
-                  <dt class="text-muted-foreground">{{ t('interrupted') }}</dt>
-                  <dd class="font-medium tabular-nums">
-                    {{ format.integer(totals.interruptedGames) }}
-                  </dd>
-                </div>
-                <div>
-                  <dt class="text-muted-foreground">{{ t('results') }}</dt>
-                  <dd class="font-medium tabular-nums">
-                    {{ totals.wins }} / {{ totals.draws }} / {{ totals.losses }}
-                  </dd>
-                </div>
-                <div>
-                  <dt class="text-muted-foreground">{{ t('accuracy') }}</dt>
-                  <dd class="font-medium tabular-nums">
-                    {{
-                      kind.statistics.reliable && totals.accuracy !== null
-                        ? percent().format(totals.accuracy)
-                        : t('notEnoughGames')
-                    }}
-                  </dd>
-                </div>
-              </dl>
-            </section>
-          }
+        <app-player-progression-summary [overview]="overview" />
+        <div class="grid min-w-0 gap-5 lg:grid-cols-2">
+          <app-player-match-statistics [statistics]="overview.ranked" [ranked]="true" />
+          <app-player-match-statistics [statistics]="overview.friendly" [ranked]="false" />
         </div>
       </div>
     }

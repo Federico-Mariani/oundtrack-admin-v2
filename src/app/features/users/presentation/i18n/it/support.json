@@ -40,9 +40,6 @@
     "username": "Username",
     "noUsername": "Non impostato",
     "email": "Email",
-    "verification": "Stato email",
-    "verified": "Verificata",
-    "unverified": "Non verificata",
     "createdAt": "Data di registrazione",
     "id": "ID utente",
     "copy": "Copia ID",
@@ -88,7 +85,7 @@
     "title": "Gioco e attività",
     "level": "Livello",
     "xp": "XP totali",
-    "score": "Punteggio ranked",
+    "score": "Punteggio in classifica",
     "kinds": {
       "ranked": "Classificate",
       "friendly": "Sfide tra amici"
@@ -100,7 +97,6 @@
     },
     "completed": "Completate",
     "interrupted": "Interrotte",
-    "results": "Vinte / pari / perse",
     "accuracy": "Precisione",
     "notEnoughGames": "Dati insufficienti",
     "recent": "Storico partite online",
@@ -117,7 +113,16 @@
     "matchKinds": {
       "ranked": "Partita classificata",
       "friendly": "Sfida tra amici"
-    }
+    },
+    "progressionTitle": "Progressione",
+    "progressionDescription": "Livello, esperienza e punteggio delle classificate.",
+    "levelCap": "Su {{max}} livelli",
+    "rankedDescription": "Prestazioni nelle partite competitive.",
+    "friendlyDescription": "Risultati delle sfide giocate con gli amici.",
+    "outcomes": "Esiti delle partite",
+    "won": "Vinte",
+    "drawn": "Pari",
+    "lost": "Perse"
   },
   "economy": {
     "title": "Monete e consumabili",

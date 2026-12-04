@@ -2,73 +2,64 @@
   *transloco="let t; prefix: 'usersSupport.support.profile'"
   class="grid min-w-0 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
 >
-  <section class="space-y-5 rounded-xl border bg-card p-5 sm:p-6">
-    <div>
-      <h2 class="flex items-center gap-2 text-base font-semibold">
-        <ng-icon name="lucideIdCard" class="shrink-0 text-primary" aria-hidden="true" />
-        {{ t('identity') }}
-      </h2>
-      <p class="mt-1 text-sm text-muted-foreground">{{ t('identityDescription') }}</p>
-    </div>
-    <dl class="grid gap-4 text-sm sm:grid-cols-2">
+  <section class="min-w-0 space-y-5 rounded-xl border bg-card p-5 shadow-sm sm:p-6">
+    <header class="flex min-w-0 items-start gap-3">
+      <span
+        class="flex size-10 shrink-0 items-center justify-center rounded-lg border border-info/25 bg-info/10 text-info"
+      >
+        <ng-icon name="lucideIdCard" class="text-lg" aria-hidden="true" />
+      </span>
       <div class="min-w-0">
-        <dt class="flex items-center gap-2 text-muted-foreground">
-          <ng-icon
-            name="lucideUserRound"
-            class="shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
+        <h2 class="text-base font-semibold">{{ t('identity') }}</h2>
+        <p class="mt-1 text-sm text-muted-foreground">{{ t('identityDescription') }}</p>
+      </div>
+    </header>
+
+    <dl class="grid min-w-0 gap-3 text-sm sm:grid-cols-2">
+      <div class="min-w-0 space-y-2 rounded-lg border bg-background/65 p-3 sm:p-4">
+        <dt class="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <ng-icon name="lucideUserRound" class="shrink-0 text-info" aria-hidden="true" />
           {{ t('username') }}
         </dt>
-        <dd class="break-words font-medium">
+        <dd class="font-semibold wrap-anywhere">
           {{ profile().account.fullUsername || t('noUsername') }}
         </dd>
       </div>
-      <div class="min-w-0">
-        <dt class="flex items-center gap-2 text-muted-foreground">
-          <ng-icon name="lucideMail" class="shrink-0 text-muted-foreground" aria-hidden="true" />
+      <div class="min-w-0 space-y-2 rounded-lg border bg-background/65 p-3 sm:p-4">
+        <dt class="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <ng-icon name="lucideMail" class="shrink-0 text-info" aria-hidden="true" />
           {{ t('email') }}
         </dt>
-        <dd class="break-all font-medium">{{ profile().account.email }}</dd>
-      </div>
-      <div>
-        <dt class="flex items-center gap-2 text-muted-foreground">
-          <ng-icon
-            name="lucideBadgeCheck"
-            class="shrink-0 text-muted-foreground"
-            aria-hidden="true"
+        <dd class="space-y-1.5">
+          <p class="font-semibold wrap-anywhere">{{ profile().account.email }}</p>
+          <app-email-verification-badge
+            [verified]="profile().account.emailVerified"
+            [label]="
+              t(profile().account.emailVerified ? 'emailVerifiedBadge' : 'emailUnverifiedBadge')
+            "
           />
-          {{ t('verification') }}
-        </dt>
-        <dd class="font-medium">
-          {{ t(profile().account.emailVerified ? 'verified' : 'unverified') }}
         </dd>
       </div>
-      <div>
-        <dt class="flex items-center gap-2 text-muted-foreground">
-          <ng-icon
-            name="lucideCalendarDays"
-            class="shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
+      <div class="min-w-0 space-y-2 rounded-lg border bg-background/65 p-3 sm:p-4">
+        <dt class="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <ng-icon name="lucideCalendarDays" class="shrink-0 text-info" aria-hidden="true" />
           {{ t('createdAt') }}
         </dt>
-        <dd class="font-medium">{{ format.timestamp(profile().account.createdAt) }}</dd>
+        <dd class="font-semibold wrap-anywhere">
+          {{ format.timestamp(profile().account.createdAt) }}
+        </dd>
       </div>
-      <div class="sm:col-span-2">
-        <dt class="flex items-center gap-2 text-muted-foreground">
-          <ng-icon
-            name="lucideFingerprint"
-            class="shrink-0 text-muted-foreground"
-            aria-hidden="true"
-          />
+      <div class="min-w-0 space-y-2 rounded-lg border bg-background/65 p-3 sm:p-4">
+        <dt class="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+          <ng-icon name="lucideFingerprint" class="shrink-0 text-info" aria-hidden="true" />
           {{ t('id') }}
         </dt>
-        <dd class="mt-1 flex flex-wrap items-center gap-2">
-          <code class="break-all">{{ profile().account.id }}</code
-          ><app-button
+        <dd class="space-y-2">
+          <code class="block break-all text-xs">{{ profile().account.id }}</code>
+          <app-button
             variant="outline"
             size="sm"
+            icon="lucideCopy"
             [text]="t('copy')"
             (click)="copy(profile().account.id)"
           />

@@ -1,3 +1,4 @@
+import { EmailVerificationBadge } from '../email-verification-badge/email-verification-badge';
 import { UsernameEventCard } from '../username-event-card/username-event-card';
 import { Clipboard } from '@angular/cdk/clipboard';
 import {
@@ -12,7 +13,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideAtSign,
-  lucideBadgeCheck,
+  lucideCopy,
   lucideCalendarDays,
   lucideFingerprint,
   lucideIdCard,
@@ -34,6 +35,7 @@ import { GrantConfirmation } from '../grant-confirmation/grant-confirmation';
   selector: 'app-user-profile-panel',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EmailVerificationBadge,
     UsernameEventCard,
     NgIcon,
     Button,
@@ -44,7 +46,7 @@ import { GrantConfirmation } from '../grant-confirmation/grant-confirmation';
   providers: [
     provideIcons({
       lucideAtSign,
-      lucideBadgeCheck,
+      lucideCopy,
       lucideCalendarDays,
       lucideFingerprint,
       lucideIdCard,

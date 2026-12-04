@@ -1,0 +1,113 @@
+<section
+  *transloco="let t; prefix: 'usersSupport.support.game'"
+  class="flex h-full min-w-0 flex-col overflow-hidden rounded-xl border bg-card shadow-sm"
+>
+  <header
+    class="flex min-w-0 items-start gap-3 border-b bg-linear-to-br to-card p-5 sm:px-6"
+    [class]="ranked() ? 'from-warning/14' : 'from-info/14'"
+  >
+    <span
+      class="flex size-10 shrink-0 items-center justify-center rounded-lg border"
+      [class]="
+        ranked()
+          ? 'border-warning/25 bg-warning/10 text-warning'
+          : 'border-info/25 bg-info/10 text-info'
+      "
+    >
+      <ng-icon
+        [name]="ranked() ? 'lucideTrophy' : 'lucideUsersRound'"
+        class="text-lg"
+        aria-hidden="true"
+      />
+    </span>
+    <div class="min-w-0">
+      <h2 class="text-base font-semibold">{{ t(ranked() ? 'kinds.ranked' : 'kinds.friendly') }}</h2>
+      <p class="mt-0.5 text-sm text-muted-foreground">
+        {{ t(ranked() ? 'rankedDescription' : 'friendlyDescription') }}
+      </p>
+    </div>
+  </header>
+
+  <div class="flex flex-1 flex-col gap-5 p-5 sm:p-6">
+    <dl class="grid min-w-0 grid-cols-2 gap-3">
+      <div class="min-w-0 rounded-lg border bg-background/65 p-3">
+        <dt class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+          <ng-icon name="lucideCircleCheck" class="shrink-0 text-success" aria-hidden="true" />
+          {{ t('completed') }}
+        </dt>
+        <dd class="mt-1 text-xl font-semibold tabular-nums wrap-anywhere">
+          {{ format.integer(totals().completedGames) }}
+        </dd>
+      </div>
+      <div class="min-w-0 rounded-lg border bg-background/65 p-3">
+        <dt class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+          <ng-icon name="lucideCirclePause" class="shrink-0 text-warning" aria-hidden="true" />
+          {{ t('interrupted') }}
+        </dt>
+        <dd class="mt-1 text-xl font-semibold tabular-nums wrap-anywhere">
+          {{ format.integer(totals().interruptedGames) }}
+        </dd>
+      </div>
+    </dl>
+
+    <div class="min-w-0 space-y-3 rounded-lg border bg-background/65 p-3 sm:p-4">
+      <h3 class="text-sm font-semibold">{{ t('outcomes') }}</h3>
+      @if (hasOutcomes()) {
+        <div
+          class="flex h-2 overflow-hidden rounded-full bg-muted"
+          data-slot="outcome-distribution"
+          aria-hidden="true"
+        >
+          <span class="basis-0 bg-success" [style.flex-grow]="totals().wins"></span>
+          <span class="basis-0 bg-muted-foreground" [style.flex-grow]="totals().draws"></span>
+          <span class="basis-0 bg-destructive" [style.flex-grow]="totals().losses"></span>
+        </div>
+      }
+      <dl class="grid min-w-0 grid-cols-3 gap-1.5">
+        <div>
+          <dt class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            <span class="size-1.5 shrink-0 rounded-full bg-success" aria-hidden="true"></span
+            >{{ t('won') }}
+          </dt>
+          <dd class="mt-1 font-semibold tabular-nums wrap-anywhere">
+            {{ format.integer(totals().wins) }}
+          </dd>
+        </div>
+        <div>
+          <dt class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            <span
+              class="size-1.5 shrink-0 rounded-full bg-muted-foreground"
+              aria-hidden="true"
+            ></span
+            >{{ t('drawn') }}
+          </dt>
+          <dd class="mt-1 font-semibold tabular-nums wrap-anywhere">
+            {{ format.integer(totals().draws) }}
+          </dd>
+        </div>
+        <div>
+          <dt class="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            <span class="size-1.5 shrink-0 rounded-full bg-destructive" aria-hidden="true"></span
+            >{{ t('lost') }}
+          </dt>
+          <dd class="mt-1 font-semibold tabular-nums wrap-anywhere">
+            {{ format.integer(totals().losses) }}
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <dl class="mt-auto flex min-w-0 flex-wrap items-center justify-between gap-2 border-t pt-4">
+      <dt class="flex items-center gap-2 text-sm text-muted-foreground">
+        <ng-icon name="lucideCrosshair" class="shrink-0 text-info" aria-hidden="true" />
+        {{ t('accuracy') }}
+      </dt>
+      <dd
+        class="text-sm font-medium tabular-nums"
+        [class.text-muted-foreground]="accuracy() === null"
+      >
+        {{ accuracy() ?? t('notEnoughGames') }}
+      </dd>
+    </dl>
+  </div>
+</section>

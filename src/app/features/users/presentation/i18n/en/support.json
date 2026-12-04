@@ -40,9 +40,6 @@
     "username": "Username",
     "noUsername": "Not set",
     "email": "Email",
-    "verification": "Email status",
-    "verified": "Verified",
-    "unverified": "Unverified",
     "createdAt": "Joined",
     "id": "User ID",
     "copy": "Copy ID",
@@ -100,7 +97,6 @@
     },
     "completed": "Completed",
     "interrupted": "Interrupted",
-    "results": "Wins / draws / losses",
     "accuracy": "Accuracy",
     "notEnoughGames": "Not enough data",
     "recent": "Online match history",
@@ -117,7 +113,16 @@
     "matchKinds": {
       "ranked": "Ranked match",
       "friendly": "Friend challenge"
-    }
+    },
+    "progressionTitle": "Progression",
+    "progressionDescription": "Level, experience and ranked score.",
+    "levelCap": "Out of {{max}} levels",
+    "rankedDescription": "Performance in competitive matches.",
+    "friendlyDescription": "Results from challenges with friends.",
+    "outcomes": "Match outcomes",
+    "won": "Won",
+    "drawn": "Drawn",
+    "lost": "Lost"
   },
   "economy": {
     "title": "Coins and consumables",
