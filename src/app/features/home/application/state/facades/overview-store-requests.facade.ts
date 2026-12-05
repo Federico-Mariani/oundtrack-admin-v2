@@ -9,6 +9,9 @@ export class OverviewStoreRequestsFacade {
   readonly analytics = createRequestSignals(
     this.store.selectSignal(overviewFeature.selectAnalyticsRequest),
   );
+  readonly infrastructure = createRequestSignals(
+    this.store.selectSignal(overviewFeature.selectInfrastructureRequest),
+  );
   readonly health = createRequestSignals(
     this.store.selectSignal(overviewFeature.selectHealthRequest),
   );

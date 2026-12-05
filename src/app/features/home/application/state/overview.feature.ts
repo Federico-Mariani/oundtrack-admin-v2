@@ -8,6 +8,8 @@ import {
   succeededRequest,
 } from '@shared/state/request/request-state.transitions';
 import type { Analytics } from '../../domain/models/analytics.model';
+import type { InfrastructureMetrics } from '../../domain/models/infrastructure-metrics.model';
+import { InfrastructureActions } from './actions/infrastructure.actions';
 import type { ServerHealth } from '../../domain/models/server-health.model';
 import { ActivityPeriod } from '../../domain/models/activity-period.model';
 import { AnalyticsActions } from './actions/analytics.actions';
@@ -20,6 +22,8 @@ interface OverviewState {
   readonly analyticsRequest: RequestState<RequestError>;
   readonly health: ServerHealth | null;
   readonly healthRequest: RequestState<RequestError>;
+  readonly infrastructure: InfrastructureMetrics | null;
+  readonly infrastructureRequest: RequestState<RequestError>;
 }
 
 const initial: OverviewState = {
@@ -28,6 +32,8 @@ const initial: OverviewState = {
   analyticsRequest: idleRequest(),
   health: null,
   healthRequest: idleRequest(),
+  infrastructure: null,
+  infrastructureRequest: idleRequest(),
 };
 
 export const overviewFeature = createFeature({
@@ -67,5 +73,24 @@ export const overviewFeature = createFeature({
       healthRequest: failedRequest(error),
     })),
     on(HealthActions.reset, (state) => ({ ...state, health: null, healthRequest: idleRequest() })),
+    on(InfrastructureActions.requested, (state) => ({
+      ...state,
+      infrastructureRequest: pendingRequest(),
+    })),
+    on(InfrastructureActions.succeeded, (state, { result }) => ({
+      ...state,
+      infrastructure: result,
+      infrastructureRequest: succeededRequest(),
+    })),
+    on(InfrastructureActions.failed, (state, { error }) => ({
+      ...state,
+      infrastructure: null,
+      infrastructureRequest: failedRequest(error),
+    })),
+    on(InfrastructureActions.reset, (state) => ({
+      ...state,
+      infrastructure: null,
+      infrastructureRequest: idleRequest(),
+    })),
   ),
 });

@@ -31,6 +31,7 @@ import { ActivityPeriod } from '../../domain/models/activity-period.model';
 import { summarizeActivity } from '../../domain/models/activity-totals.model';
 import { ActivityChartMetric } from '../components/activity-chart/activity-chart-metric';
 import { ActivityChart } from '../components/activity-chart/activity-chart';
+import { InfrastructurePanel } from '../components/infrastructure-panel/infrastructure-panel';
 import { HealthPanel } from '../components/health-panel/health-panel';
 import { HomeWorkspaceLink } from '../components/home-workspace-link/home-workspace-link';
 import { homeTranslationsLoader } from '../i18n/home-translations.loader';
@@ -44,6 +45,7 @@ import { homeTranslationsLoader } from '../i18n/home-translations.loader';
     DatePipe,
     DecimalPipe,
     HealthPanel,
+    InfrastructurePanel,
     HlmButton,
     HomeWorkspaceLink,
     NgIcon,
@@ -110,5 +112,6 @@ export class HomePage {
     });
     this.overview.actions.analytics(ActivityPeriod.Month);
     this.overview.actions.health();
+    this.overview.actions.infrastructure();
   }
 }

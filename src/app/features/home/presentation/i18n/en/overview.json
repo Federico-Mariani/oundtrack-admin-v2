@@ -78,5 +78,34 @@
     "checked": "Checked at {{time}} UTC",
     "failed": "Health status unavailable. The dashboard did not receive a usable response from the API.",
     "loading": "Checking services…"
+  },
+  "infrastructure": {
+    "title": "Server infrastructure",
+    "description": "AWS CloudWatch Basic metrics. Network figures are totals over five minutes. Times are UTC.",
+    "refresh": "Reload server metrics",
+    "failed": "Server metrics could not be loaded. Other dashboard data is unaffected.",
+    "loading": "Loading EC2 metrics…",
+    "state": {
+      "disabled": "CloudWatch metrics are not configured for this environment.",
+      "partial": "Some CloudWatch readings are unavailable or delayed.",
+      "unavailable": "No recent readings are available from CloudWatch. This does not indicate an EC2 outage."
+    },
+    "label": {
+      "statusCheckFailed": "EC2 status check",
+      "cpu": "CPU utilization",
+      "credits": "CPU credit balance",
+      "networkIn": "Network in",
+      "networkOut": "Network out"
+    },
+    "unit": {
+      "cpu": "%",
+      "credits": "credits",
+      "networkIn": "MiB",
+      "networkOut": "MiB"
+    },
+    "healthy": "Passed",
+    "impaired": "Failed",
+    "noReading": "No reading",
+    "recordedAt": "Sample: {{time}} UTC"
   }
 }

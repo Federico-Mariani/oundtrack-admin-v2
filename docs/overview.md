@@ -19,8 +19,16 @@ requests in a clustered deployment. If the API cannot answer (including an
 authentication or database outage), the interface reports that health telemetry
 is unavailable; it does not infer a cause.
 
-EC2 CPU, host RAM/disk, Nginx, PM2 workers and historical infrastructure charts
-are not collected by this feature. For infrastructure-wide and outage-independent
-monitoring, use a separate telemetry source such as EC2/CloudWatch metrics and a
-configured CloudWatch Agent. Do not mount Docker sockets, expose internal service
-addresses or add shell execution to the Admin API.
+Host RAM, filesystem capacity and PM2/Nginx process telemetry are not collected
+by this feature. Use an external EC2 alarm or uptime check to detect outages
+when the Admin itself is unavailable. Do not mount Docker sockets, expose
+internal service addresses or add shell execution to the Admin API.
+
+The separate **Server infrastructure** panel uses the admin-only
+`GET /api/v2/admin/health/infrastructure` endpoint. It shows EC2 status, CPU,
+CPU credits and network ingress/egress from CloudWatch Basic, with UTC sample
+times. Network values are MiB per five minutes. Missing metrics are not
+treated as zero or as a failed check, and provider or HTTP failures do not
+affect the other panels. Refresh is manual; the API shares a five-minute
+cache and makes no background requests. Configuration and IAM belong on the
+API, not in the Angular environment.

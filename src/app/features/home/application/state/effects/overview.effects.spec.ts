@@ -7,7 +7,9 @@ import type { Analytics } from '../../../domain/models/analytics.model';
 import { ActivityPeriod } from '../../../domain/models/activity-period.model';
 import { AnalyticsActions } from '../actions/analytics.actions';
 import { HealthActions } from '../actions/health.actions';
-import { analyticsEffect, healthEffect } from './overview.effects';
+import { InfrastructureActions } from '../actions/infrastructure.actions';
+import { InfrastructureStatus } from '../../../domain/models/infrastructure-status.model';
+import { analyticsEffect, healthEffect, infrastructureEffect } from './overview.effects';
 
 const oldRange: Analytics = {
   days: ActivityPeriod.Month,
@@ -23,6 +25,7 @@ describe('Overview effects', () => {
     const repository = {
       analytics: vi.fn().mockReturnValueOnce(pending).mockReturnValueOnce(of(newRange)),
       health: () => EMPTY,
+      infrastructure: () => EMPTY,
     };
     const dispatch = vi.fn();
     const subscription = analyticsEffect(new Actions(events), repository).subscribe(dispatch);
@@ -39,7 +42,11 @@ describe('Overview effects', () => {
   it('does not overlap health refreshes and cancels work when leaving the Home', () => {
     const events = new Subject<Action>();
     const pending = new Subject<never>();
-    const repository = { analytics: () => EMPTY, health: vi.fn(() => pending) };
+    const repository = {
+      analytics: () => EMPTY,
+      health: vi.fn(() => pending),
+      infrastructure: () => EMPTY,
+    };
     const subscription = healthEffect(new Actions(events), repository).subscribe();
 
     events.next(HealthActions.requested());
@@ -62,6 +69,7 @@ describe('Overview effects', () => {
         .mockReturnValueOnce(throwError(() => error))
         .mockReturnValueOnce(of(oldRange)),
       health: () => EMPTY,
+      infrastructure: () => EMPTY,
     };
     const dispatch = vi.fn();
     const subscription = analyticsEffect(new Actions(events), repository).subscribe(dispatch);
@@ -85,6 +93,7 @@ describe('Overview effects', () => {
     };
     const repository = {
       analytics: () => EMPTY,
+      infrastructure: () => EMPTY,
       health: vi
         .fn()
         .mockReturnValueOnce(throwError(() => error))
@@ -98,6 +107,46 @@ describe('Overview effects', () => {
     events.next(HealthActions.requested());
     expect(dispatch).toHaveBeenNthCalledWith(2, HealthActions.succeeded({ result: health }));
     expect(repository.health).toHaveBeenCalledTimes(2);
+    subscription.unsubscribe();
+  });
+
+  it('updates and retries only infrastructure while cancelling pending requests on reset', () => {
+    const events = new Subject<Action>();
+    const error = { code: RequestErrorCode.Network };
+    const pending = new Subject<never>();
+    const result = {
+      status: InfrastructureStatus.Unavailable,
+      checkedAt: '2026-12-05T22:40:00.000Z',
+      metrics: {
+        cpu: null,
+        credits: null,
+        networkIn: null,
+        networkOut: null,
+        statusCheckFailed: null,
+      },
+    };
+    const repository = {
+      analytics: vi.fn(() => EMPTY),
+      health: vi.fn(() => EMPTY),
+      infrastructure: vi
+        .fn()
+        .mockReturnValueOnce(throwError(() => error))
+        .mockReturnValueOnce(pending)
+        .mockReturnValueOnce(of(result)),
+    };
+    const dispatch = vi.fn();
+    const subscription = infrastructureEffect(new Actions(events), repository).subscribe(dispatch);
+    events.next(InfrastructureActions.requested());
+    expect(dispatch).toHaveBeenNthCalledWith(1, InfrastructureActions.failed({ error }));
+    events.next(InfrastructureActions.requested());
+    events.next(InfrastructureActions.requested());
+    expect(repository.infrastructure).toHaveBeenCalledTimes(2);
+    events.next(InfrastructureActions.reset());
+    expect(pending.observed).toBe(false);
+    events.next(InfrastructureActions.requested());
+    expect(dispatch).toHaveBeenNthCalledWith(2, InfrastructureActions.succeeded({ result }));
+    expect(repository.analytics).not.toHaveBeenCalled();
+    expect(repository.health).not.toHaveBeenCalled();
     subscription.unsubscribe();
   });
 });

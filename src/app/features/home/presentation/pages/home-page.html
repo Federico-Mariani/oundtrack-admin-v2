@@ -119,6 +119,14 @@
     (refresh)="overview.actions.health()"
   />
 
+  <app-infrastructure-panel
+    [snapshot]="overview.data.infrastructure()"
+    [pending]="overview.requests.infrastructure.isLoading()"
+    [failed]="overview.requests.infrastructure.isError()"
+    [locale]="locale()"
+    (refresh)="overview.actions.infrastructure()"
+  />
+
   <section class="space-y-(--layout-panel)">
     <app-panel-heading
       class="rounded-xl border border-border bg-card p-(--layout-panel)"

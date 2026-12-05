@@ -78,5 +78,34 @@
     "checked": "Verifica del {{time}} UTC",
     "failed": "Stato non disponibile. La dashboard non ha ricevuto una risposta utilizzabile dall’API.",
     "loading": "Verifica dei servizi…"
+  },
+  "infrastructure": {
+    "title": "Stato server",
+    "description": "Metriche AWS CloudWatch Basic. Il traffico è il totale su cinque minuti. Orari in UTC.",
+    "refresh": "Aggiorna metriche server",
+    "failed": "Impossibile caricare le metriche del server. Gli altri dati restano disponibili.",
+    "loading": "Caricamento delle metriche EC2…",
+    "state": {
+      "disabled": "Le metriche CloudWatch non sono configurate per questo ambiente.",
+      "partial": "Alcune metriche CloudWatch sono mancanti o in ritardo.",
+      "unavailable": "CloudWatch non ha restituito dati recenti. Questo non indica un guasto della EC2."
+    },
+    "label": {
+      "statusCheckFailed": "Controllo stato EC2",
+      "cpu": "Utilizzo CPU",
+      "credits": "Saldo crediti CPU",
+      "networkIn": "Rete in ingresso",
+      "networkOut": "Rete in uscita"
+    },
+    "unit": {
+      "cpu": "%",
+      "credits": "crediti",
+      "networkIn": "MiB",
+      "networkOut": "MiB"
+    },
+    "healthy": "Superato",
+    "impaired": "Non superato",
+    "noReading": "Nessun dato",
+    "recordedAt": "Rilevato: {{time}} UTC"
   }
 }
