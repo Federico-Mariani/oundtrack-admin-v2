@@ -1,5 +1,9 @@
-/**
- * Public API of the Home feature.
- * Only this entry point may be imported from outside the feature.
- */
-export { HOME_ROUTES } from './presentation/routing/home.routes';
+import type { Routes } from '@angular/router';
+
+export async function loadHomeRoutes(): Promise<Routes> {
+  const [{ provideHomeOverview }, { HOME_ROUTES }] = await Promise.all([
+    import('./home.providers'),
+    import('./presentation/routing/home.routes'),
+  ]);
+  return [{ path: '', providers: [provideHomeOverview()], children: HOME_ROUTES }];
+}
