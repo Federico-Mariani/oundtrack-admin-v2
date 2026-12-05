@@ -24,7 +24,7 @@
               size="sm"
               [variant]="overview.data.days() === period ? 'default' : 'ghost'"
               [attr.aria-pressed]="overview.data.days() === period"
-              (click)="overview.actions.analytics(period)"
+              (click)="selectPeriod(period)"
             >
               {{ t('metrics.days', { count: period }) }}
             </button>
@@ -80,11 +80,15 @@
 
         <div class="grid min-w-0 gap-(--layout-panel) xl:grid-cols-2">
           <app-activity-chart
-            metric="registrations"
+            [metric]="chartMetric.Registrations"
             [days]="analytics.buckets"
             [locale]="locale()"
           />
-          <app-activity-chart metric="matches" [days]="analytics.buckets" [locale]="locale()" />
+          <app-activity-chart
+            [metric]="chartMetric.Matches"
+            [days]="analytics.buckets"
+            [locale]="locale()"
+          />
         </div>
         <p class="text-xs text-muted-foreground">
           {{

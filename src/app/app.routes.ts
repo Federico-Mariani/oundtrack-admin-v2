@@ -1,3 +1,4 @@
+import { loadHomeRoutes } from '@features/home';
 import { CONSUMABLES_PATHS, loadConsumablesRoutes } from '@features/consumables';
 import { USERS_PATHS, loadUsersRoutes } from '@features/users';
 import { AVATARS_PATHS } from '@features/avatars';
@@ -32,7 +33,8 @@ export const routes: Routes = [
       },
       {
         path: '',
-        loadChildren: () => import('@features/home').then(({ HOME_ROUTES }) => HOME_ROUTES),
+        pathMatch: 'full',
+        loadChildren: loadHomeRoutes,
       },
       {
         path: GAME_CATEGORIES_PATHS.root,

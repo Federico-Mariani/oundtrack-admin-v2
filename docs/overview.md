@@ -1,8 +1,9 @@
 # Admin Overview
 
 The Overview depends on the admin-only `GET /admin/analytics?days=7|30|90` and
-`GET /admin/health` API routes. Deploy the matching API before publishing this
-Admin build. This feature does not introduce a database migration. It uses
+`GET /admin/health` API routes. Apply the analytics database migration in the
+[matching API release](https://github.com/Federico-Mariani/oundtrack-api-v2/pull/63)
+first, deploy the API, and then publish this Admin build. The Overview uses
 aggregate analytics and does not request player or account records.
 
 Activity is grouped by UTC calendar day, including the incomplete current day.

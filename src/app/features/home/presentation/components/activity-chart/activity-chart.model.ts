@@ -1,4 +1,5 @@
-import type { ActivityDay } from '../../../domain/models/activity-day.model';
+import { completedMatches, type ActivityDay } from '../../../domain/models/activity-day.model';
+import { ActivityChartMetric } from './activity-chart-metric';
 
 const CHART_HEIGHT = 100;
 export const CHART_WIDTH = 600;
@@ -21,8 +22,9 @@ interface ActivityChartGeometry {
 
 export function activityChart(
   days: ReadonlyArray<ActivityDay>,
-  registrations: boolean,
+  metric: ActivityChartMetric,
 ): ActivityChartGeometry {
+  const registrations = metric === ActivityChartMetric.Registrations;
   const values = days.map((day) => (registrations ? day.registrations : completedMatches(day)));
   const step = Math.max(1, Math.ceil(Math.max(0, ...values) / 4));
   const ceiling = step * 4;
@@ -51,8 +53,4 @@ export function activityChart(
         : '',
     hasActivity: values.some((value) => value > 0),
   };
-}
-
-export function completedMatches(day: ActivityDay): number {
-  return day.rankedMatches + day.friendlyMatches + day.soloMatches;
 }

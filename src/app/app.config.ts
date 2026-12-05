@@ -1,4 +1,3 @@
-import { provideHomeOverview } from '@features/home';
 import { provideAvatars } from '@features/avatars';
 import { provideHints } from '@features/hints';
 import { provideSoundtracks } from '@features/soundtracks';
@@ -37,7 +36,6 @@ export const appConfig: ApplicationConfig = {
     provideAppTransloco(),
     provideAppTheme(),
     provideAuth(),
-    provideHomeOverview(),
     provideMovies(),
     provideSoundtracks(),
     provideHints(),

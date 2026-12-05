@@ -43,4 +43,19 @@ describe('Overview request isolation', () => {
     expect(healthFailed.analyticsRequest.status).toBe(RequestStatus.Error);
     expect(healthFailed.health).toBeNull();
   });
+  it('allows the two snapshots to progress independently', () => {
+    const analyticsPending = reduce(
+      undefined,
+      AnalyticsActions.requested({ days: ActivityPeriod.Month }),
+    );
+    const bothPending = reduce(analyticsPending, HealthActions.requested());
+    expect(bothPending.analyticsRequest.status).toBe(RequestStatus.Pending);
+    expect(bothPending.healthRequest.status).toBe(RequestStatus.Pending);
+    const healthReady = reduce(bothPending, HealthActions.succeeded({ result: health }));
+    expect(healthReady.analyticsRequest.status).toBe(RequestStatus.Pending);
+    const analyticsFailed = reduce(healthReady, AnalyticsActions.failed({ error }));
+    expect(analyticsFailed.analyticsRequest.status).toBe(RequestStatus.Error);
+    expect(analyticsFailed.healthRequest.status).toBe(RequestStatus.Success);
+    expect(analyticsFailed.health).toEqual(health);
+  });
 });

@@ -28,11 +28,12 @@ import { PageHeader } from '@shared/ui/page-header/page-header';
 import { PanelHeading } from '@shared/ui/panel-heading/panel-heading';
 import { OverviewFacade } from '../../application/state/facades/overview.facade';
 import { ActivityPeriod } from '../../domain/models/activity-period.model';
+import { summarizeActivity } from '../../domain/models/activity-totals.model';
+import { ActivityChartMetric } from '../components/activity-chart/activity-chart-metric';
 import { ActivityChart } from '../components/activity-chart/activity-chart';
 import { HealthPanel } from '../components/health-panel/health-panel';
 import { HomeWorkspaceLink } from '../components/home-workspace-link/home-workspace-link';
 import { homeTranslationsLoader } from '../i18n/home-translations.loader';
-import { completedMatches } from '../components/activity-chart/activity-chart.model';
 
 @Component({
   selector: 'app-home-page',
@@ -75,20 +76,17 @@ export class HomePage {
     initialValue: this.transloco.getActiveLang(),
   });
   protected readonly periods = [ActivityPeriod.Week, ActivityPeriod.Month, ActivityPeriod.Quarter];
-  protected readonly totals = computed(() => {
-    const buckets = this.overview.data.analytics()?.buckets ?? [];
-    return buckets.reduce(
-      (totals, day) => ({
-        registrations: totals.registrations + day.registrations,
-        matches: totals.matches + completedMatches(day),
-        ranked: totals.ranked + day.rankedMatches,
-      }),
-      { registrations: 0, matches: 0, ranked: 0 },
-    );
-  });
+  protected readonly chartMetric = ActivityChartMetric;
+  protected readonly totals = computed(() =>
+    summarizeActivity(this.overview.data.analytics()?.buckets ?? []),
+  );
   protected readonly indicators = [
-    { key: 'registrations', icon: 'lucideUsers', accent: 'bg-info/10 text-info' },
-    { key: 'matches', icon: 'lucideGamepad2', accent: 'bg-success/10 text-success' },
+    { key: ActivityChartMetric.Registrations, icon: 'lucideUsers', accent: 'bg-info/10 text-info' },
+    {
+      key: ActivityChartMetric.Matches,
+      icon: 'lucideGamepad2',
+      accent: 'bg-success/10 text-success',
+    },
     { key: 'ranked', icon: 'lucideSwords', accent: 'bg-warning/10 text-warning' },
   ] as const;
   protected readonly catalog = [
@@ -99,6 +97,12 @@ export class HomePage {
     { key: 'avatars', icon: 'lucideUserRound', commands: AVATARS_NAVIGATION.root() },
     { key: 'categories', icon: 'lucideTags', commands: GAME_CATEGORIES_NAVIGATION.root() },
   ] as const;
+
+  protected selectPeriod(period: ActivityPeriod): void {
+    if (period !== this.overview.data.days()) {
+      this.overview.actions.analytics(period);
+    }
+  }
 
   constructor() {
     inject(DestroyRef).onDestroy(() => {
