@@ -2,7 +2,7 @@
   @for (group of groups(); track group.id) {
     <div
       hlmSidebarGroup
-      class="px-(--layout-detail) py-2 group-data-[collapsible=icon]:px-2"
+      class="px-(--layout-detail) py-3 first:pt-0 group-data-[collapsible=icon]:px-2"
       [attr.role]="group.labelKey ? 'group' : null"
       [attr.aria-labelledby]="group.labelKey ? 'admin-menu-' + group.id : null"
     >
@@ -10,15 +10,15 @@
         <div
           hlmSidebarGroupLabel
           [id]="'admin-menu-' + group.id"
-          class="font-semibold tracking-wide text-muted-foreground group-data-[collapsible=icon]:pointer-events-none"
+          class="mb-2 px-3 text-[0.6875rem] font-medium tracking-[0.14em] text-muted-foreground uppercase group-data-[collapsible=icon]:mb-0 group-data-[collapsible=icon]:pointer-events-none"
         >
           {{ t(label) }}
         </div>
       }
       <div hlmSidebarGroupContent>
-        <ul hlmSidebarMenu class="group-data-[collapsible=icon]:items-center">
+        <ul hlmSidebarMenu class="gap-1.5 group-data-[collapsible=icon]:items-center">
           @for (item of group.items; track item.id) {
-            <li hlmSidebarMenuItem class="group-data-[collapsible=icon]:w-8">
+            <li hlmSidebarMenuItem class="group-data-[collapsible=icon]:w-10">
               @if (item.children?.length) {
                 <div
                   hlmCollapsible
@@ -32,7 +32,7 @@
                     type="button"
                     hlmSidebarMenuButton
                     hlmCollapsibleTrigger
-                    class="h-10 group-data-[collapsible=icon]:justify-center"
+                    class="h-11 px-3 group-data-[collapsible=icon]:justify-center"
                     [closeMobileSidebarOnClick]="false"
                     [attr.title]="t(item.labelKey)"
                   >
@@ -76,7 +76,7 @@
               } @else {
                 <a
                   hlmSidebarMenuButton
-                  class="h-10 rounded-lg group-data-[collapsible=icon]:justify-center aria-[current=page]:bg-info/10! aria-[current=page]:text-sidebar-accent-foreground!"
+                  class="h-11 px-3 text-muted-foreground group-data-[collapsible=icon]:justify-center aria-[current=page]:bg-linear-to-b aria-[current=page]:from-foreground/10 aria-[current=page]:to-foreground/5 aria-[current=page]:text-sidebar-accent-foreground aria-[current=page]:shadow-xs aria-[current=page]:ring-1 aria-[current=page]:ring-foreground/15 aria-[current=page]:ring-inset"
                   [closeMobileSidebarOnClick]="false"
                   [routerLink]="item.commands"
                   routerLinkActive

@@ -16,16 +16,26 @@ rules with local `p-*` / `sm:p-*` combinations.
 
 | Token             | Below `sm` | `sm` and wider | Use                                                              |
 | ----------------- | ---------- | -------------- | ---------------------------------------------------------------- |
-| `--layout-gutter` | 16 px      | 24 px          | Outer canvas, toolbar alignment and desktop sidebar clearance    |
-| `--layout-panel`  | 20 px      | 24 px          | Top-level card inset and separation between independent surfaces |
+| `--layout-gutter` | 16 px      | 20 px          | Outer canvas, toolbar alignment and desktop sidebar clearance    |
+| `--layout-panel`  | 16 px      | 20 px          | Top-level card inset and separation between independent surfaces |
+| `--layout-gap`    | 12 px      | 12 px          | Closely related cards, chart content and rail panels             |
 | `--layout-detail` | 12 px      | 16 px          | Nested rows, compact boxes and toolbars                          |
 | `--layout-dialog` | 24 px      | 32 px          | Standard modal shell inset; editors do not repeat it             |
 
 For example, use `p-(--layout-panel)` on a standalone card and `gap-(--layout-panel)`
-for its bento grid. Card headers and bodies separated by a divider share the same inset.
+between independent sections. Use `gap-(--layout-gap)` for peer cards. Card headers and bodies separated by a divider share the same inset.
 Loading and empty states should align with populated content. Keep controls, table cells and
 full-bleed media on their appropriate density: standard dialogs receive one outer inset,
 while full-bleed dialogs put it on their inner content only. Give each gutter one owner: when a container supplies padding, its children should not add a second inset. Preserve equal side padding and a visible bottom inset when a card expands. Prefer a heading and a list to nested cards or extra dividers. If a different layout solves a specific usability problem, explain the reason in the PR and extend the shared component when the pattern recurs.
+
+## Visual reference and motion
+
+Use the [overview](../../src/app/features/home/presentation/pages/home-page.html) and the Movies catalog as the visual references. Keep one continuous backdrop, the inset navigation rail, an unboxed toolbar and a clear page title. Use the wider desktop sidebar with 44 px navigation rows and space between groups. Keep the collapsed rail and mobile drawer usable at short viewport heights.
+
+- Use the shared Outfit type scale, light display headings, compact secondary text and Lucide icons. Use Oundtrack artwork only. The shared game room is a WebP rendition of `assets/images/choice_mode_illustration.png` from `oundtrack-app-v2`.
+- Use `bg-glass` for panels over the canvas, `bg-tile` for small related surfaces and `bg-control` for inputs. Keep popovers, dialogs and pinned table cells opaque. Use `ember` and `glow` sparingly for emphasis. Preserve semantic status colors and readable focus rings. Dark is the initial theme; honor a saved light preference.
+- Use `appReveal` for one-time entrances. Mark direct children with `data-reveal-item` for a short stagger. Reuse the shared GSAP lifecycle so offscreen sections wait for visibility, keyboard focus reveals controls immediately and reduced motion shows the final state. Keep local hover and overlay transitions in Tailwind and Spartan. Never tie data requests or interaction availability to animation completion.
+- Check the dashboard at the reference size and at mobile widths, including a saved light theme, reduced motion, collapsed navigation, long translations, active overlays and an in-place refresh.
 
 ## Bento dashboards
 

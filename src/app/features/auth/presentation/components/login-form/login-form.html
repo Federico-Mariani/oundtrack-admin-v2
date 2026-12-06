@@ -1,9 +1,11 @@
 <hlm-card
-  class="h-full rounded-2xl [--card-spacing:var(--layout-panel)]"
+  class="h-full rounded-2xl border border-foreground/15 bg-glass shadow-xl backdrop-blur-xl [--card-spacing:var(--layout-dialog)]"
   *transloco="let translator; prefix: i18nScope"
 >
   <hlm-card-header>
-    <h2 hlmCardTitle>{{ translator('components.loginForm.title') }}</h2>
+    <h2 hlmCardTitle class="text-2xl font-medium tracking-tight">
+      {{ translator('components.loginForm.title') }}
+    </h2>
     <p hlmCardDescription>{{ translator('components.loginForm.description') }}</p>
   </hlm-card-header>
   <div hlmCardContent>
@@ -18,14 +20,18 @@
     <form [formRoot]="loginFormController.form" id="login-form">
       <hlm-field-group>
         <app-email-input [formField]="loginFormController.form.email" />
-        <app-password-input [formField]="loginFormController.form.password" />
+        <app-password-input
+          [showLabel]="translator('components.loginForm.actions.showPassword')"
+          [hideLabel]="translator('components.loginForm.actions.hidePassword')"
+          [formField]="loginFormController.form.password"
+        />
       </hlm-field-group>
     </form>
   </div>
   <hlm-card-footer>
-    <hlm-field class="grid w-full grid-cols-2 gap-3">
+    <hlm-field class="grid w-full grid-cols-1 gap-3">
       <app-button
-        buttonClass="w-full"
+        buttonClass="h-11 w-full"
         [loading]="busy()"
         [text]="translator('components.loginForm.actions.submit')"
         [disabled]="!canSubmit() || busy()"
@@ -36,7 +42,7 @@
         (click)="reset()"
         [text]="translator('components.loginForm.actions.reset')"
         [disabled]="!canSubmit() || busy()"
-        buttonClass="w-full"
+        buttonClass="h-11 w-full"
         variant="outline"
       />
     </hlm-field>

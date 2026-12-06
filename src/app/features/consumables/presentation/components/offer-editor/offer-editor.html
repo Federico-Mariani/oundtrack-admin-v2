@@ -22,7 +22,9 @@
           <p class="max-w-prose text-sm leading-relaxed text-muted-foreground">
             {{ t('playerCopyHelp') }}
           </p>
-          <div class="grid min-w-0 items-start gap-(--layout-panel) lg:grid-cols-2">
+          <div
+            class="grid min-w-0 gap-(--layout-panel) lg:grid-cols-2 lg:[&_[data-slot=field-description]]:min-h-[2lh]"
+          >
             <app-form-section
               class="rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
               [title]="t('english')"

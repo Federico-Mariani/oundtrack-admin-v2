@@ -10,6 +10,7 @@ import {
   HlmDropdownMenuTrigger,
 } from '@spartan-ng/helm/dropdown-menu';
 import { HlmSpinner } from '@spartan-ng/helm/spinner';
+import { Reveal } from '@shared/ui/motion/reveal';
 import { Avatar } from '@shared/ui/avatar/avatar';
 import type { SidebarUser } from '@shared/interfaces/sidebar-user';
 import type { SidebarGroup } from './sidebar-group';
@@ -30,6 +31,7 @@ import { sidebarTranslationsLoader } from '../../i18n/sidebar-translations.loade
   ],
   imports: [
     HlmSidebarImports,
+    Reveal,
     NgIcon,
     HlmDropdownMenuTrigger,
     HlmDropdownMenuItem,

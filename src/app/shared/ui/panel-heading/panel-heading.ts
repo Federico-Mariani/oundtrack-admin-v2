@@ -14,13 +14,11 @@ import { NgIcon } from '@ng-icons/core';
   host: { class: 'block min-w-0' },
   template: `
     <header class="flex flex-wrap items-center justify-between gap-(--layout-detail)">
-      <div class="flex min-w-0 items-center gap-(--layout-detail)">
+      <div class="flex min-w-0 items-start gap-3">
         <span
-          class="flex size-10 shrink-0 items-center justify-center rounded-xl border"
+          class="flex size-9 shrink-0 items-center justify-center rounded-lg"
           [class]="
-            accent() === 'warning'
-              ? 'border-warning/25 bg-warning/10 text-warning'
-              : 'border-info/25 bg-info/10 text-info'
+            accent() === 'warning' ? 'bg-warning/10 text-warning' : 'bg-tile text-foreground'
           "
         >
           <ng-icon [name]="icon()" class="text-lg" aria-hidden="true" />
@@ -28,12 +26,12 @@ import { NgIcon } from '@ng-icons/core';
         <div class="min-w-0 space-y-1">
           <h2
             #heading
-            class="text-base font-semibold wrap-anywhere"
+            class="text-lg leading-tight font-medium tracking-tight wrap-anywhere"
             [attr.tabindex]="focusable() ? -1 : null"
           >
             {{ title() }}
           </h2>
-          <p class="text-sm leading-relaxed text-muted-foreground">{{ description() }}</p>
+          <p class="text-[0.8125rem] leading-snug text-muted-foreground">{{ description() }}</p>
         </div>
       </div>
       <ng-content />

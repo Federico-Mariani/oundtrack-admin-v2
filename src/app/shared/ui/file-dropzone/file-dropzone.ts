@@ -18,9 +18,9 @@ import { lucideUpload } from '@ng-icons/lucide';
   host: { class: 'block min-w-0' },
   template: `
     <div
-      class="rounded-lg border-2 border-dashed border-border focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
-      [class.border-primary]="dragDepth() > 0 && !disabled()"
-      [class.bg-primary/5]="dragDepth() > 0 && !disabled()"
+      class="rounded-xl border-2 border-dashed border-input bg-control motion-safe:transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
+      [class.border-ember]="dragDepth() > 0 && !disabled()"
+      [class.bg-ember/10]="dragDepth() > 0 && !disabled()"
       [class.border-destructive]="invalid()"
       (dragenter)="enter($event)"
       (dragover)="over($event)"
@@ -46,8 +46,7 @@ import { lucideUpload } from '@ng-icons/lucide';
         [disabled]="disabled()"
         (click)="browse()"
       >
-        <span
-          class="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground"
+        <span class="flex size-10 items-center justify-center rounded-lg bg-tile text-ember"
           ><ng-icon name="lucideUpload" class="text-xl" aria-hidden="true"
         /></span>
         <span class="space-y-1.5"

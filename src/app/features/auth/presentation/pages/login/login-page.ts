@@ -11,11 +11,12 @@ import { RETURN_URL_QUERY_PARAM } from '../../routing/auth.paths';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthFacade } from '../../../application/state/facades/auth.facade';
 import { AuthNavigationService } from '../../routing/auth-navigation.service';
+import { Reveal } from '@shared/ui/motion/reveal';
 import { LoginForm } from '../../components/login-form/login-form';
 
 @Component({
   selector: 'app-login-page',
-  imports: [LoginForm, TranslocoDirective],
+  imports: [LoginForm, Reveal, TranslocoDirective],
   templateUrl: './login-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

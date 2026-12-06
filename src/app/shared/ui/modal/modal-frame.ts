@@ -27,13 +27,15 @@ import { IconButton } from '../icon-button/icon-button';
       *transloco="let t; prefix: 'modal'"
       [class]="
         overlayHeader()
-          ? 'absolute end-(--layout-panel) top-(--layout-panel) z-20 rounded-lg bg-background/90 p-1 shadow-sm'
+          ? 'absolute end-(--layout-panel) top-(--layout-panel) z-20 rounded-lg border bg-popover/90 p-px shadow-sm backdrop-blur-md'
           : 'mb-(--layout-panel) flex items-start justify-between gap-4'
       "
     >
       <div [class.sr-only]="overlayHeader()">
-        <h2 hlmDialogTitle class="text-lg font-semibold">{{ title() }}</h2>
-        <p hlmDialogDescription class="mt-1 text-sm text-muted-foreground">
+        <h2 hlmDialogTitle class="text-2xl leading-tight font-medium tracking-tight wrap-anywhere">
+          {{ title() }}
+        </h2>
+        <p hlmDialogDescription class="mt-2 text-sm leading-relaxed text-muted-foreground">
           {{ description() }}
         </p>
       </div>

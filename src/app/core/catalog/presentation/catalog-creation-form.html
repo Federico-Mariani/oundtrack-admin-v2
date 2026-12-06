@@ -4,10 +4,7 @@
   [attr.aria-busy]="busy()"
   class="grid min-w-0 gap-4 sm:gap-6"
 >
-  <fieldset
-    [disabled]="busy()"
-    class="grid min-w-0 gap-4 rounded-2xl border bg-card p-(--layout-panel) sm:gap-5"
-  >
+  <fieldset [disabled]="busy()" class="grid min-w-0 gap-(--layout-panel)">
     <app-text-input [formField]="controller.form.title" [label]="t('fields.title')" />
     <app-number-input
       [formField]="controller.form.year"

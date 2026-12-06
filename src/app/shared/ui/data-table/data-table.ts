@@ -17,6 +17,7 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowDown, lucideArrowUp, lucideArrowUpDown, lucideSearchX } from '@ng-icons/lucide';
+import { Reveal } from '../motion/reveal';
 import { Shimmer } from '../shimmer/shimmer';
 import { Button } from '../button/button';
 import { HlmTableImports } from '@spartan-ng/helm/table';
@@ -42,6 +43,7 @@ import { dataTableTranslationsLoader } from './i18n/data-table-translations.load
   host: { class: 'block min-w-0' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    Reveal,
     Shimmer,
     FlexRender,
     HlmTableImports,

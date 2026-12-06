@@ -44,18 +44,16 @@ export class InfrastructurePanel {
   protected readonly status = InfrastructureStatus;
   protected readonly metric = InfrastructureMetric;
   protected readonly cards = [
-    { key: InfrastructureMetric.Status, icon: 'lucideActivity', accent: 'bg-info/10 text-info' },
-    { key: InfrastructureMetric.Cpu, icon: 'lucideCpu', accent: 'bg-info/10 text-info' },
-    { key: InfrastructureMetric.Credits, icon: 'lucideZap', accent: 'bg-warning/10 text-warning' },
+    { key: InfrastructureMetric.Status, icon: 'lucideActivity' },
+    { key: InfrastructureMetric.Cpu, icon: 'lucideCpu' },
+    { key: InfrastructureMetric.Credits, icon: 'lucideZap' },
     {
       key: InfrastructureMetric.NetworkIn,
       icon: 'lucideArrowDown',
-      accent: 'bg-success/10 text-success',
     },
     {
       key: InfrastructureMetric.NetworkOut,
       icon: 'lucideArrowUp',
-      accent: 'bg-success/10 text-success',
     },
   ] as const;
 

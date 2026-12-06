@@ -15,6 +15,8 @@ import { FieldError } from '@shared/ui/field-error/field-error';
 })
 export class PasswordInput {
   readonly formField = input.required<Field<string>>();
+  readonly showLabel = input.required<string>();
+  readonly hideLabel = input.required<string>();
   readonly placeholder = input<string>('********');
 
   readonly touch = output();

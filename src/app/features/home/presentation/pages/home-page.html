@@ -1,148 +1,191 @@
-<div *transloco="let t; prefix: 'home.overview'" class="space-y-(--layout-panel)">
-  <app-page-header icon="lucideLayoutGrid" [title]="t('title')" [description]="t('description')" />
+<div *transloco="let t; prefix: 'home.overview'" class="@container/overview min-w-0">
+  <div
+    class="grid min-w-0 items-start gap-(--layout-gutter) @[49rem]/overview:grid-cols-[minmax(0,1fr)_minmax(16rem,28%)]"
+  >
+    <div class="@container/activity grid min-w-0 gap-(--layout-panel)">
+      @let analytics = overview.data.analytics();
+      @let loading = overview.requests.analytics.isLoading();
+      @let failed = overview.requests.analytics.isError();
 
-  <section class="space-y-(--layout-panel)" aria-labelledby="activity-overview-title">
-    <div
-      class="flex flex-wrap items-center justify-between gap-(--layout-detail) rounded-xl border border-border bg-card p-(--layout-panel)"
-    >
-      <div class="space-y-1">
-        <h2 id="activity-overview-title" class="text-base font-semibold">
-          {{ t('metrics.title') }}
-        </h2>
-        <p class="text-sm leading-relaxed text-muted-foreground">{{ t('metrics.timezone') }}</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <div
-          class="inline-flex flex-wrap gap-1 rounded-lg border border-border bg-muted/40 p-1"
-          role="group"
-          [attr.aria-label]="t('metrics.period')"
-        >
-          @for (period of periods; track period) {
-            <button
-              hlmBtn
-              type="button"
-              size="sm"
-              [variant]="overview.data.days() === period ? 'default' : 'ghost'"
-              [attr.aria-pressed]="overview.data.days() === period"
-              (click)="selectPeriod(period)"
-            >
-              {{ t('metrics.days', { count: period }) }}
-            </button>
-          }
-        </div>
-        <button
-          hlmBtn
-          type="button"
-          size="sm"
-          variant="outline"
-          [disabled]="overview.requests.analytics.isLoading()"
-          (click)="overview.actions.analytics(overview.data.days())"
-        >
-          <ng-icon name="lucideRefreshCw" aria-hidden="true" />{{ t('metrics.refresh') }}
-        </button>
-      </div>
-    </div>
-
-    <div
-      [attr.aria-busy]="overview.requests.analytics.isLoading()"
-      class="space-y-(--layout-panel)"
-    >
-      @if (overview.requests.analytics.isError()) {
-        <p
-          role="status"
-          class="rounded-xl border border-warning/25 bg-warning/10 p-(--layout-panel) text-sm"
-        >
-          {{ t(overview.data.analytics() ? 'metrics.stale' : 'metrics.failed') }}
-        </p>
-      }
-      @if (overview.data.analytics(); as analytics) {
-        <div class="grid gap-(--layout-panel) sm:grid-cols-3">
-          @for (indicator of indicators; track indicator.key) {
-            <article
-              class="flex min-w-0 items-center gap-(--layout-detail) rounded-xl border border-border bg-card p-(--layout-panel)"
-            >
+      <app-page-header
+        icon="lucideLayoutGrid"
+        [title]="t('title')"
+        [description]="t('description')"
+      >
+        <div pageContext class="flex min-h-7 items-center">
+          @if (analytics) {
+            <span class="inline-flex items-center gap-2 rounded-full bg-tile px-3 py-1.5 text-xs">
               <span
-                class="grid size-10 shrink-0 place-items-center rounded-xl"
-                [class]="indicator.accent"
-                ><ng-icon [name]="indicator.icon" aria-hidden="true"
-              /></span>
-              <dl class="min-w-0 space-y-1">
-                <dt class="text-sm leading-tight text-muted-foreground">
-                  {{ t('metrics.kpi.' + indicator.key) }}
-                </dt>
-                <dd class="text-2xl leading-tight font-semibold tabular-nums wrap-anywhere">
-                  {{ totals()[indicator.key] | number: '1.0-0' : locale() }}
-                </dd>
-              </dl>
-            </article>
+                aria-hidden="true"
+                class="size-1.5 rounded-full bg-glow shadow-[0_0_10px_var(--glow)]"
+              ></span>
+              {{
+                t('metrics.checked', {
+                  time: (analytics.capturedAt | date: 'd MMM, HH:mm' : 'UTC' : locale()),
+                })
+              }}
+            </span>
+          } @else if (!failed) {
+            <app-shimmer class="h-7 w-48 rounded-full" />
           }
         </div>
+      </app-page-header>
 
-        <div class="grid min-w-0 gap-(--layout-panel) xl:grid-cols-2">
-          <app-activity-chart
-            [metric]="chartMetric.Registrations"
-            [days]="analytics.buckets"
-            [locale]="locale()"
-          />
-          <app-activity-chart
-            [metric]="chartMetric.Matches"
-            [days]="analytics.buckets"
-            [locale]="locale()"
-          />
+      <section
+        appReveal="panel"
+        [revealDelay]="0.08"
+        aria-labelledby="activity-overview-title"
+        class="grid gap-(--layout-detail) rounded-2xl border border-foreground/20 bg-glass bg-linear-to-br from-foreground/5 to-transparent p-(--layout-panel) shadow-lg backdrop-blur-md"
+      >
+        <div class="space-y-1">
+          <h2 id="activity-overview-title" class="text-xl font-medium tracking-tight">
+            {{ t('metrics.title') }}
+          </h2>
+          <p class="text-sm text-muted-foreground">{{ t('metrics.timezone') }}</p>
         </div>
-        <p class="text-xs text-muted-foreground">
-          {{
-            t('metrics.checked', {
-              time: (analytics.capturedAt | date: 'd MMM, HH:mm' : 'UTC' : locale()),
-            })
-          }}
-        </p>
-      } @else if (!overview.requests.analytics.isError()) {
-        <div role="status" class="grid gap-(--layout-panel) sm:grid-cols-3">
-          <span class="sr-only">{{ t('metrics.loading') }}</span>
-          @for (indicator of indicators; track indicator.key) {
-            <div
-              class="h-24 animate-pulse rounded-xl border border-border bg-muted/40 motion-reduce:animate-none"
+        <div [attr.aria-busy]="loading" class="space-y-(--layout-detail)">
+          @if (failed) {
+            <p
+              role="status"
+              class="rounded-lg border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm"
+            >
+              {{ t(analytics ? 'metrics.stale' : 'metrics.failed') }}
+            </p>
+          }
+          @if (analytics) {
+            <dl
+              appReveal="panel"
+              [revealDelay]="0.14"
+              class="grid gap-(--layout-detail) @[30rem]/activity:grid-cols-3"
+            >
+              @for (indicator of indicators; track indicator.key) {
+                <div
+                  data-reveal-item
+                  class="flex min-w-0 items-center justify-between gap-2 @[30rem]/activity:flex-col @[30rem]/activity:items-start"
+                >
+                  <dt class="flex items-center gap-2 text-sm text-muted-foreground">
+                    <ng-icon
+                      [name]="indicator.icon"
+                      class="shrink-0 text-foreground"
+                      aria-hidden="true"
+                    />
+                    {{ t('metrics.kpi.' + indicator.key) }}
+                  </dt>
+                  <dd
+                    class="text-3xl leading-tight font-light tracking-tight tabular-nums wrap-anywhere @[38rem]/activity:text-4xl"
+                  >
+                    <app-animated-total [value]="totals()[indicator.key]" [locale]="locale()" />
+                  </dd>
+                </div>
+              }
+            </dl>
+          } @else if (!failed) {
+            <div role="status" class="grid gap-(--layout-detail) @[30rem]/activity:grid-cols-3">
+              <span class="sr-only">{{ t('metrics.loading') }}</span>
+              @for (indicator of indicators; track indicator.key) {
+                <app-shimmer class="h-9 rounded-lg @[30rem]/activity:h-17" />
+              }
+            </div>
+          }
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div
+            class="inline-flex w-full flex-wrap gap-0.5 rounded-lg bg-tile p-1 @[30rem]/activity:w-auto"
+            role="group"
+            [attr.aria-label]="t('metrics.period')"
+          >
+            @for (period of periods; track period) {
+              <button
+                hlmBtn
+                type="button"
+                size="sm"
+                class="flex-1 text-xs"
+                [variant]="overview.data.days() === period ? 'default' : 'ghost'"
+                [attr.aria-pressed]="overview.data.days() === period"
+                (click)="selectPeriod(period)"
+              >
+                {{ t('metrics.days', { count: period }) }}
+              </button>
+            }
+          </div>
+          <button
+            hlmBtn
+            type="button"
+            class="w-full @[30rem]/activity:w-auto"
+            [disabled]="loading"
+            (click)="overview.actions.analytics(overview.data.days())"
+          >
+            <ng-icon
+              name="lucideRefreshCw"
               aria-hidden="true"
-            ></div>
+              [class.motion-safe:animate-spin]="loading"
+            />
+            {{ t('metrics.refresh') }}
+          </button>
+        </div>
+      </section>
+
+      @if (analytics || !failed) {
+        <div class="grid min-w-0 gap-(--layout-gap) @[32rem]/activity:grid-cols-2">
+          @for (metric of chartMetrics; track metric) {
+            @if (analytics) {
+              <app-activity-chart
+                appReveal="panel"
+                [revealDelay]="0.15 + $index * 0.06"
+                [metric]="metric"
+                [days]="analytics.buckets"
+                [locale]="locale()"
+              />
+            } @else {
+              <app-shimmer class="h-84 rounded-2xl" />
+            }
           }
         </div>
       }
-    </div>
-  </section>
 
-  <app-health-panel
-    [health]="overview.data.health()"
-    [pending]="overview.requests.health.isLoading()"
-    [failed]="overview.requests.health.isError()"
-    [locale]="locale()"
-    (refresh)="overview.actions.health()"
-  />
-
-  <app-infrastructure-panel
-    [snapshot]="overview.data.infrastructure()"
-    [pending]="overview.requests.infrastructure.isLoading()"
-    [failed]="overview.requests.infrastructure.isError()"
-    [locale]="locale()"
-    (refresh)="overview.actions.infrastructure()"
-  />
-
-  <section class="space-y-(--layout-panel)">
-    <app-panel-heading
-      class="rounded-xl border border-border bg-card p-(--layout-panel)"
-      icon="lucideLayoutGrid"
-      [title]="t('shortcuts.title')"
-      [description]="t('shortcuts.description')"
-    />
-    <div class="grid min-w-0 gap-(--layout-panel) sm:grid-cols-2 xl:grid-cols-3">
-      @for (area of catalog; track area.key) {
-        <app-home-workspace-link
-          [icon]="area.icon"
-          [title]="t(area.key + '.title')"
-          [description]="t(area.key + '.description')"
-          [commands]="area.commands"
+      <section class="grid gap-(--layout-detail)">
+        <app-panel-heading
+          icon="lucideLayoutGrid"
+          [title]="t('shortcuts.title')"
+          [description]="t('shortcuts.description')"
         />
-      }
+        <div
+          appReveal="panel"
+          class="grid min-w-0 gap-(--layout-gap) @[32rem]/activity:grid-cols-2 @[60rem]/activity:grid-cols-3"
+        >
+          @for (area of catalog; track area.key) {
+            <app-home-workspace-link
+              data-reveal-item
+              [icon]="area.icon"
+              [title]="t(area.key + '.title')"
+              [description]="t(area.key + '.description')"
+              [commands]="area.commands"
+            />
+          }
+        </div>
+      </section>
     </div>
-  </section>
+    <div
+      class="grid min-w-0 items-start gap-(--layout-gap) @[40rem]/overview:grid-cols-2 @[49rem]/overview:grid-cols-1"
+    >
+      <app-health-panel
+        appReveal="rail"
+        [revealDelay]="0.14"
+        [health]="overview.data.health()"
+        [pending]="overview.requests.health.isLoading()"
+        [failed]="overview.requests.health.isError()"
+        [locale]="locale()"
+        (refresh)="overview.actions.health()"
+      />
+      <app-infrastructure-panel
+        appReveal="rail"
+        [revealDelay]="0.21"
+        [snapshot]="overview.data.infrastructure()"
+        [pending]="overview.requests.infrastructure.isLoading()"
+        [failed]="overview.requests.infrastructure.isError()"
+        [locale]="locale()"
+        (refresh)="overview.actions.infrastructure()"
+      />
+    </div>
+  </div>
 </div>

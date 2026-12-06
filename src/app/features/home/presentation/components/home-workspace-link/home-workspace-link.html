@@ -1,34 +1,17 @@
 <a
   [routerLink]="commands()"
-  class="group flex h-full min-w-0 flex-col items-start gap-(--layout-detail) rounded-2xl border bg-card p-(--layout-panel) text-foreground shadow-sm transition-colors hover:border-info/40 hover:bg-muted/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+  class="group flex h-full min-w-0 items-center gap-3 rounded-xl bg-tile p-(--layout-detail) text-foreground transition-colors hover:bg-foreground/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
 >
-  <div class="flex w-full items-center justify-between gap-4">
-    <span
-      class="flex size-11 shrink-0 items-center justify-center rounded-xl border"
-      [class]="
-        accent() === 'info'
-          ? 'border-info/25 bg-info/10 text-info'
-          : accent() === 'warning'
-            ? 'border-warning/25 bg-warning/10 text-warning'
-            : 'border-border bg-muted/50 text-foreground'
-      "
-    >
-      <ng-icon [name]="icon()" class="text-xl" aria-hidden="true" />
-    </span>
-    <span
-      class="flex size-8 shrink-0 items-center justify-center rounded-full border bg-background text-muted-foreground group-hover:text-foreground"
-      aria-hidden="true"
-    >
-      <ng-icon name="lucideArrowUpRight" class="text-sm" />
-    </span>
+  <span class="grid size-10 shrink-0 place-items-center rounded-lg bg-foreground/10">
+    <ng-icon [name]="icon()" class="text-lg" aria-hidden="true" />
+  </span>
+  <div class="min-w-0 flex-1 space-y-1">
+    <h3 class="text-sm font-medium">{{ title() }}</h3>
+    <p class="text-xs leading-relaxed text-muted-foreground">{{ description() }}</p>
   </div>
-  <div class="min-w-0 space-y-2">
-    <h2
-      class="font-semibold tracking-tight wrap-anywhere"
-      [class]="featured() ? 'text-xl sm:text-2xl' : 'text-base'"
-    >
-      {{ title() }}
-    </h2>
-    <p class="max-w-prose text-sm leading-relaxed text-muted-foreground">{{ description() }}</p>
-  </div>
+  <ng-icon
+    name="lucideArrowRight"
+    class="shrink-0 text-sm motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5"
+    aria-hidden="true"
+  />
 </a>
