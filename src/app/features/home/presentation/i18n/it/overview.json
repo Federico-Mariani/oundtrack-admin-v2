@@ -1,6 +1,6 @@
 {
   "title": "Panoramica",
-  "description": "Accedi alle aree di gestione di Oundtrack.",
+  "description": "Segui l’attività di gioco e controlla i servizi di Oundtrack.",
   "support": {
     "title": "Supporto giocatori",
     "description": "Trova un utente, controlla attività e transazioni o gestisci l’accesso all’account."
@@ -24,5 +24,88 @@
   "categories": {
     "title": "Categorie di gioco",
     "description": "Gestisci le categorie e le relative lingue."
+  },
+  "shortcuts": {
+    "title": "Accesso rapido",
+    "description": "Apri le aree di gestione della dashboard."
+  },
+  "metrics": {
+    "title": "Attività di gioco",
+    "timezone": "Dati giornalieri in UTC. La giornata in corso è parziale.",
+    "period": "Periodo dei grafici",
+    "days": "{{count}} giorni",
+    "refresh": "Aggiorna dati",
+    "loading": "Caricamento delle statistiche…",
+    "failed": "Impossibile caricare le statistiche. Riprova con “Aggiorna dati”.",
+    "stale": "Aggiornamento non riuscito. Sono visibili gli ultimi dati ricevuti per questo periodo.",
+    "checked": "Dati aggiornati al {{time}} UTC",
+    "table": "Mostra valori giornalieri",
+    "date": "Data (UTC)",
+    "total": "Totale",
+    "ranked": "Classificate",
+    "friendly": "Sfide tra amici",
+    "solo": "Solitaria",
+    "kpi": {
+      "registrations": "Nuovi account",
+      "matches": "Partite concluse",
+      "ranked": "Classificate concluse"
+    },
+    "registrations": {
+      "title": "Nuove registrazioni",
+      "description": "Account creati ogni giorno nel periodo selezionato.",
+      "legend": "Registrazioni",
+      "empty": "Nessuna registrazione nel periodo."
+    },
+    "matches": {
+      "title": "Partite concluse",
+      "description": "Classificate, sfide tra amici e sessioni in solitaria.",
+      "empty": "Nessuna partita conclusa nel periodo.",
+      "scope": "Include le partite online chiuse e le sessioni in solitaria completate e registrate dal server."
+    }
+  },
+  "health": {
+    "title": "Stato dei servizi",
+    "description": "Connettività e risorse del processo API, non dell’intera macchina.",
+    "refresh": "Verifica di nuovo",
+    "mysql": "Database MySQL",
+    "redis": "Redis",
+    "healthy": "Operativo",
+    "unavailable": "Non raggiungibile",
+    "uptime": "API attiva da",
+    "duration": "{{days}} g {{hours}} h {{minutes}} min",
+    "rss": "RAM del processo API",
+    "heap": "Heap JavaScript",
+    "checked": "Verifica del {{time}} UTC",
+    "failed": "Stato non disponibile. La dashboard non ha ricevuto una risposta utilizzabile dall’API.",
+    "loading": "Verifica dei servizi…"
+  },
+  "infrastructure": {
+    "title": "Stato server",
+    "description": "Metriche AWS CloudWatch Basic. Il traffico è il totale su cinque minuti. Orari in UTC.",
+    "refresh": "Aggiorna metriche server",
+    "failed": "Impossibile caricare le metriche del server. Gli altri dati restano disponibili.",
+    "loading": "Caricamento delle metriche EC2…",
+    "state": {
+      "disabled": "Le metriche CloudWatch non sono configurate per questo ambiente.",
+      "partial": "Alcune metriche CloudWatch sono mancanti o in ritardo.",
+      "unavailable": "CloudWatch non ha restituito dati recenti. Questo non indica un guasto della EC2."
+    },
+    "label": {
+      "statusCheckFailed": "Controllo stato EC2",
+      "cpu": "Utilizzo CPU",
+      "credits": "Saldo crediti CPU",
+      "networkIn": "Rete in ingresso",
+      "networkOut": "Rete in uscita"
+    },
+    "unit": {
+      "cpu": "%",
+      "credits": "crediti",
+      "networkIn": "MiB",
+      "networkOut": "MiB"
+    },
+    "healthy": "Superato",
+    "impaired": "Non superato",
+    "noReading": "Nessun dato",
+    "recordedAt": "Rilevato: {{time}} UTC"
   }
 }

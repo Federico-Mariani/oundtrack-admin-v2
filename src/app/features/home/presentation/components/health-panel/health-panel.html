@@ -1,0 +1,79 @@
+<section
+  *transloco="let t; prefix: 'home.overview.health'"
+  class="flex h-full flex-col gap-(--layout-panel) rounded-xl border border-border bg-card p-(--layout-panel)"
+>
+  <app-panel-heading icon="lucideServer" [title]="t('title')" [description]="t('description')">
+    <button
+      hlmBtn
+      type="button"
+      variant="outline"
+      size="sm"
+      (click)="refresh.emit()"
+      [disabled]="pending()"
+    >
+      <ng-icon name="lucideRefreshCw" aria-hidden="true" />
+      {{ t('refresh') }}
+    </button>
+  </app-panel-heading>
+
+  <div aria-live="polite" [attr.aria-busy]="pending()">
+    @if (health(); as snapshot) {
+      <div class="grid gap-(--layout-detail) sm:grid-cols-2">
+        @for (service of services(); track service.name) {
+          <div
+            class="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/25 p-(--layout-detail)"
+          >
+            <span class="text-sm font-medium">{{ t(service.name) }}</span>
+            <span
+              class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-foreground"
+              [class]="service.status === healthy ? 'bg-success/10' : 'bg-warning/10'"
+            >
+              <span
+                class="size-1.5 rounded-full"
+                [class]="service.status === healthy ? 'bg-success' : 'bg-warning'"
+                aria-hidden="true"
+              ></span>
+              {{ t(service.status === healthy ? 'healthy' : 'unavailable') }}
+            </span>
+          </div>
+        }
+      </div>
+
+      <dl class="mt-(--layout-detail) grid gap-(--layout-detail) sm:grid-cols-3">
+        <div class="space-y-1.5 rounded-lg border border-border bg-muted/25 p-(--layout-detail)">
+          <dt class="text-xs text-muted-foreground">{{ t('uptime') }}</dt>
+          <dd class="text-sm font-semibold tabular-nums">{{ t('duration', uptime()) }}</dd>
+        </div>
+        <div class="space-y-1.5 rounded-lg border border-border bg-muted/25 p-(--layout-detail)">
+          <dt class="text-xs text-muted-foreground">{{ t('rss') }}</dt>
+          <dd class="text-sm font-semibold tabular-nums">
+            {{ inMiB(snapshot.memory.rssBytes) | number: '1.0-1' : locale() }} MiB
+          </dd>
+        </div>
+        <div class="space-y-1.5 rounded-lg border border-border bg-muted/25 p-(--layout-detail)">
+          <dt class="text-xs text-muted-foreground">{{ t('heap') }}</dt>
+          <dd class="text-sm font-semibold tabular-nums">
+            {{ inMiB(snapshot.memory.heapUsedBytes) | number: '1.0-1' : locale() }} MiB
+          </dd>
+        </div>
+      </dl>
+      <p class="mt-(--layout-detail) text-xs leading-relaxed text-muted-foreground">
+        {{
+          t('checked', { time: (snapshot.capturedAt | date: 'd MMM, HH:mm:ss' : 'UTC' : locale()) })
+        }}
+      </p>
+    } @else if (failed()) {
+      <p
+        class="rounded-lg border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm text-foreground"
+      >
+        {{ t('failed') }}
+      </p>
+    } @else {
+      <p
+        class="animate-pulse rounded-lg border border-border bg-muted/40 p-(--layout-detail) text-sm text-muted-foreground motion-reduce:animate-none"
+      >
+        {{ t('loading') }}
+      </p>
+    }
+  </div>
+</section>

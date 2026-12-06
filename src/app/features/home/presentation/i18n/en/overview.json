@@ -1,6 +1,6 @@
 {
   "title": "Overview",
-  "description": "Open an Oundtrack management area.",
+  "description": "Follow game activity and check the health of Oundtrack services.",
   "support": {
     "title": "Player support",
     "description": "Find a player, review activity and transactions, or manage account access."
@@ -24,5 +24,88 @@
   "categories": {
     "title": "Game categories",
     "description": "Manage categories and their available languages."
+  },
+  "shortcuts": {
+    "title": "Quick access",
+    "description": "Jump to the dashboard’s management areas."
+  },
+  "metrics": {
+    "title": "Game activity",
+    "timezone": "Daily figures in UTC. Today is a partial day.",
+    "period": "Chart date range",
+    "days": "{{count}} days",
+    "refresh": "Refresh data",
+    "loading": "Loading activity data…",
+    "failed": "Activity data could not be loaded. Select “Refresh data” to try again.",
+    "stale": "Refresh failed. Showing the most recent data received for this date range.",
+    "checked": "Data as of {{time}} UTC",
+    "table": "Show daily figures",
+    "date": "Date (UTC)",
+    "total": "Total",
+    "ranked": "Ranked",
+    "friendly": "Friend challenges",
+    "solo": "Solo",
+    "kpi": {
+      "registrations": "New accounts",
+      "matches": "Completed games",
+      "ranked": "Completed ranked matches"
+    },
+    "registrations": {
+      "title": "New registrations",
+      "description": "Accounts created each day in the selected date range.",
+      "legend": "Registrations",
+      "empty": "No registrations in this date range."
+    },
+    "matches": {
+      "title": "Completed games",
+      "description": "Ranked matches, friend challenges, and solo sessions.",
+      "empty": "No completed games in this date range.",
+      "scope": "Includes closed online matches and completed solo sessions recorded by the server."
+    }
+  },
+  "health": {
+    "title": "Service health",
+    "description": "Connectivity and resources for this API process, not the entire host.",
+    "refresh": "Check again",
+    "mysql": "MySQL database",
+    "redis": "Redis",
+    "healthy": "Operational",
+    "unavailable": "Unreachable",
+    "uptime": "API uptime",
+    "duration": "{{days}} d {{hours}} h {{minutes}} min",
+    "rss": "API process memory",
+    "heap": "JavaScript heap",
+    "checked": "Checked at {{time}} UTC",
+    "failed": "Health status unavailable. The dashboard did not receive a usable response from the API.",
+    "loading": "Checking services…"
+  },
+  "infrastructure": {
+    "title": "Server infrastructure",
+    "description": "AWS CloudWatch Basic metrics. Network figures are totals over five minutes. Times are UTC.",
+    "refresh": "Reload server metrics",
+    "failed": "Server metrics could not be loaded. Other dashboard data is unaffected.",
+    "loading": "Loading EC2 metrics…",
+    "state": {
+      "disabled": "CloudWatch metrics are not configured for this environment.",
+      "partial": "Some CloudWatch readings are unavailable or delayed.",
+      "unavailable": "No recent readings are available from CloudWatch. This does not indicate an EC2 outage."
+    },
+    "label": {
+      "statusCheckFailed": "EC2 status check",
+      "cpu": "CPU utilization",
+      "credits": "CPU credit balance",
+      "networkIn": "Network in",
+      "networkOut": "Network out"
+    },
+    "unit": {
+      "cpu": "%",
+      "credits": "credits",
+      "networkIn": "MiB",
+      "networkOut": "MiB"
+    },
+    "healthy": "Passed",
+    "impaired": "Failed",
+    "noReading": "No reading",
+    "recordedAt": "Sample: {{time}} UTC"
   }
 }
