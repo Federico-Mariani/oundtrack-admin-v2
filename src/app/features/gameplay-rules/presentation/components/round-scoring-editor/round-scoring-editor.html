@@ -1,0 +1,91 @@
+<section
+  *transloco="let t; prefix: 'gameplayRules.editor'"
+  appReveal="panel"
+  class="grid content-start gap-(--layout-panel) rounded-md border bg-glass p-(--layout-panel) shadow-sm"
+>
+  <app-panel-heading
+    data-reveal-item
+    icon="lucideTarget"
+    [title]="t('round.title')"
+    [description]="t('round.description')"
+  />
+
+  <app-form-section
+    data-reveal-item
+    [title]="t('round.base.title')"
+    [description]="t('round.base.description')"
+  >
+    <app-checkbox-choice
+      [label]="t('round.base.override')"
+      [checked]="fields().overrideMaxPoints().value()"
+      [disabled]="disabled()"
+      (changed)="fields().overrideMaxPoints().value.set($event)"
+    />
+    @if (fields().overrideMaxPoints().value()) {
+      <app-number-input
+        [comfortable]="true"
+        [formField]="fields().maxPoints"
+        [label]="t('round.base.maxPoints')"
+        [min]="1"
+        [max]="limits.reward"
+        [messages]="messages()('maxPoints')"
+      />
+    }
+  </app-form-section>
+
+  <app-form-section
+    data-reveal-item
+    [title]="t('round.bonus.title')"
+    [description]="t('round.bonus.description')"
+  >
+    @for (field of fields().tiers; track field; let index = $index) {
+      @let id = field().value().id;
+      <div class="grid min-w-0 gap-(--layout-detail) rounded-md bg-tile p-(--layout-detail)">
+        <div class="flex items-center justify-between gap-(--layout-gap)">
+          <h3 class="text-sm font-medium">{{ t('round.bonus.tier', { number: index + 1 }) }}</h3>
+          <app-icon-button
+            icon="lucideTrash2"
+            [ariaLabel]="t('round.bonus.remove', { number: index + 1 })"
+            [disabled]="disabled()"
+            (click)="removed.emit(id)"
+          />
+        </div>
+        <div class="grid min-w-0 gap-(--layout-gap) sm:grid-cols-2">
+          <app-number-input
+            [comfortable]="true"
+            [formField]="field.maxElapsedSeconds"
+            [label]="t('round.bonus.seconds')"
+            [min]="0"
+            [max]="limits.elapsedSeconds"
+            [messages]="messages()('tier.' + id + '.seconds')"
+          />
+          <app-number-input
+            [comfortable]="true"
+            [formField]="field.bonus"
+            [label]="t('round.bonus.points')"
+            [min]="0"
+            [max]="limits.reward"
+            [messages]="messages()('tier.' + id + '.bonus')"
+          />
+        </div>
+      </div>
+    } @empty {
+      <p class="rounded-md bg-tile p-(--layout-detail) text-sm text-muted-foreground">
+        {{ t('round.bonus.empty') }}
+      </p>
+    }
+    <app-button
+      icon="lucidePlus"
+      variant="outline"
+      buttonClass="h-11"
+      [text]="t('round.bonus.add')"
+      [disabled]="disabled() || fields().tiers().value().length >= limits.tiers"
+      (click)="added.emit()"
+    />
+    @if (fields().tiers().value().length >= limits.tiers) {
+      <p class="text-sm text-muted-foreground">
+        {{ t('validation.tierCount', { limit: limits.tiers }) }}
+      </p>
+    }
+  </app-form-section>
+</section>

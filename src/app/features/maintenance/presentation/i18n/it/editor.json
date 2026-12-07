@@ -1,0 +1,46 @@
+{
+  "title": "Manutenzione",
+  "description": "Sospendi l’accesso dei giocatori a Oundtrack quando devi eseguire un intervento.",
+  "state": {
+    "open": {
+      "title": "App disponibile",
+      "description": "La modalità manutenzione è disattivata."
+    },
+    "closed": {
+      "title": "Manutenzione attiva",
+      "description": "L’app giocatori è bloccata. La dashboard Admin rimane disponibile."
+    },
+    "updated": "Ultima modifica: {{date}}"
+  },
+  "impact": {
+    "title": "Cosa cambia",
+    "description": "I giocatori non possono usare l’app, nemmeno per iniziare o continuare una partita.",
+    "rules": "Non serve attivarla per modificare punti e XP: le regole pubblicate valgono solo per le nuove partite."
+  },
+  "actions": {
+    "reload": "Ricarica stato",
+    "enable": "Attiva manutenzione",
+    "disable": "Riapri l’app",
+    "cancel": "Annulla"
+  },
+  "feedback": {
+    "loading": "Verifica dello stato in corso.",
+    "readFailed": "Impossibile verificare lo stato attuale. Ricaricalo prima di fare modifiche.",
+    "conflict": "Lo stato è stato modificato da un altro amministratore. Ricaricalo prima di riprovare.",
+    "updateFailed": "Impossibile confermare la modifica. Ricarica lo stato per verificarla.",
+    "enabled": "Manutenzione attivata.",
+    "disabled": "App riaperta ai giocatori."
+  },
+  "confirm": {
+    "enable": {
+      "title": "Bloccare l’app giocatori?",
+      "description": "L’accesso a Oundtrack sarà sospeso anche per chi sta giocando, ma i timer delle partite non si fermeranno. La dashboard Admin rimarrà accessibile.",
+      "action": "Attiva manutenzione"
+    },
+    "disable": {
+      "title": "Riaprire Oundtrack?",
+      "description": "I giocatori potranno tornare a usare l’app.",
+      "action": "Riapri l’app"
+    }
+  }
+}

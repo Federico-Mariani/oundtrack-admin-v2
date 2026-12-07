@@ -1,0 +1,50 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { catchError, map, throwError, type Observable } from 'rxjs';
+import { environment } from '@environments/environment';
+import type { ApiResponse } from '@app/core/http/api-response';
+import { toApiLocale } from '@app/core/http/api-locale.mapper';
+import { toRequestError } from '@app/core/http/http-error.mapper';
+import { RequestErrorCode } from '@shared/state/request/request-error';
+import type { SelectCatalogPosterCommand } from '../../application/commands/select-catalog-poster.command';
+import type { CatalogPosterTargetQuery } from '../../application/queries/catalog-poster-target.query';
+import type { CatalogPosterRepositoryPort } from '../../application/ports/catalog-poster-repository.port';
+import type { CatalogPosterOptionsModel } from '../../domain/models/catalog-poster-options.model';
+import type { CatalogPosterOptionsResponseDto } from '../api/catalog-poster-options-response.dto';
+import { toCatalogPosterOptions } from '../mappers/catalog-poster-options.mapper';
+
+@Injectable()
+export class HttpCatalogPosterRepository implements CatalogPosterRepositoryPort {
+  private readonly http = inject(HttpClient);
+
+  getOptions(target: CatalogPosterTargetQuery): Observable<CatalogPosterOptionsModel> {
+    return this.http.get<ApiResponse<CatalogPosterOptionsResponseDto>>(this.endpoint(target)).pipe(
+      map(({ data }) => toCatalogPosterOptions(data)),
+      catchError((error: unknown) => this.failure(error)),
+    );
+  }
+
+  selectPoster(command: SelectCatalogPosterCommand): Observable<void> {
+    return this.http
+      .put<null>(this.endpoint(command.target), {
+        path: command.path,
+        expectedRevision: command.expectedRevision,
+      })
+      .pipe(
+        map(() => undefined),
+        catchError((error: unknown) => this.failure(error)),
+      );
+  }
+
+  private endpoint(target: CatalogPosterTargetQuery): string {
+    return `${environment.apiUrl}/${target.type}/${encodeURIComponent(target.id)}/posters/${toApiLocale(target.locale)}`;
+  }
+
+  private failure(error: unknown): Observable<never> {
+    return throwError(() =>
+      error instanceof HttpErrorResponse
+        ? toRequestError(error)
+        : { code: RequestErrorCode.Unknown },
+    );
+  }
+}

@@ -28,5 +28,8 @@
   "useDarkTheme": "Use dark theme",
   "useLightTheme": "Use light theme",
   "playersAndProfiles": "Players and profiles",
+  "gameSettings": "Game settings",
+  "gameplayRules": "Scoring and XP",
+  "maintenance": "Maintenance",
   "users": "Manage users"
 }

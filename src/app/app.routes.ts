@@ -1,3 +1,5 @@
+import { MAINTENANCE_PATHS, loadMaintenanceRoutes } from '@features/maintenance';
+import { GAMEPLAY_RULES_PATHS, loadGameplayRulesRoutes } from '@features/gameplay-rules';
 import { loadHomeRoutes } from '@features/home';
 import { CONSUMABLES_PATHS, loadConsumablesRoutes } from '@features/consumables';
 import { USERS_PATHS, loadUsersRoutes } from '@features/users';
@@ -26,6 +28,8 @@ export const routes: Routes = [
         path: CONSUMABLES_PATHS.root,
         loadChildren: loadConsumablesRoutes,
       },
+      { path: GAMEPLAY_RULES_PATHS.root, loadChildren: loadGameplayRulesRoutes },
+      { path: MAINTENANCE_PATHS.root, loadChildren: loadMaintenanceRoutes },
       { path: USERS_PATHS.root, loadChildren: loadUsersRoutes },
       {
         path: AVATARS_PATHS.root,

@@ -1,0 +1,141 @@
+<div
+  *transloco="let t; prefix: 'gameplayRules.editor'"
+  class="@container/rules grid min-w-0 gap-(--layout-gutter)"
+>
+  @let current = rules.data.snapshot();
+  @let loadFailed = rules.requests.read.isError();
+  <app-page-header
+    icon="lucideSlidersHorizontal"
+    [title]="t('title')"
+    [description]="t('description')"
+  >
+    <div pageContext class="flex flex-wrap gap-(--layout-gap) empty:hidden">
+      @if (current) {
+        <span class="inline-flex min-h-7 items-center rounded-md bg-tile px-3 text-xs font-medium">
+          {{
+            t(current.revision === 0 ? 'revision.default' : 'revision.number', {
+              number: format.integer(current.revision),
+            })
+          }}
+        </span>
+        @if (current.updatedAt; as at) {
+          <span
+            class="inline-flex min-h-7 items-center rounded-md bg-tile px-3 text-xs text-muted-foreground"
+            >{{ t('revision.changed', { date: date(at) }) }}</span
+          >
+        }
+      }
+    </div>
+    @if (current || loadFailed) {
+      <app-button
+        catalogAction
+        icon="lucideRefreshCw"
+        variant="outline"
+        buttonClass="h-11"
+        [text]="t('actions.reload')"
+        [loading]="rules.requests.read.isLoading()"
+        [disabled]="rules.requests.publish.isLoading()"
+        (click)="reload()"
+      />
+    }
+  </app-page-header>
+
+  @if (loadFailed) {
+    <p
+      role="status"
+      class="rounded-md border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm"
+    >
+      {{ t(current ? 'feedback.reloadFailed' : 'feedback.readFailed') }}
+    </p>
+  }
+
+  @if (current) {
+    <form
+      novalidate
+      appFocusInvalidOnSubmit
+      (submit)="$event.preventDefault(); publish()"
+      class="grid min-w-0 gap-(--layout-panel)"
+    >
+      <fieldset
+        [disabled]="busy()"
+        [attr.aria-busy]="busy()"
+        class="grid min-w-0 items-start gap-(--layout-panel) @[60rem]/rules:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+      >
+        <legend class="sr-only">{{ t('title') }}</legend>
+        <app-round-scoring-editor
+          [fields]="fields"
+          [disabled]="busy()"
+          [messages]="messages"
+          (added)="addTier()"
+          (removed)="removeTier($event)"
+        />
+        <app-experience-editor [fields]="fields.experience" [messages]="messages" />
+      </fieldset>
+      <section
+        appReveal="panel"
+        class="grid min-w-0 gap-(--layout-detail) rounded-md border bg-glass p-(--layout-panel) shadow-sm"
+      >
+        @if (conflict()) {
+          <p
+            role="alert"
+            class="rounded-md border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm"
+          >
+            {{ t('feedback.conflict') }}
+          </p>
+        } @else if (rules.requests.publish.isError()) {
+          <p
+            role="alert"
+            class="rounded-md border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm"
+          >
+            {{ t('feedback.publishFailed') }}
+          </p>
+        }
+        <p data-reveal-item class="text-sm text-muted-foreground">
+          {{ t(dirty() ? 'feedback.draft' : 'feedback.published') }}
+        </p>
+        <div class="grid min-w-0 gap-3 sm:grid-cols-2">
+          <app-button
+            data-reveal-item
+            variant="outline"
+            buttonClass="h-11"
+            [text]="t('actions.reset')"
+            [disabled]="busy() || !dirty()"
+            (click)="reset()"
+          />
+          <app-button
+            data-reveal-item
+            type="submit"
+            icon="lucideUpload"
+            buttonClass="h-11"
+            [text]="t('actions.publish')"
+            [disabled]="busy() || !dirty() || conflict()"
+            [loading]="rules.requests.publish.isLoading()"
+          />
+        </div>
+      </section>
+    </form>
+  } @else if (!loadFailed) {
+    <div
+      role="status"
+      class="grid gap-(--layout-panel) @[60rem]/rules:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+    >
+      <span class="sr-only">{{ t('feedback.loading') }}</span>
+      @for (
+        column of [
+          [0, 1, 2, 3, 4],
+          [0, 1, 2, 3, 4, 5, 6, 7],
+        ];
+        track $index
+      ) {
+        <div class="grid gap-(--layout-panel) rounded-md border bg-glass p-(--layout-panel)">
+          <app-shimmer class="h-12 w-full rounded-md" />
+          <div class="grid gap-(--layout-detail) sm:grid-cols-2">
+            @for (field of column; track $index) {
+              <app-shimmer class="h-17 rounded-md" />
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

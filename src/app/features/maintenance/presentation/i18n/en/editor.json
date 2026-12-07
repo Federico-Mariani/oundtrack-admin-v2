@@ -1,0 +1,43 @@
+{
+  "title": "Maintenance",
+  "description": "Pause player access to Oundtrack while you work on the service.",
+  "state": {
+    "open": { "title": "App available", "description": "Maintenance mode is off." },
+    "closed": {
+      "title": "Maintenance active",
+      "description": "The player app is blocked. The Admin dashboard remains available."
+    },
+    "updated": "Last changed: {{date}}"
+  },
+  "impact": {
+    "title": "What changes",
+    "description": "Players cannot use the app, including starting or continuing games.",
+    "rules": "You do not need maintenance to change scoring or XP. Published rules apply to new games only."
+  },
+  "actions": {
+    "reload": "Reload status",
+    "enable": "Enable maintenance",
+    "disable": "Reopen the app",
+    "cancel": "Cancel"
+  },
+  "feedback": {
+    "loading": "Checking maintenance status.",
+    "readFailed": "Could not check the current status. Reload it before making a change.",
+    "conflict": "Another administrator changed the status. Reload it before trying again.",
+    "updateFailed": "Could not confirm the change. Reload the status to verify it.",
+    "enabled": "Maintenance enabled.",
+    "disabled": "App reopened to players."
+  },
+  "confirm": {
+    "enable": {
+      "title": "Block the player app?",
+      "description": "Access to Oundtrack will be paused even for people who are playing, but game timers will keep running. The Admin dashboard will remain available.",
+      "action": "Enable maintenance"
+    },
+    "disable": {
+      "title": "Reopen Oundtrack?",
+      "description": "Players will be able to use the app again.",
+      "action": "Reopen the app"
+    }
+  }
+}

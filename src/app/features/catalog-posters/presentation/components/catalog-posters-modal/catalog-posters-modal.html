@@ -1,0 +1,128 @@
+<app-modal-frame
+  *transloco="let t; prefix: 'catalogPosters.editor'"
+  [title]="t('title')"
+  [description]="t('description', { title: params.title, language: params.languageLabel })"
+  [dismissOnEscape]="true"
+  [closeDisabled]="facade.requests.select.isLoading()"
+>
+  <div class="grid min-w-0 gap-(--layout-panel)">
+    @if (facade.requests.load.isLoading()) {
+      <div class="grid grid-cols-2 gap-(--layout-gap) sm:grid-cols-4" aria-hidden="true">
+        @for (placeholder of placeholders; track placeholder) {
+          <app-shimmer class="block aspect-[2/3] rounded-md" />
+        }
+      </div>
+      <p role="status" class="sr-only">{{ t('loading') }}</p>
+    } @else if (facade.requests.load.isError()) {
+      <div
+        class="grid justify-items-start gap-(--layout-detail) rounded-md bg-tile p-(--layout-panel) motion-safe:animate-arrive"
+      >
+        <p role="alert">{{ t('loadError') }}</p>
+        <app-button type="button" variant="outline" [text]="t('reload')" (click)="reload()" />
+      </div>
+    } @else if (facade.data.options(); as data) {
+      @if (data.currentUrl) {
+        <div
+          class="flex items-center gap-(--layout-detail) rounded-md bg-tile p-(--layout-panel) motion-safe:animate-arrive"
+        >
+          <app-media-image
+            class="aspect-[2/3] w-12 shrink-0 rounded-md"
+            [src]="data.currentUrl"
+            [alt]="t('current')"
+            [fallback]="t('previewUnavailable')"
+          />
+          <div class="grid gap-1">
+            <h3 class="font-medium">{{ t('current') }}</h3>
+            <p class="text-sm text-muted-foreground">
+              {{ t(data.currentStored ? 'stored' : 'external') }}
+            </p>
+          </div>
+        </div>
+      }
+      @if (data.options.length) {
+        <fieldset
+          [disabled]="facade.requests.select.isLoading() || conflicted()"
+          class="grid min-w-0 gap-(--layout-detail)"
+        >
+          <legend class="pb-(--layout-detail) text-sm font-medium">
+            {{ t('options', { count: data.options.length }) }}
+          </legend>
+          <div class="grid grid-cols-2 gap-(--layout-gap) sm:grid-cols-3 lg:grid-cols-4">
+            @for (
+              option of data.options.slice(0, visibleCount());
+              track option.path;
+              let index = $index
+            ) {
+              <label
+                class="relative block min-w-0 cursor-pointer motion-safe:animate-arrive has-[:disabled]:cursor-not-allowed"
+              >
+                <input
+                  type="radio"
+                  name="catalog-poster"
+                  class="peer sr-only"
+                  [checked]="selected() === option.path"
+                  (change)="selected.set(option.path)"
+                />
+                <span
+                  class="grid h-full min-w-0 content-start gap-(--layout-gap) rounded-md border border-border bg-tile p-(--layout-gap) peer-checked:border-primary peer-checked:bg-primary/10 peer-focus-visible:outline-2 peer-focus-visible:outline-ring peer-disabled:opacity-70"
+                >
+                  <app-media-image
+                    class="aspect-[2/3] w-full rounded-md"
+                    [src]="option.previewUrl"
+                    [alt]="t('option', { number: index + 1 })"
+                    [fallback]="t('previewUnavailable')"
+                  />
+                  <span class="text-xs text-muted-foreground"
+                    >{{ option.width }} × {{ option.height }}</span
+                  >
+                  @if (option.path === data.currentSourcePath) {
+                    <span class="text-xs font-medium text-foreground">{{ t('current') }}</span>
+                  }
+                </span>
+              </label>
+            }
+          </div>
+        </fieldset>
+        @if (data.options.length > visibleCount()) {
+          <app-button type="button" variant="outline" [text]="t('more')" (click)="showMore()" />
+        }
+      } @else {
+        <div class="rounded-md bg-tile p-(--layout-panel) motion-safe:animate-arrive">
+          <h3 class="font-medium">{{ t('emptyTitle') }}</h3>
+          <p class="mt-1 text-sm text-muted-foreground">{{ t('emptyDescription') }}</p>
+        </div>
+      }
+    }
+    @if (facade.requests.select.isError()) {
+      <div
+        class="flex flex-wrap items-center justify-between gap-(--layout-detail) rounded-md border border-destructive/25 bg-destructive/5 p-(--layout-panel) motion-safe:animate-arrive"
+        role="alert"
+      >
+        <p class="text-sm">{{ t(conflicted() ? 'conflict' : 'saveError') }}</p>
+        @if (conflicted()) {
+          <app-button type="button" variant="outline" [text]="t('reload')" (click)="reload()" />
+        }
+      </div>
+    }
+    <div
+      class="sticky bottom-0 z-10 grid grid-cols-1 gap-3 bg-popover pt-(--layout-detail) sm:grid-cols-2"
+    >
+      <app-button
+        type="button"
+        variant="outline"
+        buttonClass="h-11 w-full"
+        [text]="t('cancel')"
+        [disabled]="facade.requests.select.isLoading()"
+        (click)="ref.close(false)"
+      />
+      <app-button
+        type="button"
+        buttonClass="h-11 w-full"
+        [text]="t('save')"
+        [loading]="facade.requests.select.isLoading()"
+        [disabled]="!canSave()"
+        (click)="save()"
+      />
+    </div>
+  </div>
+</app-modal-frame>

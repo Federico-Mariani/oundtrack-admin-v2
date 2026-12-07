@@ -1,3 +1,4 @@
+import { provideCatalogPosters } from '@features/catalog-posters';
 import { provideAvatars } from '@features/avatars';
 import { provideHints } from '@features/hints';
 import { provideSoundtracks } from '@features/soundtracks';
@@ -42,5 +43,6 @@ export const appConfig: ApplicationConfig = {
     provideTvSeries(),
     provideGameCategories(),
     provideAvatars(),
+    provideCatalogPosters(),
   ],
 };

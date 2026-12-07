@@ -1,0 +1,20 @@
+{
+  "title": "Choose poster",
+  "description": "{{title}} · Posters in {{language}}",
+  "cancel": "Cancel",
+  "save": "Save poster",
+  "current": "Current poster",
+  "stored": "Stored by Oundtrack",
+  "external": "Served by TMDB",
+  "options": "Available posters ({{count}})",
+  "option": "Poster {{number}}",
+  "previewUnavailable": "Preview unavailable",
+  "loading": "Loading posters",
+  "loadError": "Couldn’t load the posters. Try again.",
+  "emptyTitle": "No posters in this language",
+  "emptyDescription": "TMDB has no posters tagged with this language. The current poster is unchanged.",
+  "saveError": "Couldn’t save the poster. Your current poster is unchanged; try reloading if the problem persists.",
+  "conflict": "This poster was changed elsewhere. Reload the list before choosing again.",
+  "reload": "Reload posters",
+  "more": "Show more posters"
+}

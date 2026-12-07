@@ -28,5 +28,8 @@
   "useDarkTheme": "Attiva il tema scuro",
   "useLightTheme": "Attiva il tema chiaro",
   "playersAndProfiles": "Giocatori e profili",
+  "gameSettings": "Impostazioni di gioco",
+  "gameplayRules": "Punti e XP",
+  "maintenance": "Manutenzione",
   "users": "Gestione utenti"
 }
