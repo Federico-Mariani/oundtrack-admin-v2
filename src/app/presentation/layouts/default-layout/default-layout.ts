@@ -9,7 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { isActive, Router, RouterOutlet } from '@angular/router';
 import { Sidebar } from '../../ui/sidebar/sidebar';
 import { HlmSidebarInset } from '@spartan-ng/helm/sidebar';
 import { provideIcons } from '@ng-icons/core';
@@ -49,6 +49,23 @@ export class DefaultLayout {
   protected readonly loggingOut = signal(false);
 
   protected readonly sidebarGroups = DEFAULT_SIDEBAR_GROUPS;
+
+  private readonly router = inject(Router);
+  private readonly destinations = this.sidebarGroups.flatMap((group) =>
+    group.items.map((item) => ({
+      group: group.labelKey,
+      label: item.labelKey,
+      active: isActive(this.router.createUrlTree([...item.commands]), this.router, {
+        paths: item.exact === false ? 'subset' : 'exact',
+        queryParams: 'ignored',
+        fragment: 'ignored',
+        matrixParams: 'ignored',
+      }),
+    })),
+  );
+  protected readonly currentSection = computed(() =>
+    this.destinations.find((destination) => destination.active()),
+  );
 
   protected readonly sidebarUser = computed(() => toSidebarUser(this.authFacade.data.user()));
 

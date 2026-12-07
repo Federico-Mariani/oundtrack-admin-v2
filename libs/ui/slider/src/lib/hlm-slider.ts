@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { BrnSlider, BrnSliderImports, injectBrnSlider } from '@spartan-ng/brain/slider';
 import { classes } from '@spartan-ng/helm/utils';
 
@@ -39,18 +39,22 @@ import { classes } from '@spartan-ng/helm/utils';
     >
       <div
         brnSliderTrack
-        class="bg-muted rounded-full data-horizontal:h-1.5 data-horizontal:w-full data-vertical:h-full data-vertical:w-1.5 relative grow overflow-hidden"
+        class="relative grow cursor-pointer rounded-xs bg-foreground/40 before:absolute data-horizontal:h-1.5 data-horizontal:w-full data-horizontal:before:inset-x-0 data-horizontal:before:-inset-y-4 data-vertical:h-full data-vertical:w-1.5 data-vertical:before:inset-y-0 data-vertical:before:-inset-x-4"
       >
         <div
-          class="bg-primary absolute select-none data-draggable-range:cursor-move data-horizontal:h-full data-vertical:w-full"
+          class="absolute rounded-[inherit] bg-ember select-none data-draggable-range:cursor-move data-horizontal:h-full data-vertical:w-full"
           brnSliderRange
+          [class]="positionTransition()"
         ></div>
       </div>
 
       @for (i of _slider.thumbIndexes(); track i) {
         <span
-          class="border-primary ring-ring/50 size-4 rounded-full border bg-white shadow-sm transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden absolute block shrink-0 select-none after:absolute after:-inset-2"
+          class="absolute block size-3.5 shrink-0 cursor-grab select-none rounded-xs border border-primary bg-primary shadow-sm ring-2 ring-popover after:absolute data-horizontal:after:-inset-x-1.5 data-horizontal:after:-inset-y-3 data-vertical:after:-inset-x-3 data-vertical:after:-inset-y-1.5 hover:ring-4 hover:ring-ember/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring active:cursor-grabbing motion-safe:transition-shadow"
           brnSliderThumb
+          [class]="positionTransition()"
+          [attr.aria-valuetext]="valueText()"
+          [attr.aria-disabled]="_slider.mutableDisabled()"
         ></span>
       }
     </div>
@@ -73,6 +77,13 @@ import { classes } from '@spartan-ng/helm/utils';
   `,
 })
 export class HlmSlider {
+  readonly smooth = input(false);
+  protected readonly positionTransition = computed(() =>
+    this.smooth()
+      ? 'motion-safe:group-not-active:transition-[inset-inline,inset-block,box-shadow] motion-safe:group-not-active:duration-200 motion-safe:group-not-active:ease-linear'
+      : '',
+  );
+  readonly valueText = input<string | null>(null);
   protected readonly _slider = injectBrnSlider();
 
   constructor() {

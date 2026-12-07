@@ -1,55 +1,62 @@
 <section
   *transloco="let t; prefix: 'home.overview.metrics'"
-  class="flex h-full flex-col gap-(--layout-panel) rounded-xl border border-border bg-card p-(--layout-panel)"
+  class="row-span-4 grid min-w-0 grid-rows-subgrid rounded-md bg-glass p-(--layout-panel) backdrop-blur-xl"
 >
   <app-panel-heading
-    class="sm:min-h-16"
     [icon]="isRegistrations() ? 'lucideUsers' : 'lucideGamepad2'"
     [title]="t(metric() + '.title')"
     [description]="t(metric() + '.description')"
   />
 
-  <div class="space-y-(--layout-detail)">
-    <div class="flex min-h-5 flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
-      @if (isRegistrations()) {
-        <span class="inline-flex items-center gap-2"
-          ><span class="size-2 rounded-full bg-info"></span>{{ t('registrations.legend') }}</span
-        >
-      } @else {
-        <span class="inline-flex items-center gap-2"
-          ><span class="size-2 rounded-full bg-info"></span>{{ t('ranked') }}</span
-        >
-        <span class="inline-flex items-center gap-2"
-          ><span class="size-2 rounded-full bg-success"></span>{{ t('friendly') }}</span
-        >
-        <span class="inline-flex items-center gap-2"
-          ><span class="size-2 rounded-full bg-warning"></span>{{ t('solo') }}</span
-        >
-      }
-    </div>
+  <div
+    class="flex min-h-5 flex-wrap self-start items-center gap-x-4 gap-y-2 text-xs text-muted-foreground"
+  >
+    @if (isRegistrations()) {
+      <span class="inline-flex items-center gap-2"
+        ><span class="size-2 rounded-xs bg-chart-1"></span>{{ t('registrations.legend') }}</span
+      >
+    } @else {
+      <span class="inline-flex items-center gap-2"
+        ><span class="size-2 rounded-xs bg-chart-1"></span>{{ t('ranked') }}</span
+      >
+      <span class="inline-flex items-center gap-2"
+        ><span class="size-2 rounded-xs bg-chart-2"></span>{{ t('friendly') }}</span
+      >
+      <span class="inline-flex items-center gap-2"
+        ><span class="size-2 rounded-xs bg-chart-3"></span>{{ t('solo') }}</span
+      >
+    }
+  </div>
 
-    @if (chart().hasActivity) {
-      <div aria-hidden="true" class="grid grid-cols-[auto_minmax(0,1fr)] items-stretch gap-x-3">
-        <div
-          class="flex h-40 flex-col justify-between text-right text-xs text-muted-foreground tabular-nums"
-        >
+  @if (chart().hasActivity) {
+    <div aria-hidden="true" class="grid grid-cols-[auto_minmax(0,1fr)] items-stretch gap-x-3">
+      <div
+        class="flex h-32 flex-col justify-between text-right text-xs text-muted-foreground tabular-nums"
+      >
+        @for (tick of chart().ticks; track tick) {
+          <span>{{ tick | number: '1.0-0' : locale() }}</span>
+        }
+      </div>
+      <div class="relative h-32 overflow-hidden">
+        <div class="absolute inset-0 flex flex-col justify-between py-1.5">
           @for (tick of chart().ticks; track tick) {
-            <span>{{ tick | number: '1.0-0' : locale() }}</span>
+            <span class="border-t border-border/70"></span>
           }
         </div>
-        <div class="relative h-40 overflow-hidden">
-          <div class="absolute inset-0 flex flex-col justify-between py-1.5">
-            @for (tick of chart().ticks; track tick) {
-              <span class="border-t border-border/70"></span>
-            }
-          </div>
-          <svg
-            [attr.viewBox]="'0 0 ' + width + ' 100'"
-            preserveAspectRatio="none"
-            class="absolute inset-x-0 top-1.5 h-[calc(100%_-_0.75rem)] w-full overflow-visible"
-          >
-            @if (isRegistrations()) {
-              <polygon [attr.points]="chart().area" class="fill-info/15" />
+        <svg
+          [attr.viewBox]="'0 0 ' + width + ' 100'"
+          preserveAspectRatio="none"
+          class="absolute inset-x-0 top-1.5 h-[calc(100%_-_0.75rem)] w-full overflow-visible"
+        >
+          @if (isRegistrations()) {
+            <defs>
+              <linearGradient id="registrations-area" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" class="[stop-color:var(--chart-1)]" stop-opacity="0.52" />
+                <stop offset="100%" class="[stop-color:var(--chart-1)]" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <g class="[clip-path:inset(0%_0%_0%_0%)]" appReveal="graph" [revealDelay]="0.24">
+              <polygon [attr.points]="chart().area" fill="url(#registrations-area)" />
               <polyline
                 [attr.points]="chart().line"
                 fill="none"
@@ -57,53 +64,64 @@
                 stroke-width="2"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                class="stroke-info"
+                class="stroke-chart-1"
               />
-            } @else {
+            </g>
+          } @else {
+            <defs>
+              <linearGradient id="ranked-bars" x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" class="[stop-color:var(--chart-1)]" />
+                <stop offset="100%" class="[stop-color:var(--chart-1)]" stop-opacity="0.4" />
+              </linearGradient>
+            </defs>
+            <g appReveal="columns" [revealDelay]="0.24">
               @for (column of chart().columns; track column.date) {
-                <rect
-                  [attr.x]="column.x - column.barWidth / 2"
-                  [attr.width]="column.barWidth"
-                  [attr.height]="column.rankedHeight"
-                  [attr.y]="100 - column.rankedHeight"
-                  class="fill-info"
-                />
-                <rect
-                  [attr.x]="column.x - column.barWidth / 2"
-                  [attr.width]="column.barWidth"
-                  [attr.height]="column.friendlyHeight"
-                  [attr.y]="100 - column.rankedHeight - column.friendlyHeight"
-                  class="fill-success"
-                />
-                <rect
-                  [attr.x]="column.x - column.barWidth / 2"
-                  [attr.width]="column.barWidth"
-                  [attr.height]="column.soloHeight"
-                  [attr.y]="100 - column.rankedHeight - column.friendlyHeight - column.soloHeight"
-                  class="fill-warning"
-                />
+                <g data-reveal-item>
+                  <rect
+                    [attr.x]="column.x - column.barWidth / 2"
+                    [attr.width]="column.barWidth"
+                    [attr.height]="column.rankedHeight"
+                    [attr.y]="100 - column.rankedHeight"
+                    fill="url(#ranked-bars)"
+                  />
+                  <rect
+                    [attr.x]="column.x - column.barWidth / 2"
+                    [attr.width]="column.barWidth"
+                    [attr.height]="column.friendlyHeight"
+                    [attr.y]="100 - column.rankedHeight - column.friendlyHeight"
+                    class="fill-chart-2"
+                  />
+                  <rect
+                    [attr.x]="column.x - column.barWidth / 2"
+                    [attr.width]="column.barWidth"
+                    [attr.height]="column.soloHeight"
+                    [attr.y]="100 - column.rankedHeight - column.friendlyHeight - column.soloHeight"
+                    rx="2"
+                    class="fill-chart-3"
+                  />
+                </g>
               }
-            }
-          </svg>
-        </div>
-        <div class="col-start-2 flex justify-between gap-2 pt-2 text-xs text-muted-foreground">
-          @for (day of periodLabels(); track day.date) {
-            <span>{{ day.date + 'T00:00:00Z' | date: 'd MMM' : 'UTC' : locale() }}</span>
+            </g>
           }
-        </div>
+        </svg>
       </div>
-    } @else {
-      <p
-        class="grid min-h-40 place-items-center rounded-lg border border-dashed border-border px-(--layout-detail) text-center text-sm text-muted-foreground"
-      >
-        {{ t(metric() + '.empty') }}
-      </p>
-    }
-  </div>
+      <div class="col-start-2 flex justify-between gap-2 pt-2 text-xs text-muted-foreground">
+        @for (day of periodLabels(); track day.date) {
+          <span>{{ day.date + 'T00:00:00Z' | date: 'd MMM' : 'UTC' : locale() }}</span>
+        }
+      </div>
+    </div>
+  } @else {
+    <p
+      class="grid min-h-32 place-items-center rounded-md border border-dashed border-border px-(--layout-detail) text-center text-sm text-muted-foreground"
+    >
+      {{ t(metric() + '.empty') }}
+    </p>
+  }
 
-  <details class="mt-auto rounded-lg border border-border">
+  <details class="min-w-0 self-start rounded-md bg-tile">
     <summary
-      class="cursor-pointer rounded-lg px-(--layout-detail) py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring"
+      class="cursor-pointer rounded-md px-(--layout-detail) py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring"
     >
       {{ t('table') }}
     </summary>
@@ -113,7 +131,7 @@
       </p>
     }
     <div
-      class="max-h-64 overflow-auto border-t border-border focus-visible:outline-2 focus-visible:outline-ring"
+      class="motion-safe:animate-arrive max-h-64 overflow-auto border-t border-border focus-visible:outline-2 focus-visible:outline-ring"
       tabindex="0"
       role="region"
       [attr.aria-label]="t(metric() + '.title')"

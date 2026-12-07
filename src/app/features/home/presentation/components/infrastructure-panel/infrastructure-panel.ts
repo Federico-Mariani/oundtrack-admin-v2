@@ -12,6 +12,7 @@ import {
   lucideZap,
 } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { Shimmer } from '@shared/ui/shimmer/shimmer';
 import { PanelHeading } from '@shared/ui/panel-heading/panel-heading';
 import { InfrastructureMetric } from '../../../domain/models/infrastructure-metric.model';
 import type { InfrastructureMetrics } from '../../../domain/models/infrastructure-metrics.model';
@@ -20,7 +21,7 @@ import { InfrastructureStatus } from '../../../domain/models/infrastructure-stat
 @Component({
   selector: 'app-infrastructure-panel',
   templateUrl: './infrastructure-panel.html',
-  imports: [DatePipe, DecimalPipe, HlmButton, NgIcon, PanelHeading, TranslocoDirective],
+  imports: [DatePipe, DecimalPipe, HlmButton, NgIcon, PanelHeading, Shimmer, TranslocoDirective],
   providers: [
     provideIcons({
       lucideActivity,
@@ -44,18 +45,16 @@ export class InfrastructurePanel {
   protected readonly status = InfrastructureStatus;
   protected readonly metric = InfrastructureMetric;
   protected readonly cards = [
-    { key: InfrastructureMetric.Status, icon: 'lucideActivity', accent: 'bg-info/10 text-info' },
-    { key: InfrastructureMetric.Cpu, icon: 'lucideCpu', accent: 'bg-info/10 text-info' },
-    { key: InfrastructureMetric.Credits, icon: 'lucideZap', accent: 'bg-warning/10 text-warning' },
+    { key: InfrastructureMetric.Status, icon: 'lucideActivity' },
+    { key: InfrastructureMetric.Cpu, icon: 'lucideCpu' },
+    { key: InfrastructureMetric.Credits, icon: 'lucideZap' },
     {
       key: InfrastructureMetric.NetworkIn,
       icon: 'lucideArrowDown',
-      accent: 'bg-success/10 text-success',
     },
     {
       key: InfrastructureMetric.NetworkOut,
       icon: 'lucideArrowUp',
-      accent: 'bg-success/10 text-success',
     },
   ] as const;
 

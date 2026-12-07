@@ -26,7 +26,8 @@ import {
 } from '../../../application/queries/users-directory.query';
 import { UsersFacade } from '../../../application/state/facades/users.facade';
 import { USERS_TRANSLATION_SCOPE } from '../../i18n/users-translations.loader';
-import { USERS_ACTIONS_COLUMN, usersTableColumns } from './users-table.columns';
+import { ACTION_COLUMN } from '@shared/ui/data-table/action-column';
+import { usersTableColumns } from './users-table.columns';
 import type { UsersTableLabels } from './users-table-labels';
 
 @Component({
@@ -45,7 +46,7 @@ export class UsersPage {
   protected readonly cursors = signal<ReadonlyArray<string | undefined>>([undefined]);
   private readonly result = this.facade.data.list;
   protected readonly request = this.facade.requests.list;
-  protected readonly actionsColumn = USERS_ACTIONS_COLUMN;
+  protected readonly actionsColumn = ACTION_COLUMN.id;
   protected readonly rowId = (row: PlayerAccount): string => row.id;
   private readonly filters = computed<UsersDirectoryQuery>(() => {
     const { search, verification } = this.draft();

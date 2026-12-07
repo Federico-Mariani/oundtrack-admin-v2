@@ -6,14 +6,11 @@
   [closeResult]="!!prepared() || uncertain()"
 >
   <form class="space-y-(--layout-panel)" (submit)="submit($event)">
-    <app-form-section
-      class="@container rounded-2xl border bg-card p-(--layout-panel)"
-      [title]="t('names')"
-      [description]="t('namesHint')"
-    >
+    <app-form-section class="@container" [title]="t('names')" [description]="t('namesHint')">
       <div class="grid min-w-0 gap-4 @xs:grid-cols-2">
         @for (locale of locales; track locale) {
           <app-text-input
+            [comfortable]="true"
             [formField]="fields[locale]"
             [label]="t('languages.' + locale)"
             [messages]="nameErrors()"
@@ -27,10 +24,9 @@
         <p role="alert" class="text-sm text-destructive">{{ t('keepExisting') }}</p>
       }
     </app-form-section>
-    <div class="min-w-0 space-y-4 rounded-2xl border bg-card p-(--layout-panel)">
+    <div class="min-w-0 space-y-(--layout-detail)">
       <app-image-upload-field
         translationPrefix="gameCategories.editor"
-        previewClass="mx-auto aspect-square size-40 rounded-lg bg-muted/40"
         [selection]="selection"
         [disabled]="busy() || uncertain()"
         [submitted]="submitted()"

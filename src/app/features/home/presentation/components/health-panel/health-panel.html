@@ -1,35 +1,20 @@
 <section
   *transloco="let t; prefix: 'home.overview.health'"
-  class="flex h-full flex-col gap-(--layout-panel) rounded-xl border border-border bg-card p-(--layout-panel)"
+  class="grid h-full min-w-0 content-between gap-(--layout-detail) rounded-md bg-glass p-(--layout-panel) backdrop-blur-xl"
 >
-  <app-panel-heading icon="lucideServer" [title]="t('title')" [description]="t('description')">
-    <button
-      hlmBtn
-      type="button"
-      variant="outline"
-      size="sm"
-      (click)="refresh.emit()"
-      [disabled]="pending()"
-    >
-      <ng-icon name="lucideRefreshCw" aria-hidden="true" />
-      {{ t('refresh') }}
-    </button>
-  </app-panel-heading>
-
+  <app-panel-heading icon="lucideServer" [title]="t('title')" [description]="t('description')" />
   <div aria-live="polite" [attr.aria-busy]="pending()">
     @if (health(); as snapshot) {
-      <div class="grid gap-(--layout-detail) sm:grid-cols-2">
+      <div class="grid gap-3">
         @for (service of services(); track service.name) {
-          <div
-            class="flex min-w-0 flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted/25 p-(--layout-detail)"
-          >
+          <div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
             <span class="text-sm font-medium">{{ t(service.name) }}</span>
             <span
-              class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-foreground"
+              class="inline-flex min-h-7 items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium text-foreground"
               [class]="service.status === healthy ? 'bg-success/10' : 'bg-warning/10'"
             >
               <span
-                class="size-1.5 rounded-full"
+                class="size-1.5 rounded-xs"
                 [class]="service.status === healthy ? 'bg-success' : 'bg-warning'"
                 aria-hidden="true"
               ></span>
@@ -39,20 +24,20 @@
         }
       </div>
 
-      <dl class="mt-(--layout-detail) grid gap-(--layout-detail) sm:grid-cols-3">
-        <div class="space-y-1.5 rounded-lg border border-border bg-muted/25 p-(--layout-detail)">
+      <dl class="mt-(--layout-detail) grid gap-2.5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
           <dt class="text-xs text-muted-foreground">{{ t('uptime') }}</dt>
-          <dd class="text-sm font-semibold tabular-nums">{{ t('duration', uptime()) }}</dd>
+          <dd class="text-sm font-medium tabular-nums">{{ t('duration', uptime()) }}</dd>
         </div>
-        <div class="space-y-1.5 rounded-lg border border-border bg-muted/25 p-(--layout-detail)">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
           <dt class="text-xs text-muted-foreground">{{ t('rss') }}</dt>
-          <dd class="text-sm font-semibold tabular-nums">
+          <dd class="text-sm font-medium tabular-nums">
             {{ inMiB(snapshot.memory.rssBytes) | number: '1.0-1' : locale() }} MiB
           </dd>
         </div>
-        <div class="space-y-1.5 rounded-lg border border-border bg-muted/25 p-(--layout-detail)">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
           <dt class="text-xs text-muted-foreground">{{ t('heap') }}</dt>
-          <dd class="text-sm font-semibold tabular-nums">
+          <dd class="text-sm font-medium tabular-nums">
             {{ inMiB(snapshot.memory.heapUsedBytes) | number: '1.0-1' : locale() }} MiB
           </dd>
         </div>
@@ -64,16 +49,37 @@
       </p>
     } @else if (failed()) {
       <p
-        class="rounded-lg border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm text-foreground"
+        class="rounded-md border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm text-foreground"
       >
         {{ t('failed') }}
       </p>
     } @else {
-      <p
-        class="animate-pulse rounded-lg border border-border bg-muted/40 p-(--layout-detail) text-sm text-muted-foreground motion-reduce:animate-none"
-      >
-        {{ t('loading') }}
-      </p>
+      <span class="sr-only">{{ t('loading') }}</span>
+      <div class="grid gap-(--layout-gap)">
+        @for (row of [0, 1, 2, 3, 4]; track row) {
+          <div class="flex items-center justify-between gap-2" [class.min-h-7]="row < 2">
+            <app-shimmer class="h-4 w-2/5" />
+            <app-shimmer class="h-5 w-1/3 rounded-md" />
+          </div>
+        }
+        <app-shimmer class="h-4 w-3/4" />
+      </div>
     }
   </div>
+
+  <button
+    hlmBtn
+    type="button"
+    variant="outline"
+    class="w-full"
+    (click)="refresh.emit()"
+    [disabled]="pending()"
+  >
+    <ng-icon
+      name="lucideRefreshCw"
+      aria-hidden="true"
+      [class.motion-safe:animate-spin]="pending()"
+    />
+    {{ t('refresh') }}
+  </button>
 </section>

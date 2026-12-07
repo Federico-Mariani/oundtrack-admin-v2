@@ -14,6 +14,4 @@ export class HomeWorkspaceLink {
   readonly description = input.required<string>();
   readonly icon = input.required<string>();
   readonly commands = input.required<ReadonlyArray<string>>();
-  readonly accent = input<'info' | 'warning' | 'neutral'>('neutral');
-  readonly featured = input(false);
 }

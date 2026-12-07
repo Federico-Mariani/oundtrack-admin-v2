@@ -56,7 +56,6 @@ export class AvatarsPage {
         {
           viewContainerRef: this.container,
           disableClose: true,
-          contentClass: 'w-[min(36rem,calc(100vw-2rem))] max-w-none',
         },
       )
       .closed$.subscribe((changed) => {

@@ -1,24 +1,42 @@
 <header
+  appReveal="heading"
   *transloco="let t; prefix: 'usersSupport.support'"
-  class="flex min-w-0 flex-wrap items-center justify-between gap-(--layout-panel) rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
+  class="flex min-w-0 flex-wrap items-center justify-between gap-(--layout-panel) py-1"
 >
-  <div class="flex min-w-0 max-w-full items-center gap-(--layout-detail)">
-    <div class="flex size-14 shrink-0 items-center justify-center rounded-full border bg-muted/50">
-      <app-avatar size="lg" [source]="account()?.avatarUrl ?? null" alt="" />
-    </div>
-    <div class="min-w-0 space-y-1">
-      <p class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-        {{ t('detail') }}
-      </p>
-      <h1 class="text-xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-2xl">
-        {{ account()?.fullUsername || t(account() ? 'profile.noUsername' : 'detail') }}
-      </h1>
-      @if (account(); as player) {
-        <p class="text-sm text-muted-foreground wrap-anywhere">{{ player.email }}</p>
-      } @else {
-        <p class="text-sm text-muted-foreground">{{ t('detailDescription') }}</p>
-      }
-    </div>
+  <div
+    class="flex min-w-0 max-w-full items-center gap-(--layout-detail) [--identity-size:calc(var(--name-height)+--spacing(11))] [--name-height:--spacing(9)] sm:[--name-height:--spacing(11)]"
+  >
+    @if (loading()) {
+      <app-shimmer class="size-(--identity-size) shrink-0 rounded-md" />
+      <div class="min-w-0 space-y-1">
+        <h1 class="sr-only">{{ t('detail') }}</h1>
+        <app-shimmer class="h-4 w-24" /><app-shimmer
+          class="h-(--name-height) w-44 max-w-full"
+        /><app-shimmer class="h-5 w-32 max-w-full" />
+      </div>
+    } @else {
+      <app-avatar
+        class="block size-(--identity-size) shrink-0 motion-safe:animate-appear"
+        size="fill"
+        [source]="account()?.avatarUrl ?? null"
+        alt=""
+      />
+      <div class="min-w-0 space-y-1 motion-safe:animate-arrive">
+        <p class="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+          {{ t('detail') }}
+        </p>
+        <h1
+          class="text-2xl leading-(--name-height) font-normal tracking-tight wrap-anywhere sm:text-4xl sm:leading-(--name-height)"
+        >
+          {{ account()?.fullUsername || t(account() ? 'profile.noUsername' : 'detail') }}
+        </h1>
+        @if (account(); as player) {
+          <p class="text-sm text-muted-foreground wrap-anywhere">{{ player.email }}</p>
+        } @else {
+          <p class="text-sm text-muted-foreground">{{ t('detailDescription') }}</p>
+        }
+      </div>
+    }
   </div>
   <div class="flex min-w-0 flex-wrap items-center gap-3">
     @if (account(); as player) {

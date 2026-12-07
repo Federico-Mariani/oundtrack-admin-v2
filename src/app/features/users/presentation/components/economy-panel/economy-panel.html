@@ -10,7 +10,7 @@
     >
       @if (data.economy(); as wallet) {
         <section
-          class="h-full min-w-0 space-y-(--layout-panel) rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
+          class="h-full min-w-0 space-y-(--layout-panel) rounded-md border bg-card p-(--layout-panel) shadow-sm"
         >
           <app-panel-heading
             icon="lucideWallet"
@@ -25,7 +25,7 @@
               (click)="reloadWallet()"
             />
           </app-panel-heading>
-          <div class="rounded-xl border border-info/20 bg-info/8 p-(--layout-detail)">
+          <div class="rounded-md border border-info/20 bg-info/8 p-(--layout-detail)">
             <div class="text-sm text-muted-foreground">{{ t('balance') }}</div>
             <div class="mt-1.5 text-4xl font-semibold tracking-tight tabular-nums wrap-anywhere">
               {{ format.integer(wallet.balance) }}
@@ -43,7 +43,7 @@
             {{ t(wallet.reconciled ? 'consistent' : 'mismatch') }}
           </p>
           <dl
-            class="grid min-w-0 gap-4 rounded-xl border bg-background/70 p-(--layout-detail) text-sm sm:grid-cols-2 sm:gap-6"
+            class="grid min-w-0 gap-4 rounded-md border bg-background/70 p-(--layout-detail) text-sm sm:grid-cols-2 sm:gap-6"
           >
             <div>
               <dt class="text-muted-foreground">{{ t('latest') }}</dt>
@@ -68,7 +68,7 @@
     >
       @if (data.inventory(); as inventory) {
         <section
-          class="h-full min-w-0 space-y-(--layout-panel) rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
+          class="h-full min-w-0 space-y-(--layout-panel) rounded-md border bg-card p-(--layout-panel) shadow-sm"
         >
           <app-panel-heading
             icon="lucidePackage"
@@ -100,7 +100,7 @@
                 </app-user-history-card>
               </li>
             } @empty {
-              <li class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+              <li class="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
                 {{ t('noInventory') }}
               </li>
             }
@@ -111,7 +111,7 @@
   </div>
 
   <div class="grid min-w-0 items-start gap-(--layout-panel) xl:grid-cols-2">
-    <section class="min-w-0 space-y-4 rounded-xl border bg-card p-(--layout-panel)">
+    <section class="min-w-0 space-y-4 rounded-md border bg-card p-(--layout-panel)">
       <div>
         <h2 class="flex items-center gap-2 text-base font-semibold">
           <ng-icon name="lucideCoins" class="shrink-0 text-primary" aria-hidden="true" />
@@ -139,7 +139,7 @@
                   }}</code>
                   <div
                     historyAction
-                    class="w-full rounded-lg border bg-card px-3 py-2 tabular-nums sm:w-auto sm:text-right"
+                    class="w-full rounded-md border bg-card px-3 py-2 tabular-nums sm:w-auto sm:text-right"
                   >
                     <p class="text-base font-semibold">
                       {{ entry.delta > 0 ? '+' : '' }}{{ format.integer(entry.delta) }}
@@ -151,7 +151,7 @@
                 </app-user-history-card>
               </li>
             } @empty {
-              <li class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+              <li class="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
                 {{ t('noTransactions') }}
               </li>
             }
@@ -168,7 +168,7 @@
         }
       </app-user-section-state>
     </section>
-    <section class="min-w-0 space-y-4 rounded-xl border bg-card p-(--layout-panel)">
+    <section class="min-w-0 space-y-4 rounded-md border bg-card p-(--layout-panel)">
       <div>
         <h2 #ordersHeading tabindex="-1" class="flex items-center gap-2 text-base font-semibold">
           <ng-icon name="lucideReceiptText" class="shrink-0 text-primary" aria-hidden="true" />
@@ -242,7 +242,7 @@
                 </app-user-history-card>
               </li>
             } @empty {
-              <li class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+              <li class="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
                 {{ t('noOrders') }}
               </li>
             }

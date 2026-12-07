@@ -7,6 +7,7 @@
       resize ? t('workspace.durationPreview', { duration: resize.durationMs }) : cursorText;
     <div
       data-timeline-readouts
+      data-live-value
       class="grid grid-cols-2 gap-2 font-mono text-xs leading-5 tabular-nums"
     >
       <p class="min-w-0 truncate rounded-md border bg-background px-2 py-1" [title]="endText">
@@ -39,7 +40,7 @@
         />
         <div
           aria-hidden="true"
-          class="pointer-events-none grid min-h-9 grid-cols-4 items-end rounded-t-sm border-b bg-muted/25 pb-2 font-mono text-xs tabular-nums text-muted-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"
+          class="pointer-events-none grid min-h-9 grid-cols-4 items-end rounded-t-md border-b bg-muted/25 pb-2 font-mono text-xs tabular-nums text-muted-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"
         >
           @for (tick of view().ticks.slice(0, 4); track tick) {
             <span class="truncate border-s ps-1">{{ format.decimal(tick / 1000) }} s</span>
@@ -77,7 +78,7 @@
               @let adjustable = selected && limits && !disabled();
               @let durationMs = durationAt(clip.key, clip.end - clip.start);
               <div
-                class="absolute top-0 h-11 min-w-0"
+                class="absolute top-0 h-11 min-w-0 motion-safe:animate-appear"
                 [class.z-20]="gesture.preview()?.key === clip.key"
                 [style.left.%]="clip.left"
                 [style.width.%]="previewWidth(clip.key, durationMs, clip.left, clip.width)"
@@ -109,7 +110,7 @@
                   </span>
                   @if (selected) {
                     <span
-                      class="pointer-events-none absolute start-2 bottom-1 h-0.5 w-3 max-w-1/4 rounded-full bg-foreground/70"
+                      class="pointer-events-none absolute start-2 bottom-1 h-0.5 w-3 max-w-1/4 rounded-xs bg-foreground/70"
                       aria-hidden="true"
                     ></span>
                   }
@@ -155,7 +156,7 @@
           <li class="flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              class="size-2.5 rounded-sm border"
+              class="size-2.5 rounded-xs border"
               [class]="tones[group]"
             ></span>
             {{ t('preview.families.' + group) }}

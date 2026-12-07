@@ -11,7 +11,7 @@ import type { ActionMenuItem } from './action-menu-item';
   imports: [IconButton, ActionMenu],
   providers: [provideIcons({ lucideEllipsis })],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'flex justify-end' },
+  host: { class: 'inline-flex' },
   template: `
     <app-icon-button
       icon="lucideEllipsis"

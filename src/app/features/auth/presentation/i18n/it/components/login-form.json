@@ -2,6 +2,8 @@
   "title": "Accedi al tuo account",
   "description": "Inserisci la tua email qui sotto per accedere al tuo account",
   "actions": {
+    "showPassword": "Mostra password",
+    "hidePassword": "Nascondi password",
     "submit": "Accedi",
     "reset": "Reimposta"
   },

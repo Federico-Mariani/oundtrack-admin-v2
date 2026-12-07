@@ -1,4 +1,3 @@
-import { delayedLoading } from '@shared/ui/shimmer/delayed-loading';
 import { catalogAudioTranslationsLoader } from '../i18n/catalog-audio-translations.loader';
 import { loadOwnerCategoriesModal } from '@features/game-categories';
 import { TabContent } from '@shared/ui/tabs/tab-content';
@@ -89,9 +88,6 @@ export class CatalogDetail {
   readonly owner = input.required<SoundtrackOwner>();
   readonly translationScope = input.required<string>();
   readonly loading = input(false);
-  protected readonly showInitialLoading = delayedLoading(
-    computed(() => this.loading() && !this.detail()),
-  );
   readonly error = input<RequestError | null>(null);
   readonly selectedLocale = model<SupportedLocale | null>(null);
   readonly refresh = output();
@@ -148,7 +144,6 @@ export class CatalogDetail {
       {
         viewContainerRef: this.viewContainerRef,
         disableClose: true,
-        contentClass: 'w-[min(36rem,calc(100vw-2rem))] max-w-none',
       },
     );
     this.audioRef.closed$.subscribe((changed) => {
@@ -184,7 +179,6 @@ export class CatalogDetail {
       {
         viewContainerRef: this.viewContainerRef,
         disableClose: true,
-        contentClass: 'w-[min(36rem,calc(100vw-2rem))] max-w-none',
       },
     );
     this.categoriesRef.closed$.subscribe((changed) => {

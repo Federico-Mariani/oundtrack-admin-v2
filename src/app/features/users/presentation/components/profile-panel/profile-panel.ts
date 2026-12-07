@@ -1,3 +1,4 @@
+import { ModalSize } from '@shared/ui/modal/modal-options';
 import { PanelHeading } from '@shared/ui/panel-heading/panel-heading';
 import { EmailVerificationBadge } from '../email-verification-badge/email-verification-badge';
 import { UsernameEventCard } from '../username-event-card/username-event-card';
@@ -91,7 +92,7 @@ export class ProfilePanel {
         {
           viewContainerRef: this.container,
           disableClose: true,
-          contentClass: 'w-[min(32rem,calc(100vw-2rem))] max-w-none sm:max-w-none',
+          size: ModalSize.Compact,
         },
       )
       .closed$.subscribe((refresh) => {

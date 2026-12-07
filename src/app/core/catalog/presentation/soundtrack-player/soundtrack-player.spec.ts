@@ -85,6 +85,21 @@ describe('Soundtrack player seeking', () => {
     expect(audio.currentTime).toBeCloseTo(10.1);
   });
 
+  it('keeps the playback position and accessible duration when the same source is refreshed', async () => {
+    const { fixture, slider, element } = await createPlayer();
+    slider.valueChange.emit([65]);
+    fixture.componentRef.setInput('track', {
+      ...fixture.componentInstance.track(),
+      name: 'Updated title',
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const thumb = element.querySelector('[role="slider"]');
+    expect(slider.value()).toEqual([65]);
+    expect(thumb?.getAttribute('aria-valuetext')).toBe('1:05 / 2:00');
+    expect(thumb?.getAttribute('aria-label')).toContain('Updated title');
+  });
+
   it('clamps positions and ignores empty or invalid values', async () => {
     const { audio, slider } = await createPlayer();
     slider.valueChange.emit([999]);

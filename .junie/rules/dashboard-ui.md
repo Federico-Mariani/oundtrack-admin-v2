@@ -1,72 +1,162 @@
 # Dashboard UI and UX
 
-Every new or changed Admin page, dialog and control must look and behave like the rest of the dashboard. Before editing, open the closest existing screen and inspect its shared components. Use the [Movies catalog](../../src/app/features/movies/presentation/pages/movies-page/movies-page.html) for list pages, the [media detail dialog](../../src/app/core/catalog/presentation/catalog-detail.html) for detail views and the [offer editor](../../src/app/features/consumables/presentation/components/offer-editor/offer-editor.html) for multi-section forms.
+These rules apply to **every visible change** in Oundtrack Admin, including small fixes, refactors,
+shared primitives, translated copy and asynchronous states. A change is ready only after checking
+the rendered result. Apply the same standard without waiting for a separate design request.
 
-## Layout and spacing
+Before editing, open the closest existing screen and inspect its shared components. Use the
+[overview](../../src/app/features/home/presentation/pages/home-page.html),
+[Movies catalog](../../src/app/features/movies/presentation/pages/movies-page/movies-page.html),
+[media detail](../../src/app/core/catalog/presentation/catalog-detail.html) and
+[offer editor](../../src/app/features/consumables/presentation/components/offer-editor/offer-editor.html)
+as references. Follow an explicit design supplied for the task. Preserve product content, behavior
+and branding unless the task changes them.
 
-| Surface | Convention                                                                                                                                                                                                                                           |
-| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Page    | Let `DefaultLayout` supply the page gutter and scrolling area. Align the header, filters and content to the same edge. Catalogs use `CatalogWorkspace` and the shared panel gap between the header, filters and table.                               |
-| Form    | Use `FormSection` for related fields. Follow the editor’s `space-y-8` between sections and `gap-4` within field grids. Keep labels and errors close to their field. Inputs, selects and buttons in the same row use matching heights.                |
-| Dialog  | Use `ModalFrame` and let `ModalService` supply the standard dialog inset. Align title, content and actions to the same inset. Keep width stable when the language or loading state changes; limit it to the viewport and scroll long content inside. |
-| Actions | Keep one primary action per task. In editor dialogs, stack primary and secondary actions at full width (`h-11 w-full`, `gap-3`). Use the compact variants for table and toolbar actions.                                                             |
+## Shared components and themes
 
-Use the responsive spacing tokens defined in `src/styles.css`. Do not re-create these
-rules with local `p-*` / `sm:p-*` combinations.
+- Start with the [app UI components](../../src/app/shared/ui). Expose new Spartan primitives through
+  reusable app components. When a pattern recurs, fix the shared implementation and check its other
+  callers. Do not copy markup or build a parallel visual variant per feature.
+- Use Tailwind utilities and the [shared tokens](../../src/styles.css). Do not add CSS or SCSS files,
+  inline style blocks or hardcoded values for ordinary styling. If utilities cannot express a required
+  behavior, isolate the smallest necessary rule in the shared styling layer and explain why in the PR.
+- Use the Outfit scale, light display headings, readable secondary text and Lucide icons. Preserve the
+  visual hierarchy, shadows and restrained warm accents. Use semantic tokens such as `bg-glass`,
+  `bg-tile` and `bg-control`. Keep popovers, scrolled dialog headers and pinned cells legible over content.
+- Support light and dark themes equally, including focus, selection, disabled states, charts and overlays.
+  Honor the saved preference. Pair status colors with text or an accessible indicator.
+- Use existing branding and record media. Do not add decorative imagery or borrow assets from other
+  Oundtrack projects without explicit approval. Provide a stable fallback for missing or failed media.
 
-| Token             | Below `sm` | `sm` and wider | Use                                                              |
-| ----------------- | ---------- | -------------- | ---------------------------------------------------------------- |
-| `--layout-gutter` | 16 px      | 24 px          | Outer canvas, toolbar alignment and desktop sidebar clearance    |
-| `--layout-panel`  | 20 px      | 24 px          | Top-level card inset and separation between independent surfaces |
-| `--layout-detail` | 12 px      | 16 px          | Nested rows, compact boxes and toolbars                          |
-| `--layout-dialog` | 24 px      | 32 px          | Standard modal shell inset; editors do not repeat it             |
+## Spacing and alignment
 
-For example, use `p-(--layout-panel)` on a standalone card and `gap-(--layout-panel)`
-for its bento grid. Card headers and bodies separated by a divider share the same inset.
-Loading and empty states should align with populated content. Keep controls, table cells and
-full-bleed media on their appropriate density: standard dialogs receive one outer inset,
-while full-bleed dialogs put it on their inner content only. Give each gutter one owner: when a container supplies padding, its children should not add a second inset. Preserve equal side padding and a visible bottom inset when a card expands. Prefer a heading and a list to nested cards or extra dividers. If a different layout solves a specific usability problem, explain the reason in the PR and extend the shared component when the pattern recurs.
+Use these responsive tokens directly. Pixel values describe the current result at the default font
+size; do not duplicate them in feature templates.
 
-## Bento dashboards
+| Token             | Below `sm` | From `sm` | Purpose                                             |
+| ----------------- | ---------: | --------: | --------------------------------------------------- |
+| `--layout-gutter` |      16 px |     20 px | Outer canvas, toolbar and desktop rail clearance    |
+| `--layout-panel`  |      16 px |     20 px | Card padding and space between independent sections |
+| `--layout-detail` |      12 px |     16 px | Related rows, nested content and compact toolbars   |
+| `--layout-gap`    |      12 px |     12 px | Closely related controls                            |
+| `--layout-dialog` |      20 px |     28 px | Dialog content and header inset                     |
+| `--brand-size`    |      40 px |     40 px | Square sidebar logo                                 |
+| `--layout-bar`    |      72 px |     80 px | Logo plus two panel insets; also the toolbar height |
 
-Use a bento layout for new or substantially revised dashboard overviews and record summaries.
-The dashboard shell provides an unframed scrolling canvas and page gutters, not a bordered
-container around the whole page. The shell shares one responsive outer gutter between the
-desktop sidebar, floating toolbar and page, while the mobile sidebar keeps the Spartan drawer.
-Keep the toolbar surface aligned with the page and let only a non-interactive background fade
-extend beyond it during scrolling. Use independent cards with responsive column spans and clear
-separation between topics. Put the key value or next action first; group related secondary
-information with typography and spacing before adding a divider or another surface.
+- Give each gap one owner. For example, use `p-(--layout-panel)` inside a card and
+  `gap-(--layout-panel)` between cards. Never add a second inset to already padded content.
+- Align titles, descriptions, filters, actions and content to common edges. Match the heights of adjacent
+  fields and buttons. Center icons inside their targets. Measure all relevant sides from the inside of
+  the border, including the space before the next item. Recheck the bottom inset after expansion.
+- Separate sections with headings and whitespace. Prefer direct lists to cards inside cards or repeated
+  dividers. Use `PanelHeading` for peer headings. Keep text start-aligned for scanning.
+- Use a responsive bento grid for overviews and record summaries. Give peer cards equal weight, reserve
+  larger spans for primary information and show recorded values or an explicit empty state in charts.
 
-Use the existing cards, buttons, tabs, badges and semantic color tokens. Color should mark a
-meaningful difference (status, series or action) and never be the only way to distinguish it.
-Keep tables for scan-heavy datasets and existing form components for editing. A chart should
-describe recorded data and have readable labels; do not invent trends or show a chart for
-missing data. Check narrow, medium and wide widths before shipping a bento layout.
+## One corner profile
 
-## Alignment and visual rhythm
+Use `rounded-md` for cards, tags, buttons, inputs, dialogs, menus, thumbnails and avatars. Use its
+directional variants for joined edges and inherit the radius on flush layers. Reserve `rounded-xs` for
+tiny marks and thin rails. Do not use `rounded-full`, pills, per-feature radii or a different curve
+for each component type.
 
-Use the same leading and trailing edges for page headers, controls and content. Align
-titles and descriptions to one text column. Center icons and actions inside their controls
-and use the same height for a filter input and its companion buttons. Use `PanelHeading`
-for peer support-card headings. Give peer cards equal columns when they have the same
-importance; reserve asymmetry for a genuinely featured panel. Keep text start-aligned
-where users read and compare it.
+The visible curve is the acceptance criterion. The shared `--corner-span` is 0.875rem. Keep the
+short side of regular tags and controls at least twice that span (28 px by default), otherwise the
+browser can shrink the curve. Native squircle corners use the full span. The circular fallback matches
+the diagonal inset with `span × (1 − 2^(-1/4)) / (1 − 2^(-1/2))`. Keep that calculation centralized.
+Compare a rendered card, tag and button at the same zoom, including borders, focus rings and clipping.
 
-## Components and visual language
+## Navigation, records and dialogs
 
-- Reuse the [app UI components](../../src/app/shared/ui). Use `DataTable` and, where filters exist, `ListControls`; keep the same filters available on narrow screens. Reuse the row action menu, language tags and button variants. Wrap new Spartan primitives under `shared/ui` before using them in feature templates.
-- Use Tailwind utilities and semantic theme tokens for surfaces, text, borders, focus and destructive actions. Preserve the dashboard’s heading hierarchy, icon family, corner radii and shadows in both themes. Do not introduce feature-specific colors, arbitrary padding or a second style for an existing control.
-- Do not add CSS/SCSS files or inline style blocks for ordinary styling. Dedicated CSS is reserved for behavior utilities cannot express, such as browser-specific audio slider pseudo-elements.
+- [DefaultLayout](../../src/app/presentation/layouts/default-layout/default-layout.html) fills the viewport.
+  Keep one continuous backdrop behind the rail, toolbar and scrolling canvas. Only the main content
+  scrolls during page navigation. Align the top edges and vertical centers of the brand row and toolbar.
+- Keep the [sidebar](../../src/app/presentation/ui/sidebar/sidebar.html) spacious, with 44 px navigation
+  rows and distinct groups. Match the logo's top, leading and bottom insets to `--layout-panel`.
+  Center it in the collapsed rail. Prefer direct icon links. A parent only expands its group; only the
+  current destination is active.
+- The account trigger has no extra chevron or hover highlight. Keep visible keyboard focus. Open its menu
+  beside the rail, aligned with the lower edge in both desktop states. Keep it inside the mobile drawer.
+- Use `CatalogWorkspace`, `ListControls` and [DataTable](../../src/app/shared/ui/data-table/data-table.html).
+  Keep filters and row actions reachable on narrow screens. Center the trigger under `ACTION_COLUMN`.
+  Reuse language tags. Open creation dialogs from the catalog header. Preserve filters and detail links.
+- Match the [player avatar](../../src/app/features/users/presentation/components/player-record-header/player-record-header.html)
+  to the height of the adjacent label, name and email as a group. Keep it square and allow long names
+  and actions to wrap without overlap.
+- Use [ModalFrame](../../src/app/shared/ui/modal/modal-frame.ts) and a shared `ModalSize`. Keep width
+  stable across language, tab and loading changes. Constrain height to the viewport. Align leading
+  controls, refresh, close and body to one inset. Preserve space below the header while scrolling.
+- In media details, extend the soft 16:9 backdrop behind the controls. Fade the lower edge gradually;
+  avoid a hard band across the image. Apply the body inset once inside the full-width artwork.
+  Use full-width tabs above their content, labeled tag groups and readable metadata.
+- Group related fields with `FormSection`. Keep persistent labels, hints and field errors together.
+  Use one prominent primary action. Give editor actions generous width and equal heights
+  (`h-11 w-full`, `gap-3`). Stack on narrow layouts; keep paired actions balanced in wide editors.
+- Use [ImageUploadField](../../src/app/shared/ui/image-upload-field/image-upload-field.html) for artwork.
+  Integrate the current preview into the dashed drop target. For a single file, replace the target with
+  a Spartan Attachment on selection. Align preview and details side by side or stack them symmetrically
+  when narrow. Support keyboard selection, drag and drop, validation, removal, progress and retry.
+- Use [AudioCardLayout](../../src/app/shared/ui/audio-card/audio-card-layout.ts) for both the player and
+  its skeleton. The square play target spans the title and timeline. Match **all four gaps** to
+  `--layout-detail`: top, leading edge, bottom and distance to the title. Keep the full seek rail,
+  elapsed portion, thumb and duration distinct in both themes. Collapse secondary actions on narrow cards.
 
-## Interaction and feedback
+## Motion applies to individual content
 
-- Keep labels visible on forms, give icon buttons translated accessible names, and preserve keyboard focus when opening and closing dialogs. Link validation errors to their fields and focus the first invalid editable field on submit.
-- Design loading, empty, error and success states alongside populated content. Use a shimmer shaped like the content for an initial load; keep existing data visible during refresh. Preserve input after a failed save, show a clear recovery action, and keep notifications above overlays.
-- Confirm destructive changes, prevent duplicate submissions and keep progress visible until the operation finishes. For uploads, support keyboard browsing and drag and drop, use a dashed target, and replace it with a Spartan Attachment summary for a single selected file. Show inline errors and transfer progress; keep validation and upload logic outside the reusable presentation control.
+Every visible component and its meaningful contents must participate. Animating only the page,
+dialog, table or card is insufficient. Check titles, descriptions, labels, values, cells, tags, icons,
+artwork, fields, actions, feedback and content inserted after a request or translation resolves.
+
+- Use semantic markup and the [shared motion layer](../../src/app/shared/ui/motion). It covers the app
+  and overlays. If a reusable element is missed, extend shared coverage. Avoid duplicate animations,
+  per-feature observers, per-item timers and new animation libraries for existing effects.
+- Reveal related content in reading order when it becomes visible. Keep motion subtle: a short fade,
+  slight lift, gentle heading focus or icon scale. The shared defaults are 300 ms for entry, 160 ms
+  for updates and a bounded stagger. Long lists must not make the last row wait for every earlier row.
+- Use `appReveal` and `data-reveal-item` for coordinated GSAP entrances, charts and totals. Keep local
+  interaction transitions in Tailwind or Spartan. Animate only the properties that change. Opening,
+  closing, expanding, switching tabs and changing theme must feel continuous.
+- Bind `data-motion-open` on retained panels to reveal their contents on activation. Use
+  `data-live-value` for timers, playback, uploads and timeline readouts: animate entry once, then
+  update directly. Preserve mounted content during ordinary refreshes. Never restart an entire view
+  because a value changed. Do not disable motion across a feature to work around a local issue.
+- Keep typing, dragging, seeking, scrolling and focus immediate. Never wait for animation completion
+  before making a request or enabling interaction. Respect `prefers-reduced-motion`, including changes
+  mid-animation. Reveal focused controls immediately and leave content readable if motion is unavailable.
+
+## Loading, interaction and feedback
+
+- Reserve the final geometry immediately. Use the shared shimmer for initial loads only, matching the
+  actual controls, rows and insets. Its 200 ms delay avoids flashes on fast responses. Do not add a
+  second timer, overlay another entrance or force a minimum wait. Avoid layout jumps when data arrives.
+- Keep existing content visible during refresh. Use a discreet progress indicator, make stale table
+  actions inert and reconcile rows when the request settles. Refresh after a mutation or explicit reload;
+  closing an unchanged child dialog must not reload its parent or reset scroll, selection or playback.
+- Cover empty, partial, failed and successful states. Preserve entered values on failure, associate
+  errors with fields and focus the first invalid editable control. Show translated success and error
+  notifications above overlays. Prevent duplicate submissions and keep pending feedback through the
+  entire operation, including confirmation or navigation. Confirm destructive actions.
+- Use semantic controls, translated accessible names and visible focus. Check the pointer over labels
+  and icons as well as buttons. Preserve text, resize, context, grab and disabled cursors where appropriate.
+  Keep disabled controls inactive. Restore focus after dismissal. Escape must affect only the topmost
+  dismissible overlay.
 
 ## Before submitting a UI change
 
-1. Compare the rendered result with the reference screen at desktop and narrow mobile widths. Check shared edges, spacing and control heights. Try the longest Italian or English label; actions must remain reachable without horizontal page scrolling.
-2. Check both themes and complete the affected task with the keyboard. Verify focus visibility, legible contrast, validation, and focus restoration after cancel or success.
-3. Exercise the affected loading, empty, error and success states. In the PR, name the reference screen and the scenarios actually checked; identify any state that could not be verified.
+Perform the applicable checks in the running app. Repeat them for representative callers of any
+changed shared component. A class name, static screenshot or passing build alone cannot verify motion.
+
+1. Compare with the reference at narrow mobile (include 320 px), intermediate and desktop widths.
+   Check short viewports, long Italian and English text, both themes, the collapsed rail and mobile drawer
+   where applicable. Keep scrolling local to the intended surface.
+2. Measure gaps and alignment. Compare actual corners and focus outlines. For shared geometry changes,
+   check Chromium and Firefox, including the native curve and fallback where available.
+3. Watch first entry, scrolling into view, delayed content, tab changes and reopening. Verify individual
+   elements, smooth expansion, keyboard focus and reduced motion. Try fast and slow responses, refresh,
+   cancellation, errors and retry. Check for clipping, flashes, repeated entrances and stale actions.
+4. Complete the affected flow with keyboard and pointer. Check feedback, disabled states, focus return
+   and nested overlays. Test touch-sized layouts for drag, file selection or playback when affected.
+5. In the English PR, identify the reference, reused components, tested scenarios and observed results.
+   Include measurements for spacing changes and describe the motion sequence or provide a sanitized
+   recording. Explain any necessary exception and list unverified checks. Do not mark a failed or
+   unverified visual requirement as passed. Update this guide when a shared convention changes.

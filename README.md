@@ -182,7 +182,7 @@ regole dettagliate e vincolanti vivono in `.junie/rules/`:
 | `.junie/rules/angular-typescript.md`                       | API Angular moderne, TypeScript strict, organizzazione          |
 | `.junie/rules/routing.md`                                  | Routing feature-owned: path, navigazione, guard, lazy           |
 | `.junie/rules/testing.md`                                  | Cosa testare, dove e come                                       |
-| [Interfacce della dashboard](.junie/rules/dashboard-ui.md) | Layout, spaziature, componenti, accessibilità e verifica visiva |
+| [Interfacce della dashboard](.junie/rules/dashboard-ui.md) | Spaziature, squircle, animazioni, caricamenti e verifica visiva |
 | `.junie/rules/quality-gates.md`                            | Comandi che devono passare prima di chiudere un task            |
 
 ## Struttura del progetto
@@ -236,6 +236,9 @@ Dentro una feature usare import **relativi**; gli alias servono solo per attrave
 - File piccoli e focalizzati, un concetto principale per file, nomi in **kebab-case**.
 - Vietati `any`, file catch-all generici (`utils.ts`, `helpers.ts`, `types.ts`, ...).
 - Solo API Angular moderne: standalone, `inject()`, `OnPush`, signals, native control flow.
+- Ogni modifica visibile, anche un piccolo fix, deve rispettare le [regole della dashboard](.junie/rules/dashboard-ui.md).
+  Riusa i componenti condivisi e verifica il risultato nell’app. Riporta i controlli eseguiti nel
+  [modello della PR](.github/pull_request_template.md), con titolo e descrizione in inglese.
 - Non bypassare un errore di lint (`eslint-disable`, severità abbassata, ecc.): correggere il codice.
 - Prima di considerare completato un task che tocca codice: `npm run quality`, poi `npm test` e
   `npm run build` quando la modifica può impattarli.

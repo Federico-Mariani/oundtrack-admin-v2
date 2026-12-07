@@ -1,10 +1,12 @@
 <section
   *transloco="let t; prefix: 'dataTable'"
-  class="flex min-w-0 flex-col gap-4"
+  class="flex min-w-0 flex-col gap-(--layout-panel)"
   [attr.aria-busy]="loading()"
   [attr.aria-label]="caption()"
 >
   <app-data-table-controls
+    appReveal="panel"
+    [revealDelay]="0.06"
     [table]="table"
     [controls]="controls()"
     (refresh)="retry.emit()"
@@ -14,7 +16,7 @@
   @if (errorMessage(); as message) {
     <div
       role="alert"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/25 bg-destructive/5 px-(--layout-panel) py-(--layout-detail) text-sm text-destructive"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/25 bg-destructive/5 px-(--layout-panel) py-(--layout-detail) text-sm text-destructive"
     >
       <span>{{ message }}</span>
       <app-button
@@ -30,8 +32,18 @@
     <span role="status" class="sr-only">{{ t('loading') }}</span>
   }
   <div
-    class="min-w-0 max-w-full overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-sm"
+    appReveal="panel"
+    [revealDelay]="0.12"
+    class="relative min-w-0 max-w-full overflow-hidden rounded-md border border-border bg-card text-card-foreground shadow-sm backdrop-blur-xl"
   >
+    @if (refreshing()) {
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-x-0 top-0 z-20 h-0.5 overflow-hidden animate-placeholder"
+      >
+        <div class="h-full bg-ember motion-safe:w-1/4 motion-safe:animate-refresh"></div>
+      </div>
+    }
     <div #tableViewport hlmTableContainer class="min-w-0 max-w-full overscroll-x-contain">
       <table hlmTable class="table-fixed" [style.width.px]="table.getTotalSize()">
         <caption class="sr-only">
@@ -44,13 +56,14 @@
             <col [style.width.px]="column.getSize()" />
           }
         </colgroup>
-        <thead hlmTHead class="bg-muted/90">
+        <thead hlmTHead class="bg-tile">
           @for (headerGroup of table.getHeaderGroups(); track headerGroup.id) {
             <tr hlmTr class="hover:bg-transparent">
               @for (header of headerGroup.headers; track header.id) {
                 <th
                   hlmTh
-                  class="relative h-14 border-b-2 border-border px-5 first:ps-(--layout-panel) last:pe-(--layout-panel) text-sm font-bold tracking-wide text-foreground data-[pinned-end=true]:sticky data-[pinned-end=true]:end-0 data-[pinned-end=true]:z-10 data-[pinned-end=true]:border-s data-[pinned-end=true]:bg-muted data-[pinned-end=true]:px-3"
+                  class="relative h-12 border-b border-border px-(--layout-panel) text-xs font-medium tracking-wide text-muted-foreground data-[pinned-end=true]:sticky data-[pinned-end=true]:end-0 data-[pinned-end=true]:z-10 data-[pinned-end=true]:border-s data-[pinned-end=true]:bg-muted data-[pinned-end=true]:px-3"
+                  [class.text-center]="header.column.id === actionColumnId"
                   [attr.colspan]="header.colSpan"
                   [attr.data-pinned-end]="header.column.id === pinnedEndColumn() ? true : null"
                   [attr.scope]="header.colSpan > 1 ? 'colgroup' : 'col'"
@@ -79,14 +92,18 @@
             </tr>
           }
         </thead>
-        <tbody hlmTBody>
-          @if (loading()) {
+        <tbody
+          hlmTBody
+          [inert]="refreshing()"
+          [class.animate-placeholder]="loading() && !refreshing()"
+        >
+          @if (loading() && !refreshing()) {
             @for (index of loadingRows(); track index) {
               <tr hlmTr aria-hidden="true" class="hover:bg-transparent" data-loading-row>
                 @for (column of table.getVisibleLeafColumns(); track column.id) {
                   <td
                     hlmTd
-                    class="px-5 first:ps-(--layout-panel) last:pe-(--layout-panel) data-[pinned-end=true]:sticky data-[pinned-end=true]:end-0 data-[pinned-end=true]:border-s data-[pinned-end=true]:bg-card data-[pinned-end=true]:px-3"
+                    class="px-(--layout-panel) data-[pinned-end=true]:sticky data-[pinned-end=true]:end-0 data-[pinned-end=true]:border-s data-[pinned-end=true]:bg-popover data-[pinned-end=true]:px-3"
                     [attr.data-pinned-end]="column.id === pinnedEndColumn() ? true : null"
                     [class.py-2]="density() === 'compact'"
                     [class.py-4]="density() === 'comfortable'"
@@ -102,7 +119,8 @@
                 @for (cell of row.getVisibleCells(); track cell.id) {
                   <td
                     hlmTd
-                    class="overflow-hidden text-ellipsis px-5 first:ps-(--layout-panel) last:pe-(--layout-panel) tabular-nums data-[pinned-end=true]:sticky data-[pinned-end=true]:end-0 data-[pinned-end=true]:z-1 data-[pinned-end=true]:border-s data-[pinned-end=true]:bg-card data-[pinned-end=true]:px-3"
+                    class="overflow-hidden text-ellipsis px-(--layout-panel) tabular-nums data-[pinned-end=true]:sticky data-[pinned-end=true]:end-0 data-[pinned-end=true]:z-1 data-[pinned-end=true]:border-s data-[pinned-end=true]:bg-popover data-[pinned-end=true]:px-3"
+                    [class.text-center]="cell.column.id === actionColumnId"
                     [attr.data-pinned-end]="cell.column.id === pinnedEndColumn() ? true : null"
                     [class.py-2]="density() === 'compact'"
                     [class.py-4]="density() === 'comfortable'"
@@ -127,7 +145,7 @@
                     [attr.colspan]="visibleColumnCount()"
                   >
                     <div role="status" class="flex flex-col items-center gap-2 px-(--layout-panel)">
-                      <span class="flex items-center justify-center mb-2 rounded-full bg-muted p-3"
+                      <span class="flex items-center justify-center mb-2 rounded-md bg-muted p-3"
                         ><ng-icon
                           name="lucideSearchX"
                           class="text-2xl text-muted-foreground"

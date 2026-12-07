@@ -12,6 +12,7 @@ import { HlmDropdownMenu, HlmDropdownMenuItem } from '@spartan-ng/helm/dropdown-
   templateUrl: './avatar-actions-cell.html',
 })
 export class AvatarActionsCell {
+  readonly label = input.required<string>();
   readonly editLabel = input.required<string>();
   readonly copyLabel = input.required<string>();
   readonly edit = output();

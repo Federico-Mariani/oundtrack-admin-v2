@@ -2,7 +2,7 @@ import { inject, Injectable, DestroyRef, type Type } from '@angular/core';
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
 import type { BrnDialogRef } from '@spartan-ng/brain/dialog';
 import type { ModalContent } from './modal-content';
-import type { ModalOptions } from './modal-options';
+import { ModalSize, type ModalOptions } from './modal-options';
 
 /** Global component-based entry point using Spartan's dialog and overlay lifecycle. */
 @Injectable({ providedIn: 'root' })
@@ -22,7 +22,7 @@ export class ModalService {
       restoreFocus: true,
       disableClose: options.disableClose ?? false,
       showCloseButton: false,
-      contentClass: `max-h-[calc(100dvh-2rem)] overflow-y-auto p-(--layout-dialog) ${options.contentClass ?? ''}`,
+      contentClass: `max-w-[calc(100vw-2*var(--layout-gutter))] overflow-hidden p-0 ${options.size ?? ModalSize.Form}`,
     });
     const unregister = options.viewContainerRef.injector.get(DestroyRef).onDestroy(() => {
       ref.forceClose();

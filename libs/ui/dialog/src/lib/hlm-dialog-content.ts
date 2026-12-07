@@ -69,7 +69,7 @@ export class HlmDialogContent {
 
   constructor() {
     classes(() => [
-      'bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-95 data-open:zoom-in-95 ring-foreground/10 grid max-w-[calc(100%-2rem)] gap-6 rounded-xl p-6 text-sm ring-1 duration-100 sm:max-w-md relative mx-auto w-full outline-none sm:mx-0',
+      'bg-popover [background-image:var(--dialog-wash)] text-popover-foreground [--card:var(--tile)] [--dialog-height:calc(100dvh-2*var(--layout-gutter))] max-h-(--dialog-height) data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 data-closed:zoom-out-98 data-open:zoom-in-98 data-open:slide-in-from-bottom-2 ring-foreground/15 grid grid-cols-[minmax(0,1fr)] max-w-md gap-6 rounded-md p-6 text-sm ring-1 shadow-2xl duration-200 ease-out data-closed:duration-150 motion-reduce:duration-0 relative mx-auto w-full outline-none sm:mx-0',
       this._dynamicComponentClass,
     ]);
   }

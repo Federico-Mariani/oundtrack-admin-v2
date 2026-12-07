@@ -1,24 +1,35 @@
 <div
   hlmSidebarWrapper
+  sidebarWidth="clamp(15rem, 19vw, 18rem)"
+  sidebarWidthIcon="calc(var(--layout-bar) - 1rem)"
   class="h-dvh min-h-0 overflow-hidden has-[>hlm-sidebar>[data-slot=sidebar-gap]]:ps-(--layout-gutter)"
 >
   <hlm-sidebar
     *transloco="let t"
+    appReveal="sidebar"
+    role="complementary"
+    [attr.aria-label]="t('sidebar.menu.title')"
     variant="floating"
     collapsible="icon"
-    sidebarContainerClass="h-dvh p-0 py-(--layout-gutter) data-[side=left]:left-(--layout-gutter) group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+--spacing(4))]"
+    sidebarContainerClass="motion-reduce:transition-none h-dvh p-0 py-(--layout-gutter) data-[side=left]:left-(--layout-gutter) group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+--spacing(4))]"
   >
-    <div hlmSidebarHeader class="p-(--layout-detail) group-data-[collapsible=icon]:p-2">
+    <div hlmSidebarHeader class="h-(--layout-bar) shrink-0 justify-center p-(--layout-panel)">
       <ul hlmSidebarMenu>
         <li hlmSidebarMenuItem>
-          <div class="flex min-w-0 items-center gap-3 overflow-hidden rounded-xl p-2">
+          <div
+            class="flex min-w-0 items-center gap-3 overflow-hidden group-data-[collapsible=icon]:justify-center"
+          >
             <img
-              class="size-8 shrink-0 rounded-lg border border-sidebar-border object-contain"
+              class="size-(--brand-size) shrink-0 rounded-md object-contain"
               src="assets/images/logo.png"
               alt=""
             />
-            <div class="grid flex-1 text-start text-sm leading-tight">
-              <span class="truncate font-medium">{{ t('sidebar.menu.title') }}</span>
+            <div
+              class="grid flex-1 gap-0.5 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden"
+            >
+              <span class="truncate text-base font-medium tracking-tight">{{
+                t('sidebar.menu.title')
+              }}</span>
               <span class="truncate text-xs text-muted-foreground">{{
                 t('sidebar.menu.subTitle')
               }}</span>
@@ -27,79 +38,76 @@
         </li>
       </ul>
     </div>
-    <div hlmSidebarContent class="group-data-[collapsible=icon]:overflow-y-auto">
+    <div
+      hlmSidebarContent
+      class="pt-(--layout-gutter) group-data-[collapsible=icon]:overflow-y-auto"
+    >
       <app-sidebar-navigation [groups]="groups()" />
     </div>
-    <div hlmSidebarFooter class="p-(--layout-detail) group-data-[collapsible=icon]:p-2">
-      <ul hlmSidebarMenu class="group-data-[collapsible=icon]:items-center">
-        <li hlmSidebarMenuItem class="group-data-[collapsible=icon]:w-8">
-          <button
-            hlmSidebarMenuButton
-            class="rounded-xl border border-sidebar-border bg-sidebar-accent/40 group-data-[collapsible=icon]:justify-center"
-            size="lg"
-            align="end"
-            side="right"
-            [hlmDropdownMenuTrigger]="menu"
-            [disabled]="loggingOut()"
-            [attr.aria-busy]="loggingOut()"
-            [attr.aria-label]="t('sidebar.menu.account')"
-            [attr.title]="t('sidebar.menu.account')"
+    <div hlmSidebarFooter class="p-0">
+      <button
+        type="button"
+        class="group/account w-full rounded-b-md p-(--layout-detail) text-start outline-none group-data-[collapsible=icon]:p-2 disabled:opacity-50"
+        [align]="isMobile() ? 'center' : 'end'"
+        [side]="isMobile() ? 'top' : 'right'"
+        [hlmDropdownMenuTrigger]="menu"
+        [disabled]="loggingOut()"
+        [attr.aria-busy]="loggingOut()"
+        [attr.title]="t('sidebar.menu.account')"
+      >
+        <span
+          class="flex min-h-14 items-center gap-3 rounded-md px-2 motion-safe:transition-colors group-data-[collapsible=icon]:px-0 group-focus-visible/account:ring-2 group-focus-visible/account:ring-sidebar-ring group-aria-expanded/account:bg-sidebar-accent group-data-[collapsible=icon]:justify-center"
+        >
+          @if (user(); as operator) {
+            <app-avatar
+              class="flex shrink-0"
+              [class]="loggingOut() ? 'group-data-[collapsible=icon]:hidden' : ''"
+              alt=""
+              [source]="operator.avatar ?? null"
+            />
+          }
+          <span
+            class="grid min-w-0 flex-1 gap-0.5 text-sm leading-tight group-data-[collapsible=icon]:sr-only"
           >
-            @if (user(); as operator) {
-              <app-avatar
-                class="flex shrink-0 group-data-[collapsible=icon]:[&_hlm-avatar]:size-7"
-                [class]="loggingOut() ? 'group-data-[collapsible=icon]:hidden' : ''"
-                alt=""
-                [source]="operator.avatar ?? null"
-              />
-            }
-            <div
-              class="grid flex-1 text-start text-sm leading-tight group-data-[collapsible=icon]:hidden"
-            >
+            <span class="truncate font-medium">{{ user()?.firstName }} {{ user()?.lastName }}</span>
+            <span class="truncate text-xs text-muted-foreground">{{ user()?.email }}</span>
+          </span>
+          <span class="sr-only">{{ t('sidebar.menu.account') }}</span>
+          @if (loggingOut()) {
+            <hlm-spinner />
+          }
+        </span>
+      </button>
+      <ng-template #menu>
+        <hlm-dropdown-menu
+          [sideOffset]="0"
+          class="mb-2 w-64 max-w-[calc(100vw-2rem)] rounded-md p-2 md:ms-(--layout-gutter) md:mb-0"
+        >
+          <div class="flex items-center gap-3 p-2">
+            <app-avatar alt="" [source]="user()?.avatar ?? null" />
+            <div class="grid min-w-0 flex-1 gap-0.5 text-sm leading-tight">
               <span class="truncate font-medium"
                 >{{ user()?.firstName }} {{ user()?.lastName }}</span
               >
               <span class="truncate text-xs text-muted-foreground">{{ user()?.email }}</span>
             </div>
-            @if (loggingOut()) {
-              <hlm-spinner />
-            } @else {
-              <span class="flex shrink-0 group-data-[collapsible=icon]:hidden">
-                <ng-icon name="lucideChevronsUpDown" aria-hidden="true" />
-              </span>
-            }
-          </button>
-          <ng-template #menu>
-            <hlm-dropdown-menu>
-              <hlm-dropdown-menu-group>
-                <button class="p-3 pe-10 pointer-events-none" hlmDropdownMenuItem size="lg">
-                  @if (user()?.avatar) {
-                    <app-avatar [alt]="'avatar'" [source]="user()!.avatar!" />
-                  }
-                  <div class="grid flex-1 text-start text-sm leading-tight">
-                    <span class="truncate font-medium"
-                      >{{ user()?.firstName }} {{ user()?.lastName }}</span
-                    >
-                    <span class="truncate text-xs text-muted-foreground">{{ user()?.email }}</span>
-                  </div>
-                </button>
-              </hlm-dropdown-menu-group>
-              <hlm-dropdown-menu-separator />
-              <hlm-dropdown-menu-group>
-                <button
-                  (triggered)="logout.emit()"
-                  [disabled]="loggingOut()"
-                  hlmDropdownMenuItem
-                  variant="destructive"
-                >
-                  <ng-icon name="lucideLogOut" />
-                  {{ t('sidebar.menu.logout') }}
-                </button>
-              </hlm-dropdown-menu-group>
-            </hlm-dropdown-menu>
-          </ng-template>
-        </li>
-      </ul>
+          </div>
+          <hlm-dropdown-menu-separator />
+          <hlm-dropdown-menu-group>
+            <button
+              type="button"
+              class="min-h-10"
+              (triggered)="logout.emit()"
+              [disabled]="loggingOut()"
+              hlmDropdownMenuItem
+              variant="destructive"
+            >
+              <ng-icon name="lucideLogOut" />
+              {{ t('sidebar.menu.logout') }}
+            </button>
+          </hlm-dropdown-menu-group>
+        </hlm-dropdown-menu>
+      </ng-template>
     </div>
   </hlm-sidebar>
   <ng-content />

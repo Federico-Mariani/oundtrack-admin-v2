@@ -26,6 +26,9 @@ export class HlmProgressIndicator {
   );
 
   constructor() {
-    classes(() => 'bg-primary h-full w-full flex-1 transition-all');
+    classes(
+      () =>
+        'bg-primary h-full w-full flex-1 motion-safe:transition-transform motion-safe:duration-200',
+    );
   }
 }

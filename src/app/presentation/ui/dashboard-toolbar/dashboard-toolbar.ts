@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { provideIcons } from '@ng-icons/core';
 import { lucideMoon, lucideSunMedium } from '@ng-icons/lucide';
@@ -20,6 +20,8 @@ import { sidebarTranslationsLoader } from '../../i18n/sidebar-translations.loade
   templateUrl: './dashboard-toolbar.html',
 })
 export class DashboardToolbar {
+  readonly group = input<string>();
+  readonly section = input<string>();
   protected readonly language = inject(LanguageService);
   protected readonly theme = inject(ThemeService);
   protected readonly languagesAvailable: Array<SelectItem> = this.language.options.map(

@@ -1,23 +1,33 @@
 <header
-  *transloco="let t; prefix: 'sidebar.menu'"
-  class="pointer-events-auto flex min-h-14 items-center justify-between gap-4 rounded-xl border border-border bg-card px-(--layout-detail) py-2 shadow-sm"
+  *transloco="let t"
+  class="motion-safe:animate-arrive flex h-(--layout-bar) min-w-0 items-center justify-between gap-3 rounded-md bg-sidebar px-(--layout-panel) shadow-sm ring-1 ring-sidebar-border backdrop-blur-xl"
 >
-  <button
-    type="button"
-    hlmSidebarTrigger
-    size="lg"
-    [attr.aria-label]="t('toggleSidebar')"
-    [srOnlyText]="t('toggleSidebar')"
-  ></button>
-  <div class="flex gap-2">
+  <div class="flex min-w-0 items-center gap-3">
+    <button
+      type="button"
+      hlmSidebarTrigger
+      variant="outline"
+      size="icon"
+      [attr.aria-label]="t('sidebar.menu.toggleSidebar')"
+      [srOnlyText]="t('sidebar.menu.toggleSidebar')"
+    ></button>
+    @if (section(); as label) {
+      <div class="motion-safe:animate-appear hidden min-w-0 items-baseline gap-2 sm:flex">
+        <span class="truncate tracking-tight">{{ t(group() ?? 'sidebar.menu.title') }}</span>
+        <span class="text-xs text-muted-foreground/60" aria-hidden="true">/</span>
+        <span class="truncate text-sm text-muted-foreground">{{ t(label) }}</span>
+      </div>
+    }
+  </div>
+  <div class="flex items-center gap-2">
     <app-icon-button
       [icon]="theme.isDark() ? 'lucideSunMedium' : 'lucideMoon'"
-      [ariaLabel]="t(theme.isDark() ? 'useLightTheme' : 'useDarkTheme')"
-      [title]="t(theme.isDark() ? 'useLightTheme' : 'useDarkTheme')"
+      [ariaLabel]="t(theme.isDark() ? 'sidebar.menu.useLightTheme' : 'sidebar.menu.useDarkTheme')"
+      [title]="t(theme.isDark() ? 'sidebar.menu.useLightTheme' : 'sidebar.menu.useDarkTheme')"
       (click)="theme.toggle()"
     />
     <app-select
-      [ariaLabel]="t('language')"
+      [ariaLabel]="t('sidebar.menu.language')"
       [items]="languagesAvailable"
       [value]="language.activeLanguage()"
       (valueChange)="changeLanguage($event)"

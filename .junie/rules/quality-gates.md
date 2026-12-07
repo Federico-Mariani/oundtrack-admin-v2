@@ -16,11 +16,16 @@ A task that modifies code is **not complete** until every applicable command bel
 
 ## Workflow for every code change
 
-1. Implement; keep files small and inside the right layer (`architecture.md`).
+1. Before any visible change, read the [dashboard rules](dashboard-ui.md) and identify the reference
+   screen. This includes small fixes and indirect changes through shared code. Implement the change
+   with small files in the correct layer (`architecture.md`).
 2. `npm run lint:fix` then `npm run format`.
 3. `npm run quality`.
 4. `npm test` and `npm run build` when the change touches runtime code, tests or configuration.
-5. For UI changes, complete the [dashboard UI review](dashboard-ui.md#before-submitting-a-ui-change) in the running app. Lint, type checks and tests cannot verify visual consistency.
+5. For visible changes, complete the [visual review](dashboard-ui.md#before-submitting-a-ui-change)
+   in the running app. Record the relevant measurements, interactions and states using the
+   [PR template](../../.github/pull_request_template.md). A passing build alone cannot verify
+   alignment, motion or loading behavior. If a check is blocked, mark it as unverified.
 6. Report the real results. Never declare success with a failing command.
 
 ## ESLint policy

@@ -9,7 +9,7 @@ import { lucideBadgeCheck, lucideCircleMinus } from '@ng-icons/lucide';
   providers: [provideIcons({ lucideBadgeCheck, lucideCircleMinus })],
   template: `
     <span
-      class="inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium text-foreground"
+      class="inline-flex max-w-full items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium text-foreground"
       [class]="verified() ? 'border-success/35 bg-success/10' : 'border-warning/40 bg-warning/10'"
     >
       <ng-icon

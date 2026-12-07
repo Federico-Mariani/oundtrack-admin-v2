@@ -21,6 +21,7 @@ export class IconButton {
   readonly size = input<ButtonSize>('icon');
   readonly icon = input.required<string>();
   readonly ariaLabel = input<string>();
+  readonly pressed = input<boolean | null>(null);
   readonly title = input<string>();
   readonly menu = input<TemplateRef<unknown> | null>(null);
 }

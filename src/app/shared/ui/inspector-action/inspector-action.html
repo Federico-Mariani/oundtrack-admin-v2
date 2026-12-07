@@ -6,7 +6,7 @@
   [disabled]="disabled()"
   [attr.aria-expanded]="active()"
   [attr.aria-controls]="active() ? controls() : null"
-  class="max-w-full transition-none"
+  class="max-w-full"
 >
   @if (icon(); as name) {
     <ng-icon [name]="name" data-icon="inline-start" aria-hidden="true" />

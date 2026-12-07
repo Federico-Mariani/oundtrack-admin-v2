@@ -1,9 +1,10 @@
+import { ACTION_COLUMN } from '@shared/ui/data-table/action-column';
 import { CategoryActionsCell } from '../category-actions-cell/category-actions-cell';
 import { type ColumnDef, createColumnHelper, flexRenderComponent } from '@tanstack/angular-table';
 import type { DataTableFeatures } from '@shared/ui/data-table/data-table-features';
 import type { GameCategoryTableRowModel } from '../../models/game-category-table-row.model';
 import { GameCategoryNameCell } from '../game-category-name-cell/game-category-name-cell';
-import { GameCategoryLanguagesCell } from '../game-category-languages-cell/game-category-languages-cell';
+import { LanguageTags } from '@shared/ui/language-tags/language-tags';
 import type { GameCategoriesTableLabels } from './game-categories-table-labels';
 
 const columnHelper = createColumnHelper<DataTableFeatures, GameCategoryTableRowModel>();
@@ -33,7 +34,7 @@ export function createGameCategoriesTableColumns(
       size: 180,
       minSize: 120,
       cell: (context) =>
-        flexRenderComponent(GameCategoryLanguagesCell, {
+        flexRenderComponent(LanguageTags, {
           inputs: {
             languages: context.row.original.languages,
           },
@@ -46,13 +47,8 @@ export function createGameCategoriesTableColumns(
       cell: (context) => context.getValue(),
     }),
     columnHelper.display({
-      id: 'actions',
+      ...ACTION_COLUMN,
       header: labels.actions,
-      size: 100,
-      minSize: 100,
-      maxSize: 100,
-      enableHiding: false,
-      enableResizing: false,
       cell: (context) =>
         flexRenderComponent(CategoryActionsCell, {
           inputs: { label: labels.manage },

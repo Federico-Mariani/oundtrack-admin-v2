@@ -1,60 +1,40 @@
 <section
   *transloco="let t; prefix: 'home.overview.infrastructure'"
-  class="space-y-(--layout-panel)"
+  class="grid min-w-0 gap-(--layout-detail) rounded-md bg-glass p-(--layout-panel) backdrop-blur-xl"
   aria-labelledby="infrastructure-heading"
   [attr.aria-busy]="pending()"
 >
-  <div
-    class="flex flex-wrap items-center justify-between gap-(--layout-detail) rounded-xl border border-border bg-card p-(--layout-panel)"
-  >
-    <app-panel-heading
-      id="infrastructure-heading"
-      icon="lucideServer"
-      [title]="t('title')"
-      [description]="t('description')"
-    />
-    <button
-      hlmBtn
-      type="button"
-      size="sm"
-      variant="outline"
-      [disabled]="pending()"
-      (click)="refresh.emit()"
-    >
-      <ng-icon name="lucideRefreshCw" aria-hidden="true" />{{ t('refresh') }}
-    </button>
-  </div>
+  <app-panel-heading
+    id="infrastructure-heading"
+    icon="lucideServer"
+    [title]="t('title')"
+    [description]="t('description')"
+  />
   @if (failed()) {
     <p
       role="status"
-      class="rounded-xl border border-warning/25 bg-warning/10 p-(--layout-panel) text-sm"
+      class="rounded-md border border-warning/25 bg-warning/10 p-(--layout-panel) text-sm"
     >
       {{ t('failed') }}
     </p>
   } @else if (snapshot(); as data) {
     @if (data.status !== status.Available) {
-      <p
-        role="status"
-        class="rounded-xl border border-border bg-card p-(--layout-panel) text-sm text-muted-foreground"
-      >
+      <p role="status" class="text-sm text-muted-foreground">
         {{ t('state.' + data.status) }}
       </p>
     }
     @if (data.status === status.Available || data.status === status.Partial) {
-      <div class="grid min-w-0 gap-(--layout-panel) sm:grid-cols-2 lg:grid-cols-6 2xl:grid-cols-5">
+      <div class="grid min-w-0 gap-(--layout-detail)">
         @for (card of cards; track card.key) {
           <article
-            class="min-w-0 space-y-(--layout-detail) rounded-xl border border-border bg-card p-(--layout-panel) 2xl:col-span-1"
-            [class.sm:col-span-2]="card.key === metric.Status"
-            [class.lg:col-span-2]="$index < 3"
-            [class.lg:col-span-3]="$index >= 3"
+            class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5"
           >
-            <span class="grid size-8 place-items-center rounded-lg" [class]="card.accent">
+            <span class="row-span-2 grid size-8 place-items-center rounded-md bg-tile">
               <ng-icon [name]="card.icon" aria-hidden="true" />
             </span>
-            <dl class="space-y-1">
+            <dl class="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2">
               <dt class="text-sm text-muted-foreground">{{ t('label.' + card.key) }}</dt>
-              <dd class="text-lg font-semibold tabular-nums wrap-anywhere">
+              <dd class="text-sm font-medium tabular-nums wrap-anywhere">
                 @if (data.metrics[card.key]; as reading) {
                   @if (card.key === metric.Status) {
                     <span
@@ -72,7 +52,7 @@
               </dd>
             </dl>
             @if (data.metrics[card.key]; as reading) {
-              <p class="text-xs text-muted-foreground">
+              <p class="col-start-2 text-xs text-muted-foreground">
                 {{
                   t('recordedAt', {
                     time: (reading.recordedAt | date: 'd MMM, HH:mm' : 'UTC' : locale()),
@@ -85,11 +65,32 @@
       </div>
     }
   } @else if (pending()) {
-    <p
-      role="status"
-      class="rounded-xl border border-border bg-card p-(--layout-panel) text-sm text-muted-foreground"
-    >
-      {{ t('loading') }}
-    </p>
+    <span role="status" class="sr-only">{{ t('loading') }}</span>
+    <div class="grid gap-(--layout-detail)">
+      @for (card of cards; track card.key) {
+        <div class="flex items-center gap-(--layout-detail)">
+          <app-shimmer class="size-8 shrink-0" />
+          <div class="min-w-0 flex-1 space-y-2">
+            <app-shimmer class="h-4 w-full" />
+            <app-shimmer class="h-3 w-2/3" />
+          </div>
+        </div>
+      }
+    </div>
   }
+
+  <button
+    hlmBtn
+    type="button"
+    class="w-full"
+    variant="outline"
+    [disabled]="pending()"
+    (click)="refresh.emit()"
+  >
+    <ng-icon
+      name="lucideRefreshCw"
+      aria-hidden="true"
+      [class.motion-safe:animate-spin]="pending()"
+    />{{ t('refresh') }}
+  </button>
 </section>

@@ -174,7 +174,7 @@ export class HlmCalendar<T> {
     'data-[highlighted]:before:h-1',
     'data-[highlighted]:before:w-1',
     'data-[highlighted]:before:-translate-x-1/2',
-    'data-[highlighted]:before:rounded-full',
+    'data-[highlighted]:before:rounded-md',
     'data-[highlighted]:before:bg-destructive',
   );
 

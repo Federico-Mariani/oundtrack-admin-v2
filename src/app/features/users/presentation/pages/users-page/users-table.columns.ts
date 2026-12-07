@@ -1,3 +1,4 @@
+import { ACTION_COLUMN } from '@shared/ui/data-table/action-column';
 import { type ColumnDef, createColumnHelper, flexRenderComponent } from '@tanstack/angular-table';
 import type { DataTableFeatures } from '@shared/ui/data-table/data-table-features';
 import type { PlayerAccount } from '../../../domain/models/player-account.model';
@@ -8,8 +9,6 @@ import { EmailVerificationBadge } from '../../components/email-verification-badg
 import type { UsersTableLabels } from './users-table-labels';
 
 const helper = createColumnHelper<DataTableFeatures, PlayerAccount>();
-
-export const USERS_ACTIONS_COLUMN = 'actions';
 
 export function usersTableColumns(
   labels: UsersTableLabels,
@@ -61,13 +60,11 @@ export function usersTableColumns(
         }),
     }),
     helper.display({
-      id: USERS_ACTIONS_COLUMN,
+      ...ACTION_COLUMN,
       header: labels.actions,
       size: 112,
       minSize: 112,
       maxSize: 112,
-      enableHiding: false,
-      enableResizing: false,
       cell: ({ row }) =>
         flexRenderComponent(UserActionsCell, {
           inputs: {

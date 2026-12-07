@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { Reveal } from '@shared/ui/motion/reveal';
 import { PanelHeading } from '@shared/ui/panel-heading/panel-heading';
 import { completedMatches, type ActivityDay } from '../../../domain/models/activity-day.model';
 import { ActivityChartMetric } from './activity-chart-metric';
@@ -9,8 +10,8 @@ import { activityChart, CHART_WIDTH } from './activity-chart.model';
 @Component({
   selector: 'app-activity-chart',
   templateUrl: './activity-chart.html',
-  imports: [DatePipe, DecimalPipe, PanelHeading, TranslocoDirective],
-  host: { class: 'block min-w-0' },
+  imports: [DatePipe, DecimalPipe, PanelHeading, Reveal, TranslocoDirective],
+  host: { class: 'row-span-4 grid min-w-0 grid-rows-subgrid' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ActivityChart {

@@ -5,10 +5,9 @@
   [closeDisabled]="busy()"
 >
   <form class="space-y-(--layout-panel)" (submit)="submit($event)">
-    <div class="min-w-0 space-y-4 rounded-2xl border bg-card p-(--layout-panel)">
+    <div class="min-w-0 space-y-(--layout-detail)">
       <app-image-upload-field
         translationPrefix="avatars.editor"
-        previewClass="mx-auto aspect-square size-40 rounded-lg bg-muted/40"
         [selection]="selection"
         [disabled]="busy()"
         [submitted]="submitted()"

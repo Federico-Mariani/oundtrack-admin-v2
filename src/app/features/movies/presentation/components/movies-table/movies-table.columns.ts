@@ -1,3 +1,4 @@
+import { ACTION_COLUMN } from '@shared/ui/data-table/action-column';
 import { LanguageTags } from '@shared/ui/language-tags/language-tags';
 import { type ColumnDef, createColumnHelper, flexRenderComponent } from '@tanstack/angular-table';
 import type { DataTableFeatures } from '@shared/ui/data-table/data-table-features';
@@ -62,13 +63,8 @@ export function createMoviesTableColumns(
       size: 160,
     }),
     columnHelper.display({
-      id: 'actions',
+      ...ACTION_COLUMN,
       header: labels.actions,
-      size: 100,
-      minSize: 100,
-      maxSize: 100,
-      enableHiding: false,
-      enableResizing: false,
       cell: (context) =>
         flexRenderComponent(MovieActionsCell, {
           inputs: {

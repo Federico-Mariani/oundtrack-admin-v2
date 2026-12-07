@@ -1,3 +1,4 @@
+import { ACTION_COLUMN } from './action-column';
 import type { DataTableRemoteState } from './data-table-remote-state';
 import type { PageRequest } from '@shared/types/pagination/page-request';
 import { fitTableColumns } from './sizing/fit-table-columns';
@@ -9,6 +10,7 @@ import {
   effect,
   type ElementRef,
   input,
+  linkedSignal,
   output,
   signal,
   type TemplateRef,
@@ -17,6 +19,7 @@ import {
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowDown, lucideArrowUp, lucideArrowUpDown, lucideSearchX } from '@ng-icons/lucide';
+import { Reveal } from '../motion/reveal';
 import { Shimmer } from '../shimmer/shimmer';
 import { Button } from '../button/button';
 import { HlmTableImports } from '@spartan-ng/helm/table';
@@ -42,6 +45,7 @@ import { dataTableTranslationsLoader } from './i18n/data-table-translations.load
   host: { class: 'block min-w-0' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    Reveal,
     Shimmer,
     FlexRender,
     HlmTableImports,
@@ -83,11 +87,21 @@ export class DataTable<TData extends RowData> {
   readonly showPagination = input(true);
   readonly pinnedEndColumn = input<string | null>(null);
 
+  protected readonly actionColumnId = ACTION_COLUMN.id;
   protected readonly density = signal<DataTableDensity>('comfortable');
+  protected readonly displayedRows = linkedSignal<
+    { readonly rows: ReadonlyArray<TData>; readonly loading: boolean },
+    ReadonlyArray<TData>
+  >({
+    source: () => ({ rows: this.data(), loading: this.loading() }),
+    computation: ({ rows, loading }, previous) =>
+      loading && !rows.length ? (previous?.value ?? rows) : rows,
+  });
+  protected readonly refreshing = computed(() => this.loading() && this.displayedRows().length > 0);
   protected readonly table = injectTable(() => ({
     features: dataTableFeatures,
     columns: this.columns(),
-    data: this.data(),
+    data: this.displayedRows(),
     getRowId: this.getRowId(),
     defaultColumn: { minSize: 100, size: 180, maxSize: 800 },
     initialState: {

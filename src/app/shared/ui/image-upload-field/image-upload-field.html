@@ -3,20 +3,22 @@
     <h3 class="text-sm font-medium">{{ t('image.title') }}</h3>
     <p class="text-sm leading-relaxed text-muted-foreground">{{ t('image.shared') }}</p>
   </div>
-  @if (selection().preview() || existingImage(); as image) {
+  @let image = selection().preview() || existingImage();
+  <ng-template #preview>
     <app-media-image
-      [class]="previewClass()"
+      class="size-full bg-transparent!"
       [contain]="true"
       [src]="image"
       [alt]="t('image.preview')"
       [fallback]="t('imageUnavailable')"
     />
-  }
+  </ng-template>
   @if (selection().fileKey()) {
     <app-file-attachment
       [name]="selection().name()"
       [description]="selection().size() + ' MB'"
       icon="lucideImage"
+      [preview]="image ? preview : null"
       [removeLabel]="t('image.removeSelection')"
       [disabled]="disabled()"
       [state]="disabled() ? attachmentStates.Processing : attachmentStates.Idle"
@@ -24,6 +26,7 @@
     />
   } @else {
     <app-file-dropzone
+      [preview]="image ? preview : null"
       [accept]="selection().accept"
       [title]="t(existingImage() ? 'image.replace' : 'image.drop')"
       [description]="t('image.formats')"
@@ -35,7 +38,7 @@
       (multipleRejected)="selection().multiple.set(true)"
     />
   }
-  <div [id]="errorId" aria-live="polite" class="space-y-1 text-sm text-destructive">
+  <div [id]="errorId" aria-live="polite" class="space-y-1 text-sm text-destructive empty:hidden">
     @if (selection().checking()) {
       <p class="text-muted-foreground" role="status">{{ t('image.checking') }}</p>
     }

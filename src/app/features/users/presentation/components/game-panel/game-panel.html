@@ -20,7 +20,7 @@
     (retry)="reloadMatches()"
   >
     @if (data.recentMatches(); as matches) {
-      <section class="space-y-4 rounded-xl border bg-card p-(--layout-panel)">
+      <section class="space-y-4 rounded-md border bg-card p-(--layout-panel)">
         <app-panel-heading
           icon="lucideGamepad2"
           [title]="t('recent')"
@@ -71,7 +71,7 @@
               </app-user-history-card>
             </li>
           } @empty {
-            <li class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+            <li class="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
               {{ t('noMatches') }}
             </li>
           }

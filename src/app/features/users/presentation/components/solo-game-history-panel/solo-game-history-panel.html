@@ -1,6 +1,6 @@
 <section
   *transloco="let t; prefix: 'usersSupport.support'"
-  class="min-w-0 space-y-4 rounded-xl border bg-card p-(--layout-panel)"
+  class="min-w-0 space-y-4 rounded-md border bg-card p-(--layout-panel)"
 >
   <div>
     <h2 class="text-base font-semibold">{{ t('activity.solo') }}</h2>
@@ -36,7 +36,7 @@
             </app-user-history-card>
           </li>
         } @empty {
-          <li class="rounded-lg border border-dashed p-4 text-sm text-muted-foreground">
+          <li class="rounded-md border border-dashed p-4 text-sm text-muted-foreground">
             {{ t('activity.noSolo') }}
           </li>
         }

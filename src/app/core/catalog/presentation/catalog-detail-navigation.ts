@@ -1,3 +1,4 @@
+import { ModalSize } from '@shared/ui/modal/modal-options';
 import { DestroyRef, inject, type Type, ViewContainerRef } from '@angular/core';
 import type { BrnDialogRef } from '@spartan-ng/brain/dialog';
 import { ModalService } from '@shared/ui/modal/modal.service';
@@ -30,8 +31,7 @@ export class CatalogDetailNavigation {
       { id },
       {
         viewContainerRef: this.viewContainerRef,
-        contentClass:
-          'w-[64rem] max-w-[calc(100vw-2rem)] sm:max-w-[calc(100vw-2rem)] p-0 overflow-hidden',
+        size: ModalSize.Detail,
       },
     );
     this.ref = ref;

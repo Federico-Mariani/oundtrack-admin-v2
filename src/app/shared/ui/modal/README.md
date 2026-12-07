@@ -46,8 +46,13 @@ The local Helm service accepts an optional `viewContainerRef` and forwards it to
 `BrnDialogService.open`. This small extension preserves feature-scoped providers when
 opening a component globally; retain it when regenerating the Helm primitive.
 
-ModalService supplies the shared dialog inset. Use `contentClass` to set the width;
-use `p-0` only if a full-bleed surface owns its own inset. For image-led content,
-`ModalFrame` accepts `overlayHeader` to keep its close button above the content while
-preserving screen-reader title and description. Provide an internal scroll container
-when using `overflow-hidden` on the dialog surface.
+Choose a `ModalSize` through the service's `size` option. The default is `Form`.
+Use `Compact` for short confirmations, `Preview` for read-only content, `Detail` for
+catalog records and `Workspace` for wide editors. The service constrains every size to
+the viewport. Feature callers must not supply width, padding or scrolling classes.
+
+`ModalFrame` aligns the heading, close control and scrolling body to the same inset.
+For edge-to-edge media, set `fullBleed` and use `modalBackdrop` for decorative artwork.
+Project language controls with `modalLeading` and put secondary actions in `modalActions`.
+The full-bleed frame scrolls behind its sticky header so artwork can reach the top edge. The accessible title and description stay
+available to assistive technology. Apply `--layout-dialog` once to the inner content.
