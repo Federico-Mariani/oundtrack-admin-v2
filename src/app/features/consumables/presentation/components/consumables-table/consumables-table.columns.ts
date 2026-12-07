@@ -1,3 +1,4 @@
+import { ACTION_COLUMN } from '@shared/ui/data-table/action-column';
 import { createColumnHelper, flexRenderComponent, type ColumnDef } from '@tanstack/angular-table';
 import type { SupportedLocale } from '@shared/localization/supported-locale';
 import { ActionMenuButton } from '@shared/ui/action-menu/action-menu-button';
@@ -73,13 +74,8 @@ export function catalogColumns(
         }),
     }),
     column.display({
-      id: 'actions',
+      ...ACTION_COLUMN,
       header: labels.actions,
-      size: 85,
-      minSize: 75,
-      maxSize: 100,
-      enableResizing: false,
-      enableHiding: false,
       cell: ({ row: { original } }) => {
         const items: Array<ActionMenuItem<RowActionMode>> = [
           { value: CatalogDialogMode.Edit, label: labels.edit, icon: 'lucidePencil' },

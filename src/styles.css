@@ -9,30 +9,35 @@
 :root {
   color-scheme: light;
   --dialog-wash: radial-gradient(
-    ellipse at 85% 0%,
-    color-mix(in srgb, var(--glow) 10%, transparent),
-    transparent 50%
+    ellipse 95% 20rem at 90% 0%,
+    color-mix(in srgb, var(--glow) 12%, transparent),
+    transparent 100%
   );
   --font-sans: 'Outfit Variable', system-ui, sans-serif;
-  --radius: 0.75rem;
+  --radius: 0.55rem;
+  @supports (corner-shape: squircle) {
+    --radius: 0.875rem;
+  }
+  --layout-bar: --spacing(16);
   --layout-gutter: --spacing(4);
   --layout-panel: --spacing(4);
   --layout-detail: --spacing(3);
-  --layout-dialog: --spacing(6);
+  --layout-dialog: --spacing(5);
   --layout-gap: --spacing(3);
 
   @variant sm {
+    --layout-bar: --spacing(18);
     --layout-gutter: --spacing(5);
     --layout-panel: --spacing(5);
     --layout-detail: --spacing(4);
-    --layout-dialog: --spacing(8);
+    --layout-dialog: --spacing(7);
   }
 
-  --background: #f7f5f3;
+  --background: #f7f6f5;
   --foreground: #1b1716;
-  --card: #ffffffb8;
+  --card: #ffffffdb;
   --card-foreground: var(--foreground);
-  --popover: #fffdfb;
+  --popover: #ffffff;
   --popover-foreground: var(--foreground);
   --primary: #201e20;
   --primary-foreground: #ffffff;
@@ -40,13 +45,13 @@
   --secondary: #eeeae7;
   --secondary-foreground: var(--foreground);
   --muted: #eeeae8;
-  --muted-foreground: #59514e;
+  --muted-foreground: #514d50;
   --accent: #efe7e1;
   --accent-foreground: var(--foreground);
-  --border: #34251d1c;
-  --input: #35231945;
+  --border: #35242d26;
+  --input: #35242d57;
   --ring: #b1440d;
-  --sidebar: #fffdfad6;
+  --sidebar: #ffffffcc;
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -60,12 +65,13 @@
   --info: #255c91;
   --ember: #ad400d;
   --glow: #ff6324;
-  --glass: #ffffff8a;
-  --tile: #ffffff75;
-  --control: #ffffff85;
+  --glass: #ffffffbd;
+  --tile: #4025320c;
+  --control: #ffffffd9;
   --stage:
-    radial-gradient(ellipse 46% 39% at 61% 36%, #f7c9ae, transparent),
-    radial-gradient(ellipse 65% 51% at 47% 29%, #f5ded0, transparent);
+    radial-gradient(ellipse 50% 64% at 67% 38%, #ffcfa976, transparent),
+    radial-gradient(ellipse 68% 90% at 44% 42%, #f8d4c678, transparent),
+    linear-gradient(155deg, #faf9f8, #f8f0ea 52%, #f0eef3);
   --chart-1: var(--ember);
   --chart-2: #785544;
   --chart-3: #bb7b37;
@@ -84,7 +90,7 @@
   --primary-edge: #d6d5d3;
   --secondary: #2c292e;
   --muted: #29272d;
-  --muted-foreground: #c6c1c3;
+  --muted-foreground: #cec9cb;
   --accent: #363137;
   --border: #ffffff1a;
   --input: #ffffff38;
@@ -96,17 +102,14 @@
   --warning: #ffbf69;
   --info: #8bc8ff;
   --ember: #ff914f;
-  --glass: #211d235c;
+  --glass: #18161cb0;
   --tile: #ffffff12;
   --control: #ffffff0c;
   --stage:
-    radial-gradient(ellipse 9% 19% at 54% 22%, #923516, transparent),
-    radial-gradient(ellipse 19% 9% at 74% 43%, #d35521bf, transparent),
-    radial-gradient(ellipse 22% 23% at 61% 39%, #aa461e, transparent),
-    radial-gradient(ellipse 18% 22% at 43% 49%, #672209, transparent),
-    radial-gradient(ellipse 51% 37% at 49% 40%, #49190c, transparent),
-    radial-gradient(ellipse 44% 38% at 47% 30%, #34170a, transparent),
-    linear-gradient(#02070a, transparent 51%);
+    radial-gradient(ellipse 31% 24% at 69% 41%, #d05a26c4, transparent),
+    radial-gradient(ellipse 43% 44% at 48% 38%, #802c13c9, transparent),
+    radial-gradient(ellipse 75% 62% at 54% 42%, #39160c, transparent),
+    linear-gradient(164deg, #02070a, #0b0709 56%, #050409);
   --chart-2: #ffce9e;
   --chart-3: #af9090;
 }
@@ -128,6 +131,57 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+  }
+
+  *,
+  ::before,
+  ::after,
+  ::file-selector-button {
+    @apply [corner-shape:squircle];
+  }
+
+  :where(
+    button,
+    a[href],
+    summary,
+    select,
+    label[for],
+    label:has(input[type='checkbox'], input[type='radio'], input[type='file']),
+    input:is(
+      [type='button'],
+      [type='submit'],
+      [type='reset'],
+      [type='file'],
+      [type='checkbox'],
+      [type='radio'],
+      [type='range'],
+      [type='color'],
+      [type='date']
+    ),
+    [role='button'],
+    [role='link'],
+    [role='menuitem'],
+    [role='menuitemcheckbox'],
+    [role='menuitemradio'],
+    [role='option'],
+    [role='tab'],
+    [role='checkbox'],
+    [role='radio'],
+    [role='switch'],
+    [role='slider'],
+    [role='combobox']:not(input),
+    [aria-haspopup]:not(input)
+  ),
+  ::file-selector-button {
+    @apply cursor-pointer;
+  }
+
+  :is(:disabled, [aria-disabled='true'], [data-disabled]:not([data-disabled='false'])) {
+    @apply cursor-not-allowed;
+  }
+
+  .cdk-dialog-container:has([data-slot='dialog-content']) {
+    @apply rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
   }
 
   body {

@@ -40,12 +40,12 @@ import { classes } from '@spartan-ng/helm/utils';
     <span
       aria-hidden="true"
       data-slot="questionnaire-choice-indicator"
-      class="border-input group-data-checked/questionnaire-choice:border-primary group-data-checked/questionnaire-choice:bg-primary group-data-checked/questionnaire-choice:text-primary-foreground dark:bg-input/30 dark:group-data-checked/questionnaire-choice:bg-primary pointer-events-none relative flex size-4 shrink-0 translate-y-[--spacing(0.45)] items-center justify-center rounded-[4px] border group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5 group-data-[type=radio]/questionnaire-choice:rounded-full"
+      class="border-input group-data-checked/questionnaire-choice:border-primary group-data-checked/questionnaire-choice:bg-primary group-data-checked/questionnaire-choice:text-primary-foreground dark:bg-input/30 dark:group-data-checked/questionnaire-choice:bg-primary pointer-events-none relative flex size-4 shrink-0 translate-y-[--spacing(0.45)] items-center justify-center rounded-[4px] border group-has-data-[slot=questionnaire-choice-description]/questionnaire-choice:translate-y-0.5 group-data-[type=radio]/questionnaire-choice:rounded-xs"
     >
       @if (_choice.checked() && _choice.type() === 'radio') {
         <span
           data-slot="questionnaire-choice-indicator-dot"
-          class="bg-primary-foreground size-2 rounded-full"
+          class="bg-primary-foreground size-2 rounded-xs"
         ></span>
       }
       @if (_choice.checked() && _choice.type() === 'checkbox') {

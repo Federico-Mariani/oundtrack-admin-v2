@@ -8,7 +8,7 @@ import { Reveal } from '../motion/reveal';
   imports: [NgIcon, Reveal],
   host: { class: 'block min-w-0' },
   template: `
-    <header class="flex flex-wrap items-end justify-between gap-(--layout-panel)">
+    <header class="flex flex-wrap items-center justify-between gap-(--layout-panel)">
       <div appReveal="heading" class="min-w-0 space-y-3">
         <ng-content select="[pageContext]" />
         <h1

@@ -1,3 +1,4 @@
+import { ModalSize } from '@shared/ui/modal/modal-options';
 import { IconButton } from '@shared/ui/icon-button/icon-button';
 import { HintPreview } from '../hint-preview/hint-preview';
 import { HintCard } from '../hint-card/hint-card';
@@ -66,8 +67,7 @@ export class HintsPanel {
         { hint, locale: this.locale() },
         {
           viewContainerRef: this.viewContainerRef,
-          contentClass:
-            'w-[min(40rem,calc(100vw-2rem))] max-w-none max-h-[calc(100dvh-2rem)] overflow-y-auto',
+          size: ModalSize.Preview,
         },
       )
       .closed$.subscribe(() => {
@@ -91,7 +91,6 @@ export class HintsPanel {
         {
           viewContainerRef: this.viewContainerRef,
           disableClose: true,
-          contentClass: 'w-[min(36rem,calc(100vw-2rem))] max-w-none',
         },
       )
       .closed$.subscribe(() => {

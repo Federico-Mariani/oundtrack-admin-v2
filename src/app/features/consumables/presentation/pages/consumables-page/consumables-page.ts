@@ -1,3 +1,4 @@
+import { ModalSize } from '@shared/ui/modal/modal-options';
 import { CatalogWorkspace } from '@shared/ui/catalog-workspace/catalog-workspace';
 import {
   ChangeDetectionStrategy,
@@ -49,10 +50,10 @@ export class ConsumablesPage {
       .open(CatalogItemDialog, params, {
         viewContainerRef: this.view,
         disableClose: true,
-        contentClass:
+        size:
           params.mode === CatalogDialogMode.Create || params.mode === CatalogDialogMode.Edit
-            ? 'w-[min(66rem,calc(100vw-2rem))] max-w-none sm:max-w-none'
-            : 'w-[min(42rem,calc(100vw-2rem))] max-w-none sm:max-w-none',
+            ? ModalSize.Workspace
+            : ModalSize.Preview,
       })
       .closed$.subscribe((changed) => {
         this.opened = false;

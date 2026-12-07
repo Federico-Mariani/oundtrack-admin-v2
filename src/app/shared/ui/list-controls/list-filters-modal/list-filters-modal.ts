@@ -29,7 +29,12 @@ import type { ListFiltersModalParams } from './list-filters-modal-params';
     >
       <div class="flex flex-col gap-5">
         <app-list-filters [fields]="params.fields()" />
-        <app-button variant="outline" [text]="t('reset')" (click)="params.reset()" />
+        <app-button
+          buttonClass="h-11 w-full"
+          variant="outline"
+          [text]="t('reset')"
+          (click)="params.reset()"
+        />
       </div>
     </app-modal-frame>
   `,

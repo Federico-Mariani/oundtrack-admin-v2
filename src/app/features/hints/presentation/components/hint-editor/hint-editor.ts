@@ -33,7 +33,6 @@ import type { ModalContent } from '@shared/ui/modal/modal-content';
 import { Button } from '@shared/ui/button/button';
 import { Select } from '@shared/ui/select/select';
 import { Textarea } from '@shared/ui/textarea/textarea';
-import Heading3 from '@shared/ui/typography/heading-3/heading-3';
 
 @Component({
   selector: 'app-hint-editor',
@@ -48,7 +47,6 @@ import Heading3 from '@shared/ui/typography/heading-3/heading-3';
     ImageUploadField,
     HintIcon,
     UploadProgress,
-    Heading3,
   ],
   providers: [
     ImageSelection,

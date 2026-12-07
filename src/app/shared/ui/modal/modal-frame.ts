@@ -21,37 +21,51 @@ import { IconButton } from '../icon-button/icon-button';
       },
     }),
   ],
-  host: { class: 'block', '(keydown.escape)': 'handleEscape($event)' },
+  host: {
+    class: 'flex max-h-(--dialog-height) min-w-0 flex-col overflow-y-auto',
+    '(keydown.escape)': 'handleEscape($event)',
+  },
   template: `
     <div
+      data-slot="modal-header"
       *transloco="let t; prefix: 'modal'"
+      class="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] gap-x-(--layout-gap) gap-y-1 px-(--layout-dialog)"
       [class]="
-        overlayHeader()
-          ? 'absolute end-(--layout-panel) top-(--layout-panel) z-20 rounded-lg border bg-popover/90 p-px shadow-sm backdrop-blur-md'
-          : 'mb-(--layout-panel) flex items-start justify-between gap-4'
+        fullBleed() ? 'items-center py-(--layout-detail)' : 'items-start pt-(--layout-dialog)'
       "
     >
-      <div [class.sr-only]="overlayHeader()">
-        <h2 hlmDialogTitle class="text-2xl leading-tight font-medium tracking-tight wrap-anywhere">
-          {{ title() }}
-        </h2>
-        <p hlmDialogDescription class="mt-2 text-sm leading-relaxed text-muted-foreground">
-          {{ description() }}
-        </p>
-      </div>
-      <div class="flex items-center gap-1">
+      <h2
+        hlmDialogTitle
+        [class.sr-only]="fullBleed()"
+        class="min-w-0 text-2xl leading-9 font-medium tracking-tight wrap-anywhere"
+      >
+        {{ title() }}
+      </h2>
+      <ng-content select="[modalLeading]" />
+      <div class="flex shrink-0 items-center gap-2">
         <ng-content select="[modalActions]" />
         <app-icon-button
           icon="lucideX"
-          variant="ghost"
-          size="icon-sm"
           [ariaLabel]="t('close')"
           [disabled]="closeDisabled()"
           (click)="ref.close(closeResult())"
         />
       </div>
+      <p
+        hlmDialogDescription
+        [class.sr-only]="fullBleed()"
+        class="col-span-2 max-w-prose text-sm leading-relaxed wrap-anywhere text-muted-foreground"
+      >
+        {{ description() }}
+      </p>
     </div>
-    <ng-content />
+    <div
+      data-slot="modal-body"
+      class="min-h-24 min-w-0 overflow-y-auto overscroll-contain scroll-py-(--layout-dialog) [scrollbar-width:thin]"
+      [class]="fullBleed() ? '' : 'p-(--layout-dialog)'"
+    >
+      <ng-content />
+    </div>
   `,
 })
 export class ModalFrame {
@@ -59,7 +73,7 @@ export class ModalFrame {
   readonly dismissOnEscape = input(false);
   readonly closeResult = input<unknown>(undefined);
   readonly closeDisabled = input(false);
-  readonly overlayHeader = input(false);
+  readonly fullBleed = input(false);
   readonly title = input.required<string>();
   readonly description = input.required<string>();
 

@@ -7,7 +7,7 @@ import {
   cssClassesToArray,
 } from '@spartan-ng/brain/dialog';
 import { HlmDialogContent } from './hlm-dialog-content';
-import { hlmDialogOverlayClass } from './hlm-dialog-overlay';
+import { hlmOverlayClass } from '@spartan-ng/helm/utils';
 
 export type HlmDialogOptions<DialogContext = unknown> = BrnDialogOptions & {
   /** Preserve the caller's component/feature injection context for service-opened dialogs. */
@@ -30,7 +30,7 @@ export class HlmDialogService {
   ): BrnDialogRef<TResult> {
     const mergedOptions = {
       ...(options ?? {}),
-      backdropClass: cssClassesToArray(`${hlmDialogOverlayClass} ${options?.backdropClass ?? ''}`),
+      backdropClass: cssClassesToArray(`${hlmOverlayClass} ${options?.backdropClass ?? ''}`),
       context: {
         ...(options?.context && typeof options.context === 'object' ? options.context : {}),
         $component: component,

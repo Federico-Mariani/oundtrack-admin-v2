@@ -8,20 +8,22 @@
     [description]="t(metric() + '.description')"
   />
 
-  <div class="flex min-h-5 flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
+  <div
+    class="flex min-h-5 flex-wrap self-start items-center gap-x-4 gap-y-2 text-xs text-muted-foreground"
+  >
     @if (isRegistrations()) {
       <span class="inline-flex items-center gap-2"
-        ><span class="size-2 rounded-full bg-chart-1"></span>{{ t('registrations.legend') }}</span
+        ><span class="size-2 rounded-xs bg-chart-1"></span>{{ t('registrations.legend') }}</span
       >
     } @else {
       <span class="inline-flex items-center gap-2"
-        ><span class="size-2 rounded-full bg-chart-1"></span>{{ t('ranked') }}</span
+        ><span class="size-2 rounded-xs bg-chart-1"></span>{{ t('ranked') }}</span
       >
       <span class="inline-flex items-center gap-2"
-        ><span class="size-2 rounded-full bg-chart-2"></span>{{ t('friendly') }}</span
+        ><span class="size-2 rounded-xs bg-chart-2"></span>{{ t('friendly') }}</span
       >
       <span class="inline-flex items-center gap-2"
-        ><span class="size-2 rounded-full bg-chart-3"></span>{{ t('solo') }}</span
+        ><span class="size-2 rounded-xs bg-chart-3"></span>{{ t('solo') }}</span
       >
     }
   </div>

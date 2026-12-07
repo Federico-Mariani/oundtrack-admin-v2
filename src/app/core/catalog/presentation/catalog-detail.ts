@@ -148,7 +148,6 @@ export class CatalogDetail {
       {
         viewContainerRef: this.viewContainerRef,
         disableClose: true,
-        contentClass: 'w-[min(36rem,calc(100vw-2rem))] max-w-none',
       },
     );
     this.audioRef.closed$.subscribe((changed) => {
@@ -184,7 +183,6 @@ export class CatalogDetail {
       {
         viewContainerRef: this.viewContainerRef,
         disableClose: true,
-        contentClass: 'w-[min(36rem,calc(100vw-2rem))] max-w-none',
       },
     );
     this.categoriesRef.closed$.subscribe((changed) => {

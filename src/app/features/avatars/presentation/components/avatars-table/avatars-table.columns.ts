@@ -1,3 +1,4 @@
+import { ACTION_COLUMN } from '@shared/ui/data-table/action-column';
 import { type ColumnDef, createColumnHelper, flexRenderComponent } from '@tanstack/angular-table';
 import type { DataTableFeatures } from '@shared/ui/data-table/data-table-features';
 import type { AvatarModel } from '../../../domain/models/avatar.model';
@@ -44,16 +45,11 @@ export function createAvatarsTableColumns(
       cell: (context) => date.format(context.getValue()),
     }),
     helper.display({
-      id: 'actions',
+      ...ACTION_COLUMN,
       header: labels.actions,
-      size: 100,
-      minSize: 100,
-      maxSize: 100,
-      enableHiding: false,
-      enableResizing: false,
       cell: (context) =>
         flexRenderComponent(AvatarActionsCell, {
-          inputs: { editLabel: labels.edit, copyLabel: labels.copy },
+          inputs: { label: labels.actions, editLabel: labels.edit, copyLabel: labels.copy },
           outputs: {
             edit: () => {
               edit(context.row.original.id);

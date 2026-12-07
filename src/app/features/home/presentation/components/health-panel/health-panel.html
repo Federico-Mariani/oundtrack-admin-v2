@@ -1,15 +1,8 @@
 <section
   *transloco="let t; prefix: 'home.overview.health'"
-  class="grid min-w-0 gap-(--layout-detail) rounded-2xl bg-glass p-(--layout-panel) backdrop-blur-xl"
+  class="grid h-full min-w-0 content-between gap-(--layout-detail) rounded-2xl bg-glass p-(--layout-panel) backdrop-blur-xl"
 >
   <app-panel-heading icon="lucideServer" [title]="t('title')" [description]="t('description')" />
-  <img
-    src="assets/images/game-room.webp"
-    alt=""
-    width="1600"
-    height="678"
-    class="aspect-[3/1] w-full rounded-lg object-cover sepia-60 saturate-200 contrast-125"
-  />
   <div aria-live="polite" [attr.aria-busy]="pending()">
     @if (health(); as snapshot) {
       <div class="grid gap-3">
@@ -17,11 +10,11 @@
           <div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
             <span class="text-sm font-medium">{{ t(service.name) }}</span>
             <span
-              class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium text-foreground"
+              class="inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-medium text-foreground"
               [class]="service.status === healthy ? 'bg-success/10' : 'bg-warning/10'"
             >
               <span
-                class="size-1.5 rounded-full"
+                class="size-1.5 rounded-xs"
                 [class]="service.status === healthy ? 'bg-success' : 'bg-warning'"
                 aria-hidden="true"
               ></span>

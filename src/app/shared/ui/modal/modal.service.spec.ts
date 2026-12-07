@@ -7,6 +7,10 @@ import {
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { BrnDialogRef, injectBrnDialogContext } from '@spartan-ng/brain/dialog';
+import { provideTransloco } from '@jsverse/transloco';
+import { of } from 'rxjs';
+import { ModalFrame } from './modal-frame';
+import { ModalSize } from './modal-options';
 import { ModalService } from './modal.service';
 import type { ModalContent } from './modal-content';
 
@@ -26,6 +30,34 @@ class TestModal implements ModalContent<TestParams, string> {
   readonly label = inject(FEATURE_LABEL);
 }
 
+class TranslationLoader {
+  getTranslation() {
+    return of({});
+  }
+}
+
+@Component({
+  selector: 'app-test-detail-modal',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ModalFrame],
+  template: `
+    <app-modal-frame
+      [title]="params.name"
+      description="Record details"
+      [fullBleed]="true"
+      [closeResult]="params.name"
+    >
+      <button modalLeading>Language</button>
+      <button modalActions>Reload</button>
+      <p>Record content</p>
+    </app-modal-frame>
+  `,
+})
+class TestDetailModal implements ModalContent<TestParams, string> {
+  readonly params = injectBrnDialogContext<{ params: TestParams }>().params;
+  readonly ref = inject<BrnDialogRef<string>>(BrnDialogRef);
+}
+
 @Component({
   selector: 'app-test-modal-owner',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,7 +70,15 @@ class TestModalOwner {
 
 describe('ModalService', () => {
   function setup() {
-    TestBed.configureTestingModule({ imports: [TestModal, TestModalOwner] });
+    TestBed.configureTestingModule({
+      imports: [TestModal, TestModalOwner, TestDetailModal],
+      providers: [
+        provideTransloco({
+          config: { availableLangs: ['en'], defaultLang: 'en', prodMode: true },
+          loader: TranslationLoader,
+        }),
+      ],
+    });
     const fixture = TestBed.createComponent(TestModalOwner);
     return {
       fixture,
@@ -65,15 +105,33 @@ describe('ModalService', () => {
     fixture.destroy();
   });
 
-  it('uses the shared inset unless a full-bleed surface supplies its own', async () => {
+  it('keeps full-bleed controls outside the scrolling content and returns the close result', async () => {
     const { fixture, service, options } = setup();
-    service.open(TestModal, { name: 'Standard' }, options);
-    service.open(TestModal, { name: 'Full bleed' }, { ...options, contentClass: 'p-0' });
+    const ref = service.open(
+      TestDetailModal,
+      { name: 'Record' },
+      { ...options, size: ModalSize.Detail },
+    );
+    const closed = vi.fn();
+    ref.closed$.subscribe(closed);
     await fixture.whenStable();
-    const [standard, fullBleed] = document.querySelectorAll('hlm-dialog-content');
-    expect(standard.classList.contains('p-(--layout-dialog)')).toBe(true);
-    expect(fullBleed.classList.contains('p-(--layout-dialog)')).toBe(false);
-    expect(fullBleed.classList.contains('p-0')).toBe(true);
+    await vi.waitFor(() => {
+      expect(
+        document
+          .querySelector('hlm-dialog-content [data-slot="modal-header"] h2')
+          ?.textContent.trim(),
+      ).toBe('Record');
+    });
+    const header = document.querySelector('hlm-dialog-content [data-slot="modal-header"]')!;
+    expect(header.textContent).toContain('Language');
+    expect(header.textContent).toContain('Reload');
+    expect(document.querySelector('[data-slot="modal-body"]')?.textContent.trim()).toBe(
+      'Record content',
+    );
+    header.querySelector<HTMLButtonElement>('button[aria-label="Close dialog"]')!.click();
+    await vi.waitFor(() => {
+      expect(closed).toHaveBeenCalledExactlyOnceWith('Record');
+    });
     fixture.destroy();
   });
 

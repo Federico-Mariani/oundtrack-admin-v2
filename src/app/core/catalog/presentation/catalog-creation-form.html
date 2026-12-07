@@ -2,17 +2,23 @@
   *transloco="let t; prefix: translationPrefix()"
   [formRoot]="controller.form"
   [attr.aria-busy]="busy()"
-  class="grid min-w-0 gap-4 sm:gap-6"
+  class="grid min-w-0 gap-(--layout-dialog)"
 >
   <fieldset [disabled]="busy()" class="grid min-w-0 gap-(--layout-panel)">
-    <app-text-input [formField]="controller.form.title" [label]="t('fields.title')" />
+    <app-text-input
+      [comfortable]="true"
+      [formField]="controller.form.title"
+      [label]="t('fields.title')"
+    />
     <app-number-input
+      [comfortable]="true"
       [formField]="controller.form.year"
       [label]="t('fields.year')"
       [min]="1"
       [max]="9998"
     />
     <app-select-field
+      [comfortable]="true"
       [formField]="controller.form.language"
       [label]="t('fields.language')"
       [items]="languages"
@@ -22,7 +28,7 @@
   @if (error(); as failure) {
     <p role="alert" class="text-sm text-destructive">{{ t('errors.' + failure.code) }}</p>
   }
-  <div class="grid gap-3 pt-2">
+  <div class="grid gap-3">
     <app-button
       type="submit"
       [text]="t('submit')"

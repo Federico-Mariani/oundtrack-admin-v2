@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { HlmSidebarImports } from '@spartan-ng/helm/sidebar';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
+import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronsUpDown, lucideLogOut } from '@ng-icons/lucide';
 import {
@@ -45,6 +45,8 @@ import { sidebarTranslationsLoader } from '../../i18n/sidebar-translations.loade
   ],
 })
 export class Sidebar {
+  protected readonly isMobile = inject(HlmSidebarService).isMobile;
+
   readonly groups = input.required<ReadonlyArray<SidebarGroup>>();
   readonly user = input<SidebarUser | null>(null);
   readonly loggingOut = input(false);

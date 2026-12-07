@@ -1,23 +1,23 @@
 <div *transloco="let t; prefix: 'home.overview'" class="@container/overview min-w-0">
   <div
-    class="grid min-w-0 items-start gap-(--layout-gutter) @[49rem]/overview:grid-cols-[minmax(0,1fr)_minmax(16rem,28%)]"
+    class="grid min-w-0 gap-(--layout-gutter) @[49rem]/overview:grid-cols-[minmax(0,1fr)_minmax(16rem,28%)]"
   >
-    <div class="@container/activity grid min-w-0 gap-(--layout-panel)">
-      @let analytics = overview.data.analytics();
-      @let loading = overview.requests.analytics.isLoading();
-      @let failed = overview.requests.analytics.isError();
+    @let analytics = overview.data.analytics();
+    @let loading = overview.requests.analytics.isLoading();
+    @let failed = overview.requests.analytics.isError();
 
+    <div class="@container/activity grid min-w-0 grid-rows-[auto_1fr] gap-(--layout-gutter)">
       <app-page-header
         icon="lucideLayoutGrid"
         [title]="t('title')"
         [description]="t('description')"
       >
-        <div pageContext class="flex min-h-7 items-center">
+        <div pageContext class="flex min-h-7 items-center empty:hidden">
           @if (analytics) {
-            <span class="inline-flex items-center gap-2 rounded-full bg-tile px-3 py-1.5 text-xs">
+            <span class="inline-flex items-center gap-2 rounded-sm bg-tile px-3 py-1.5 text-xs">
               <span
                 aria-hidden="true"
-                class="size-1.5 rounded-full bg-glow shadow-[0_0_10px_var(--glow)]"
+                class="size-1.5 rounded-xs bg-glow shadow-[0_0_10px_var(--glow)]"
               ></span>
               {{
                 t('metrics.checked', {
@@ -26,7 +26,7 @@
               }}
             </span>
           } @else if (!failed) {
-            <app-shimmer class="h-7 w-48 rounded-full" />
+            <app-shimmer class="h-7 w-48 rounded-sm" />
           }
         </div>
       </app-page-header>
@@ -35,7 +35,7 @@
         appReveal="panel"
         [revealDelay]="0.08"
         aria-labelledby="activity-overview-title"
-        class="grid gap-(--layout-detail) rounded-2xl border border-foreground/20 bg-glass bg-linear-to-br from-foreground/5 to-transparent p-(--layout-panel) shadow-lg backdrop-blur-md"
+        class="grid content-between gap-(--layout-detail) rounded-2xl bg-glass bg-linear-to-br from-white/10 to-transparent p-(--layout-panel) shadow-sm ring-1 ring-border backdrop-blur-md"
       >
         <div class="space-y-1">
           <h2 id="activity-overview-title" class="text-xl font-medium tracking-tight">
@@ -63,10 +63,10 @@
                   data-reveal-item
                   class="flex min-w-0 items-center justify-between gap-2 @[30rem]/activity:flex-col @[30rem]/activity:items-start"
                 >
-                  <dt class="flex items-center gap-2 text-sm text-muted-foreground">
+                  <dt class="flex items-start gap-2 text-sm text-muted-foreground">
                     <ng-icon
                       [name]="indicator.icon"
-                      class="shrink-0 text-foreground"
+                      class="mt-1 shrink-0 text-foreground"
                       aria-hidden="true"
                     />
                     {{ t('metrics.kpi.' + indicator.key) }}
@@ -124,9 +124,12 @@
           </button>
         </div>
       </section>
-
+    </div>
+    <div class="@container/activity grid min-w-0 content-start gap-(--layout-gutter)">
       @if (analytics || !failed) {
-        <div class="grid min-w-0 gap-(--layout-gap) @[32rem]/activity:grid-cols-2">
+        <div
+          class="grid min-w-0 gap-x-(--layout-gutter) gap-y-(--layout-detail) @[32rem]/activity:grid-cols-2"
+        >
           @for (metric of chartMetrics; track metric) {
             @if (analytics) {
               <app-activity-chart
@@ -166,9 +169,10 @@
       </section>
     </div>
     <div
-      class="grid min-w-0 items-start gap-(--layout-gap) @[40rem]/overview:grid-cols-2 @[49rem]/overview:grid-cols-1"
+      class="grid min-w-0 items-start gap-(--layout-gutter) @[40rem]/overview:grid-cols-2 @[49rem]/overview:contents"
     >
       <app-health-panel
+        class="@[49rem]/overview:col-start-2 @[49rem]/overview:row-start-1"
         appReveal="rail"
         [revealDelay]="0.14"
         [health]="overview.data.health()"
@@ -178,6 +182,7 @@
         (refresh)="overview.actions.health()"
       />
       <app-infrastructure-panel
+        class="@[49rem]/overview:col-start-2 @[49rem]/overview:row-start-2"
         appReveal="rail"
         [revealDelay]="0.21"
         [snapshot]="overview.data.infrastructure()"

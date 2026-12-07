@@ -11,7 +11,7 @@
   <span class="pointer-events-none absolute inset-0">
     @for (imageUrl of sources(); track imageUrl) {
       <img
-        class="size-full rounded-full object-cover"
+        class="size-full rounded-md object-cover"
         [class.invisible]="!imageLoaded()"
         [src]="imageUrl"
         [alt]="alt()"

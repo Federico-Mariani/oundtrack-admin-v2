@@ -4,22 +4,17 @@
   [loggingOut]="loggingOut()"
   (logout)="logout()"
 >
-  <main hlmSidebarInset class="isolate min-h-0 min-w-0 overflow-hidden bg-transparent">
+  <main hlmSidebarInset class="min-h-0 min-w-0 overflow-hidden bg-transparent">
+    <app-dashboard-toolbar
+      class="mx-(--layout-gutter) mt-(--layout-gutter) shrink-0"
+      [group]="currentSection()?.group"
+      [section]="currentSection()?.label"
+    />
     <div
       data-slot="dashboard-canvas"
-      class="min-h-0 min-w-0 flex-1 overflow-auto scroll-pt-[calc(var(--layout-gutter)+--spacing(14))]"
+      class="min-h-0 min-w-0 flex-1 overflow-auto scroll-pt-(--layout-gutter) mask-t-from-[calc(100%_-_var(--layout-gap))] p-(--layout-gutter)"
     >
-      <div
-        class="sticky top-0 z-20 px-(--layout-gutter) pt-(--layout-gutter) before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:-bottom-8 before:-z-10 before:bg-background/80 before:backdrop-blur-xl before:mask-b-from-58%"
-      >
-        <app-dashboard-toolbar
-          [group]="currentSection()?.group"
-          [section]="currentSection()?.label"
-        />
-      </div>
-      <div class="px-(--layout-gutter) pt-(--layout-panel) pb-(--layout-gutter)">
-        <router-outlet />
-      </div>
+      <router-outlet />
     </div>
   </main>
 </app-sidebar>

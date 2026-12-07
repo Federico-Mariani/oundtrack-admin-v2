@@ -1,6 +1,10 @@
-<div class="flex justify-end">
-  <app-icon-button variant="ghost" size="icon-sm" icon="lucideEllipsis" [menu]="actionsMenu" />
-</div>
+<app-icon-button
+  variant="ghost"
+  size="icon-sm"
+  icon="lucideEllipsis"
+  [ariaLabel]="label()"
+  [menu]="actionsMenu"
+/>
 <ng-template #actionsMenu>
   <div hlmDropdownMenu class="w-56">
     <button hlmDropdownMenuItem type="button" (triggered)="edit.emit()">

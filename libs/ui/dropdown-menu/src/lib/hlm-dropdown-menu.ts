@@ -14,6 +14,7 @@ import { classes } from '@spartan-ng/helm/utils';
   hostDirectives: [CdkMenu],
   host: {
     'data-slot': 'dropdown-menu',
+    '(keydown)': 'containDismissal($event)',
     '[attr.data-state]': '_state()',
     '[attr.data-side]': '_side()',
     '[style.--side-offset]': 'sideOffset()',
@@ -40,6 +41,10 @@ export class HlmDropdownMenu {
     // this is a best effort, but does not seem to work currently
     // TODO: figure out a way for us to know the host is about to be closed. might not be possible with CDK
     this._host.closed.pipe(takeUntilDestroyed()).subscribe(() => this._state.set('closed'));
+  }
+
+  protected containDismissal(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && event.defaultPrevented) event.stopPropagation();
   }
 
   private setSideFromTransformOrigin() {

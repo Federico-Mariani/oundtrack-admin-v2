@@ -1,3 +1,4 @@
+import { ACTION_COLUMN } from './action-column';
 import type { DataTableRemoteState } from './data-table-remote-state';
 import type { PageRequest } from '@shared/types/pagination/page-request';
 import { fitTableColumns } from './sizing/fit-table-columns';
@@ -85,6 +86,7 @@ export class DataTable<TData extends RowData> {
   readonly showPagination = input(true);
   readonly pinnedEndColumn = input<string | null>(null);
 
+  protected readonly actionColumnId = ACTION_COLUMN.id;
   protected readonly density = signal<DataTableDensity>('comfortable');
   protected readonly table = injectTable(() => ({
     features: dataTableFeatures,

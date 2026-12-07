@@ -1,3 +1,4 @@
+import { ACTION_COLUMN } from '@shared/ui/data-table/action-column';
 import { CategoryActionsCell } from '../category-actions-cell/category-actions-cell';
 import { type ColumnDef, createColumnHelper, flexRenderComponent } from '@tanstack/angular-table';
 import type { DataTableFeatures } from '@shared/ui/data-table/data-table-features';
@@ -46,13 +47,8 @@ export function createGameCategoriesTableColumns(
       cell: (context) => context.getValue(),
     }),
     columnHelper.display({
-      id: 'actions',
+      ...ACTION_COLUMN,
       header: labels.actions,
-      size: 100,
-      minSize: 100,
-      maxSize: 100,
-      enableHiding: false,
-      enableResizing: false,
       cell: (context) =>
         flexRenderComponent(CategoryActionsCell, {
           inputs: { label: labels.manage },

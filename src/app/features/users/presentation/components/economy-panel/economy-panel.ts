@@ -1,3 +1,4 @@
+import { ModalSize } from '@shared/ui/modal/modal-options';
 import { PanelHeading } from '@shared/ui/panel-heading/panel-heading';
 import { HistoryTone } from '../user-history-card/history-tone';
 import { UserHistoryCard } from '../user-history-card/user-history-card';
@@ -113,7 +114,7 @@ export class EconomyPanel {
         {
           viewContainerRef: this.container,
           disableClose: true,
-          contentClass: 'w-[min(32rem,calc(100vw-2rem))] max-w-none sm:max-w-none',
+          size: ModalSize.Compact,
         },
       )
       .closed$.pipe(takeUntilDestroyed(this.destroyRef))
