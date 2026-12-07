@@ -39,11 +39,26 @@ Run `npm run quality` (lint + format check + type check), then `npm test` and
 `npm run build` when the change can affect them. Do not report a task as done while any
 of them fails because of your changes.
 
-## Styling and pull requests
+## Mandatory dashboard design rules
 
-- Every new or changed Admin interface must follow the [dashboard UI and UX rules](.junie/rules/dashboard-ui.md). Use the nearest existing screen and shared components as the reference for layout, padding, typography, controls and interaction states. This applies to small edits and bug fixes as well as new features.
-- Use Tailwind utilities and the app’s reusable Spartan components. Review the rendered result as described in the [UI review checklist](.junie/rules/dashboard-ui.md#before-submitting-a-ui-change).
-- Write pull request titles and descriptions in English.
+Read the [dashboard UI and UX rules](.junie/rules/dashboard-ui.md) **before editing any visible
+behavior**. They apply to every feature, fix and refactor, including shared primitives, translations,
+loading states and responsive variants. The user does not need to repeat these requirements.
+
+- Start from the closest existing screen. Reuse the app's Spartan wrappers, Tailwind utilities and
+  shared theme and layout tokens. Fix recurring issues at their shared source. Preserve the content
+  and approved assets unless the task explicitly changes them.
+- Measure rendered alignment, symmetric insets and the common squircle profile. Check both themes.
+- Animate individual content as well as surfaces, including text, table cells and overlays. Use the
+  shared motion and loading behavior. Avoid flashes, layout jumps and delays to interaction.
+- Complete the [visual review](.junie/rules/dashboard-ui.md#before-submitting-a-ui-change) on the
+  affected screens. Include other consumers when a shared component changes. Report anything
+  unverified. Keep the guide in sync when a shared convention changes.
+
+## Pull requests
+
+Write titles and descriptions in English. Follow the [PR template](.github/pull_request_template.md)
+when opening or updating a PR. Include the checks actually performed and any remaining limitations.
 
 ## State conventions
 
