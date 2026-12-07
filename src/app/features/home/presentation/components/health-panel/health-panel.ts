@@ -3,13 +3,14 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon } from '@ng-icons/core';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { Shimmer } from '@shared/ui/shimmer/shimmer';
 import { PanelHeading } from '@shared/ui/panel-heading/panel-heading';
 import { ServiceHealth, type ServerHealth } from '../../../domain/models/server-health.model';
 
 @Component({
   selector: 'app-health-panel',
   templateUrl: './health-panel.html',
-  imports: [DatePipe, DecimalPipe, HlmButton, NgIcon, PanelHeading, TranslocoDirective],
+  imports: [DatePipe, DecimalPipe, HlmButton, NgIcon, PanelHeading, Shimmer, TranslocoDirective],
   host: { class: 'block min-w-0' },
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

@@ -1,13 +1,31 @@
-<div hlmAttachment class="w-full flex-nowrap gap-3 rounded-lg p-3 shadow-none" [state]="state()">
-  <div hlmAttachmentMedia class="size-10 rounded-md">
-    <ng-icon [name]="icon()" aria-hidden="true" />
+<div
+  hlmAttachment
+  class="w-full flex-nowrap rounded-xl shadow-none"
+  [class]="
+    preview()
+      ? 'min-h-41 flex-col gap-(--layout-panel) border-2 border-solid! p-(--layout-panel)! text-center @sm/file:flex-row @sm/file:text-start'
+      : 'gap-(--layout-detail) p-(--layout-detail)'
+  "
+  [state]="state()"
+>
+  <div
+    hlmAttachmentMedia
+    [class]="
+      preview() ? 'size-24 rounded-lg bg-transparent @sm/file:size-28' : 'size-10 rounded-md'
+    "
+  >
+    @if (preview(); as image) {
+      <ng-container [ngTemplateOutlet]="image" />
+    } @else {
+      <ng-icon [name]="icon()" aria-hidden="true" />
+    }
   </div>
   <div hlmAttachmentContent>
     <span hlmAttachmentTitle [title]="name()">{{ name() }}</span>
     <span hlmAttachmentDescription>{{ description() }}</span>
   </div>
   @if (removable()) {
-    <div hlmAttachmentActions>
+    <div hlmAttachmentActions [class]="preview() ? 'absolute end-2 top-2 @sm/file:static' : ''">
       <button
         hlmAttachmentAction
         size="icon-sm"

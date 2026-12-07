@@ -13,7 +13,7 @@ import { lucideUserRound } from '@ng-icons/lucide';
 export class Avatar {
   readonly source = input.required<string | null>();
   readonly alt = input.required<string>();
-  readonly size = input<'default' | 'sm' | 'lg'>('default');
+  readonly size = input<'default' | 'sm' | 'lg' | 'fill'>('default');
   readonly loading = input<'eager' | 'lazy'>('eager');
   protected readonly sources = computed(() => {
     const source = this.source();

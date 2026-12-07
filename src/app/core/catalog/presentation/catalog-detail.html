@@ -4,6 +4,16 @@
   [description]="t('description')"
   [fullBleed]="true"
 >
+  <div
+    modalBackdrop
+    class="pointer-events-none absolute inset-x-0 top-0 -z-10 aspect-video overflow-hidden [mask-image:linear-gradient(black_18%,transparent_92%)]"
+    aria-hidden="true"
+  >
+    <app-media-image
+      class="size-full scale-[1.015] bg-transparent! opacity-50 blur-[6px] dark:opacity-65"
+      [src]="info()?.backdropUrl"
+    />
+  </div>
   <app-icon-button
     modalActions
     icon="lucideRefreshCw"
@@ -42,23 +52,21 @@
   <div [attr.aria-busy]="loading()">
     @if (loading() && !detail()) {
       <span role="status" class="sr-only">{{ t('loading') }}</span>
-      <app-media-detail-skeleton [class.invisible]="!showInitialLoading()" />
+      <app-media-detail-skeleton />
     } @else if (error() && !detail()) {
       <div class="flex min-h-96 flex-col items-center justify-center gap-4 p-8 text-center">
         <p role="alert">{{ t(error()?.status === 404 ? 'notFound' : 'failed') }}</p>
         <app-button [text]="t('retry')" variant="outline" (click)="reload()" />
       </div>
     } @else if (detail(); as detail) {
-      <div class="grid min-w-0 gap-(--layout-dialog) px-(--layout-dialog) pb-(--layout-dialog)">
+      <div
+        class="grid min-w-0 gap-(--layout-dialog) px-(--layout-dialog) pb-(--layout-dialog) motion-safe:animate-arrive"
+      >
         <div
-          class="relative isolate -mx-(--layout-dialog) flex min-w-0 items-end gap-(--layout-detail) overflow-hidden px-(--layout-dialog) pt-(--layout-dialog) sm:gap-(--layout-dialog) has-[app-media-image:first-child_img]:min-h-52 sm:has-[app-media-image:first-child_img]:min-h-72"
+          class="flex min-w-0 items-end gap-(--layout-detail) pt-[calc(var(--layout-dialog)-var(--layout-detail))] sm:gap-(--layout-dialog) group-has-[[modalBackdrop]_img]/frame:min-h-[30cqw]"
         >
           <app-media-image
-            class="pointer-events-none absolute inset-0 -z-20 h-full w-full bg-transparent! [mask-image:linear-gradient(transparent,black_20%,transparent_85%)]"
-            [src]="info()?.backdropUrl"
-          />
-          <app-media-image
-            class="aspect-[2/3] w-24 shrink-0 rounded-lg border border-border shadow-lg sm:w-36"
+            class="aspect-[2/3] w-24 shrink-0 rounded-xl border border-border shadow-lg sm:w-36"
             [src]="info()?.posterUrl"
             [alt]="info()?.title || t('untitled')"
             [fallback]="t('noImage')"
@@ -86,7 +94,7 @@
             />
           </div>
         }
-        <div class="grid min-w-0 gap-(--layout-dialog) md:grid-cols-2">
+        <div class="enter-sequence grid min-w-0 gap-(--layout-dialog) md:grid-cols-2">
           <section class="min-w-0 space-y-2">
             <h3 class="text-sm font-semibold tracking-tight">
               {{ t('genres') }}
@@ -198,7 +206,7 @@
             <h3 class="text-xl font-medium tracking-tight">{{ t('metadata') }}</h3>
             <p class="mt-1 text-sm text-muted-foreground">{{ t('metadataDescription') }}</p>
           </div>
-          <div class="grid gap-(--layout-gap) md:grid-cols-2">
+          <div class="enter-sequence grid gap-(--layout-gap) md:grid-cols-2">
             <section class="min-w-0 rounded-xl bg-tile p-(--layout-panel)">
               <h4 class="mb-3 text-sm font-semibold">{{ t('record') }}</h4>
               <dl

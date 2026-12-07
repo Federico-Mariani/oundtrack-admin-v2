@@ -5,7 +5,7 @@
   <app-panel-heading icon="lucideServer" [title]="t('title')" [description]="t('description')" />
   <div aria-live="polite" [attr.aria-busy]="pending()">
     @if (health(); as snapshot) {
-      <div class="grid gap-3">
+      <div class="enter-sequence grid gap-3">
         @for (service of services(); track service.name) {
           <div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
             <span class="text-sm font-medium">{{ t(service.name) }}</span>
@@ -54,11 +54,16 @@
         {{ t('failed') }}
       </p>
     } @else {
-      <p
-        class="animate-pulse rounded-lg border border-border bg-muted/40 p-(--layout-detail) text-sm text-muted-foreground motion-reduce:animate-none"
-      >
-        {{ t('loading') }}
-      </p>
+      <span class="sr-only">{{ t('loading') }}</span>
+      <div class="grid gap-(--layout-gap)">
+        @for (row of [0, 1, 2, 3, 4]; track row) {
+          <div class="flex items-center justify-between gap-2" [class.min-h-7]="row < 2">
+            <app-shimmer class="h-4 w-2/5" />
+            <app-shimmer class="h-5 w-1/3 rounded-sm" />
+          </div>
+        }
+        <app-shimmer class="h-4 w-3/4" />
+      </div>
     }
   </div>
 

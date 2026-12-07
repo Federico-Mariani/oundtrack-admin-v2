@@ -1,7 +1,7 @@
 <fieldset
   [disabled]="disabled()"
   *transloco="let t; prefix: 'dataTable'"
-  class="@container/pagination min-w-0 flex flex-wrap items-center justify-between gap-3 px-1 text-sm"
+  class="@container/pagination motion-safe:animate-arrive min-w-0 flex flex-wrap items-center justify-between gap-3 px-1 text-sm"
 >
   <p class="text-muted-foreground" role="status">
     {{ t('range', { start: start(), end: end(), total: total() }) }}

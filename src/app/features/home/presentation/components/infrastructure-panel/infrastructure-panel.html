@@ -24,7 +24,7 @@
       </p>
     }
     @if (data.status === status.Available || data.status === status.Partial) {
-      <div class="grid min-w-0 gap-(--layout-detail)">
+      <div class="enter-sequence grid min-w-0 gap-(--layout-detail)">
         @for (card of cards; track card.key) {
           <article
             class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5"
@@ -65,9 +65,18 @@
       </div>
     }
   } @else if (pending()) {
-    <p role="status" class="text-sm text-muted-foreground">
-      {{ t('loading') }}
-    </p>
+    <span role="status" class="sr-only">{{ t('loading') }}</span>
+    <div class="grid gap-(--layout-detail)">
+      @for (card of cards; track card.key) {
+        <div class="flex items-center gap-(--layout-detail)">
+          <app-shimmer class="size-8 shrink-0" />
+          <div class="min-w-0 flex-1 space-y-2">
+            <app-shimmer class="h-4 w-full" />
+            <app-shimmer class="h-3 w-2/3" />
+          </div>
+        </div>
+      }
+    </div>
   }
 
   <button

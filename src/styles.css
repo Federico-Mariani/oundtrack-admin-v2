@@ -14,10 +14,12 @@
     transparent 100%
   );
   --font-sans: 'Outfit Variable', system-ui, sans-serif;
-  --radius: 0.55rem;
+  --corner-scale: 1;
   @supports (corner-shape: squircle) {
-    --radius: 0.875rem;
+    --corner-scale: 1.84;
   }
+  --radius: calc(0.625rem * var(--corner-scale));
+  --surface-radius: calc(var(--radius) + 0.5rem * var(--corner-scale));
   --layout-bar: --spacing(16);
   --layout-gutter: --spacing(4);
   --layout-panel: --spacing(4);
@@ -72,6 +74,11 @@
     radial-gradient(ellipse 50% 64% at 67% 38%, #ffcfa976, transparent),
     radial-gradient(ellipse 68% 90% at 44% 42%, #f8d4c678, transparent),
     linear-gradient(155deg, #faf9f8, #f8f0ea 52%, #f0eef3);
+  --stage-dark:
+    radial-gradient(ellipse 31% 24% at 69% 41%, #d05a26c4, transparent),
+    radial-gradient(ellipse 43% 44% at 48% 38%, #802c13c9, transparent),
+    radial-gradient(ellipse 75% 62% at 54% 42%, #39160c, transparent),
+    linear-gradient(164deg, #02070a, #0b0709 56%, #050409);
   --chart-1: var(--ember);
   --chart-2: #785544;
   --chart-3: #bb7b37;
@@ -105,16 +112,20 @@
   --glass: #18161cb0;
   --tile: #ffffff12;
   --control: #ffffff0c;
-  --stage:
-    radial-gradient(ellipse 31% 24% at 69% 41%, #d05a26c4, transparent),
-    radial-gradient(ellipse 43% 44% at 48% 38%, #802c13c9, transparent),
-    radial-gradient(ellipse 75% 62% at 54% 42%, #39160c, transparent),
-    linear-gradient(164deg, #02070a, #0b0709 56%, #050409);
   --chart-2: #ffce9e;
   --chart-3: #af9090;
 }
 
 @theme inline {
+  --radius-xs: calc(var(--radius) * 0.2);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--surface-radius);
+  --radius-2xl: var(--surface-radius);
+  --radius-3xl: var(--surface-radius);
+  --radius-4xl: var(--surface-radius);
+  --radius-inset: calc(var(--surface-radius) - var(--corner-inset, 0.25rem) * var(--corner-scale));
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
@@ -126,9 +137,110 @@
   --color-control: var(--control);
   --color-primary-edge: var(--primary-edge);
   --background-image-stage: var(--stage);
+  --background-image-stage-dark: var(--stage-dark);
+}
+
+@theme {
+  --ease-settle: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-arrive: arrive 220ms var(--ease-settle) backwards;
+  --animate-appear: appear 180ms ease-out backwards;
+  --animate-placeholder: appear 240ms ease-out 200ms backwards;
+  --animate-sweep: sweep 2s ease-in-out infinite;
+  --animate-refresh: refresh 1.4s ease-in-out infinite;
+
+  @keyframes arrive {
+    from {
+      opacity: 0.35;
+      translate: 0 0.375rem;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes sweep {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 100% 0;
+    }
+  }
+
+  @keyframes refresh {
+    from {
+      translate: -100% 0;
+    }
+    to {
+      translate: 400% 0;
+    }
+  }
+}
+
+@utility enter-sequence {
+  @media (prefers-reduced-motion: no-preference) {
+    & > * {
+      @apply animate-arrive;
+    }
+    & > :nth-child(2) {
+      animation-delay: 30ms;
+    }
+    & > :nth-child(3) {
+      animation-delay: 60ms;
+    }
+    & > :nth-child(n + 4) {
+      animation-delay: 90ms;
+    }
+  }
 }
 
 @layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    :where(
+      body,
+      header,
+      section,
+      article,
+      [data-slot='sidebar-inner'],
+      [data-slot='card'],
+      [data-slot='tabs-list']
+    ) {
+      @apply transition-colors duration-200 ease-settle;
+    }
+
+    :where(
+      button,
+      a[href],
+      input,
+      textarea,
+      select,
+      [role='option'],
+      [role^='menuitem'],
+      [role='tab'],
+      [role='checkbox'],
+      [role='switch']
+    ) {
+      @apply transition-[color,background-color,border-color,box-shadow,opacity] duration-150 ease-settle;
+    }
+
+    :where([role='alert'], [data-slot='field-error'], [data-slot='badge']) {
+      @apply animate-appear;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0s !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+
   * {
     @apply border-border outline-ring/50;
   }

@@ -10,6 +10,7 @@ import {
   effect,
   type ElementRef,
   input,
+  linkedSignal,
   output,
   signal,
   type TemplateRef,
@@ -88,10 +89,19 @@ export class DataTable<TData extends RowData> {
 
   protected readonly actionColumnId = ACTION_COLUMN.id;
   protected readonly density = signal<DataTableDensity>('comfortable');
+  protected readonly displayedRows = linkedSignal<
+    { readonly rows: ReadonlyArray<TData>; readonly loading: boolean },
+    ReadonlyArray<TData>
+  >({
+    source: () => ({ rows: this.data(), loading: this.loading() }),
+    computation: ({ rows, loading }, previous) =>
+      loading && !rows.length ? (previous?.value ?? rows) : rows,
+  });
+  protected readonly refreshing = computed(() => this.loading() && this.displayedRows().length > 0);
   protected readonly table = injectTable(() => ({
     features: dataTableFeatures,
     columns: this.columns(),
-    data: this.data(),
+    data: this.displayedRows(),
     getRowId: this.getRowId(),
     defaultColumn: { minSize: 100, size: 180, maxSize: 800 },
     initialState: {

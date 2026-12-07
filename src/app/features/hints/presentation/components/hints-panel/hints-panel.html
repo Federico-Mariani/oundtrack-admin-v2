@@ -42,7 +42,7 @@
       <app-hints-list-skeleton />
     </div>
   } @else {
-    <div class="grid min-w-0 gap-3 @2xl:grid-cols-2 sm:gap-4">
+    <div class="enter-sequence grid min-w-0 gap-(--layout-detail) @2xl:grid-cols-2">
       @for (hint of hints(); track hint.id) {
         <app-hint-card
           [hint]="hint"

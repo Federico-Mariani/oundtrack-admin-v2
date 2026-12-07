@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { HlmSidebarImports, HlmSidebarService } from '@spartan-ng/helm/sidebar';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideChevronsUpDown, lucideLogOut } from '@ng-icons/lucide';
+import { lucideLogOut } from '@ng-icons/lucide';
 import {
   HlmDropdownMenu,
   HlmDropdownMenuGroup,
@@ -25,7 +25,6 @@ import { sidebarTranslationsLoader } from '../../i18n/sidebar-translations.loade
   viewProviders: [provideTranslocoScope({ scope: 'sidebar', loader: sidebarTranslationsLoader })],
   providers: [
     provideIcons({
-      lucideChevronsUpDown,
       lucideLogOut,
     }),
   ],

@@ -4,7 +4,7 @@ import { HlmProgress, HlmProgressIndicator } from '@spartan-ng/helm/progress';
   selector: 'app-upload-progress',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmProgress, HlmProgressIndicator],
-  host: { class: 'block space-y-3' },
+  host: { class: 'block space-y-3 motion-safe:animate-arrive' },
   template: `
     <div class="flex items-center justify-between gap-4 text-sm">
       <span role="status" class="font-medium">{{ label() }}</span>

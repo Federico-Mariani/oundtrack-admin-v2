@@ -90,7 +90,7 @@
         </div>
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div
-            class="inline-flex w-full flex-wrap gap-0.5 rounded-lg bg-tile p-1 @[30rem]/activity:w-auto"
+            class="inline-flex w-full flex-wrap gap-0.5 rounded-xl bg-tile p-1 @[30rem]/activity:w-auto"
             role="group"
             [attr.aria-label]="t('metrics.period')"
           >
@@ -99,7 +99,7 @@
                 hlmBtn
                 type="button"
                 size="sm"
-                class="flex-1 text-xs"
+                class="flex-1 rounded-inset text-xs"
                 [variant]="overview.data.days() === period ? 'default' : 'ghost'"
                 [attr.aria-pressed]="overview.data.days() === period"
                 (click)="selectPeriod(period)"

@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 
 @Component({
   selector: 'app-media-image',
@@ -9,7 +16,9 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
       <img
         [src]="src()"
         [alt]="alt()"
-        class="h-full w-full"
+        class="h-full w-full motion-safe:transition-opacity motion-safe:duration-200"
+        [class.opacity-0]="!loaded()"
+        (load)="loaded.set(true)"
         [class.object-cover]="!contain()"
         [class.object-contain]="contain()"
         (error)="failedUrl.set(src())"
@@ -27,6 +36,7 @@ export class MediaImage {
   readonly alt = input('');
   readonly fallback = input('');
   readonly contain = input(false);
+  protected readonly loaded = linkedSignal({ source: this.src, computation: () => false });
   protected readonly failedUrl = signal<string | null | undefined>(undefined);
   protected readonly visible = computed(() => !!this.src() && this.src() !== this.failedUrl());
 }

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -5,6 +6,7 @@ import {
   input,
   output,
   signal,
+  type TemplateRef,
   viewChild,
 } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -13,9 +15,9 @@ import { lucideUpload } from '@ng-icons/lucide';
 @Component({
   selector: 'app-file-dropzone',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [HlmButton, NgIcon],
+  imports: [HlmButton, NgIcon, NgTemplateOutlet],
   providers: [provideIcons({ lucideUpload })],
-  host: { class: 'block min-w-0' },
+  host: { class: '@container/file block min-w-0 motion-safe:animate-arrive' },
   template: `
     <div
       class="rounded-xl border-2 border-dashed border-input bg-control motion-safe:transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
@@ -40,29 +42,43 @@ import { lucideUpload } from '@ng-icons/lucide';
         hlmBtn
         type="button"
         variant="ghost"
-        class="h-auto min-h-40 w-full flex-col gap-3 whitespace-normal rounded-md border-0 p-6 text-center hover:bg-muted/40 disabled:opacity-60"
+        class="h-auto min-h-40 w-full flex-col gap-(--layout-gap) whitespace-normal rounded-[inherit] border-0 p-(--layout-panel) text-center hover:bg-muted/40 disabled:opacity-60"
+        [class]="
+          preview() ? '@sm/file:flex-row @sm/file:gap-(--layout-panel) @sm/file:text-start' : ''
+        "
         [attr.aria-invalid]="invalid()"
         [attr.aria-describedby]="describedBy()"
         [disabled]="disabled()"
         (click)="browse()"
       >
-        <span class="flex size-10 items-center justify-center rounded-lg bg-tile text-ember"
-          ><ng-icon name="lucideUpload" class="text-xl" aria-hidden="true"
-        /></span>
-        <span class="space-y-1.5"
-          ><span class="block text-sm font-medium">{{ title() }}</span
-          ><span class="block text-sm font-normal text-muted-foreground">{{
-            description()
-          }}</span></span
-        >
-        <span class="text-sm font-medium text-primary underline underline-offset-4">{{
-          browseLabel()
-        }}</span>
+        @if (preview(); as image) {
+          <span class="size-24 shrink-0 overflow-hidden rounded-lg @sm/file:size-28">
+            <ng-container [ngTemplateOutlet]="image" />
+          </span>
+        } @else {
+          <span class="flex size-10 items-center justify-center rounded-md bg-tile text-ember">
+            <ng-icon name="lucideUpload" class="text-xl" aria-hidden="true" />
+          </span>
+        }
+        <span class="grid min-w-0 gap-1.5 wrap-anywhere" [class.flex-1]="!!preview()">
+          <span class="text-sm font-medium">{{ title() }}</span>
+          <span class="text-sm font-normal text-muted-foreground">{{ description() }}</span>
+          <span
+            class="mt-1 inline-flex items-center justify-center gap-2 text-sm font-medium text-primary underline underline-offset-4"
+            [class]="preview() ? '@sm/file:justify-start' : ''"
+          >
+            @if (preview()) {
+              <ng-icon name="lucideUpload" class="text-ember" aria-hidden="true" />
+            }
+            {{ browseLabel() }}
+          </span>
+        </span>
       </button>
     </div>
   `,
 })
 export class FileDropzone {
+  readonly preview = input<TemplateRef<unknown> | null>(null);
   readonly accept = input('');
   readonly title = input.required<string>();
   readonly description = input.required<string>();

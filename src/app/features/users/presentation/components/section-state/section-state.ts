@@ -21,7 +21,10 @@ import type { RequestError } from '@shared/state/request/request-error';
           <app-button variant="outline" size="sm" [text]="t('retry')" (click)="retry.emit()" />
         </div>
       } @else if (request().isLoading() && !hasContent()) {
-        <div role="status" class="space-y-3 rounded-lg border bg-card p-5">
+        <div
+          role="status"
+          class="animate-placeholder space-y-3 rounded-xl border bg-card p-(--layout-panel)"
+        >
           <span class="sr-only">{{ t('loading') }}</span>
           <app-shimmer class="block h-5 w-36 rounded-md" />
           <app-shimmer class="block h-16 w-full rounded-md" />

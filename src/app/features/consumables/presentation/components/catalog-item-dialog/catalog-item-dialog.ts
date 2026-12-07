@@ -15,7 +15,6 @@ import { IMAGE_SELECTION_POLICY } from '@app/core/uploads/image-selection-policy
 import { UploadProgress } from '@shared/ui/upload-progress/upload-progress';
 import { CONSUMABLE_ICON_POLICY } from '../../../domain/policies/consumable-icon-policy';
 import { IconUploadPhase } from '../../../application/workflows/icon-upload.phase';
-import { delayedLoading } from '@shared/ui/shimmer/delayed-loading';
 import { Shimmer } from '@shared/ui/shimmer/shimmer';
 import { LanguageService } from '@app/core/i18n/language/language.service';
 import { consumableName } from '../../view-models/consumable-name.view-model';
@@ -96,7 +95,6 @@ export class CatalogItemDialog implements ModalContent<CatalogDialogParams, bool
       ((this.params.mode !== CatalogDialogMode.Create && !this.item()) ||
         (this.editing && !this.req.definitions.isSuccess())),
   );
-  protected readonly showSkeleton = delayedLoading(this.loading);
   protected readonly busy = computed(
     () =>
       this.req.change.isLoading() ||

@@ -12,6 +12,7 @@ import {
   lucideZap,
 } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { Shimmer } from '@shared/ui/shimmer/shimmer';
 import { PanelHeading } from '@shared/ui/panel-heading/panel-heading';
 import { InfrastructureMetric } from '../../../domain/models/infrastructure-metric.model';
 import type { InfrastructureMetrics } from '../../../domain/models/infrastructure-metrics.model';
@@ -20,7 +21,7 @@ import { InfrastructureStatus } from '../../../domain/models/infrastructure-stat
 @Component({
   selector: 'app-infrastructure-panel',
   templateUrl: './infrastructure-panel.html',
-  imports: [DatePipe, DecimalPipe, HlmButton, NgIcon, PanelHeading, TranslocoDirective],
+  imports: [DatePipe, DecimalPipe, HlmButton, NgIcon, PanelHeading, Shimmer, TranslocoDirective],
   providers: [
     provideIcons({
       lucideActivity,

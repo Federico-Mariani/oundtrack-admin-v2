@@ -4,15 +4,23 @@ import { Shimmer } from '@shared/ui/shimmer/shimmer';
   selector: 'app-hints-list-skeleton',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Shimmer],
-  host: { class: 'block space-y-2', 'aria-hidden': 'true' },
-  template: `@for (item of [1, 2, 3]; track item) {
-    <div class="flex items-center gap-3 rounded-lg border p-4">
-      <app-shimmer class="size-10 shrink-0 rounded-lg" />
-      <div class="flex-1 space-y-3">
-        <app-shimmer class="h-5 w-1/3 rounded" />
-        <app-shimmer class="h-4 w-24 rounded" />
+  host: {
+    class: '@container grid grid-cols-1 gap-(--layout-detail) animate-placeholder @2xl:grid-cols-2',
+    'aria-hidden': 'true',
+  },
+  template: `@for (item of [1, 2]; track item) {
+    <div
+      class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-(--layout-detail) rounded-2xl border bg-card p-(--layout-panel)"
+    >
+      <app-shimmer class="size-18 rounded-lg" />
+      <div class="space-y-2">
+        <app-shimmer class="h-5 w-1/2" />
+        <app-shimmer class="h-4 w-2/3" />
       </div>
-      <app-shimmer class="size-8 rounded-md" />
+      <div class="col-span-2 flex justify-between border-t pt-(--layout-detail)">
+        <app-shimmer class="h-8 w-28" />
+        <app-shimmer class="size-8" />
+      </div>
     </div>
   }`,
 })

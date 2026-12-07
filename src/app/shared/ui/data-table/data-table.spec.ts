@@ -164,12 +164,14 @@ describe('DataTable interactions', () => {
     expect(element.textContent).toContain('of 21 records');
   });
 
-  it('replaces stale rows with accessible shimmer loading rows and restores the server result', async () => {
+  it('keeps existing rows visible but inert when the store clears them during a refresh', async () => {
+    const first = rows()[0];
     fixture.componentRef.setInput('loading', true);
+    fixture.componentRef.setInput('data', []);
     await fixture.whenStable();
-    expect(rows()).toHaveLength(0);
-    expect(element.querySelectorAll('tr[data-loading-row]')).toHaveLength(10);
-    expect(element.querySelectorAll('app-shimmer')).toHaveLength(20);
+    expect(rows()[0]).toBe(first);
+    expect(element.querySelector('tbody')?.inert).toBe(true);
+    expect(element.querySelector('app-shimmer')).toBeNull();
     expect(element.querySelector('section')?.getAttribute('aria-busy')).toBe('true');
     const changed = vi.fn();
     fixture.componentInstance.pageChange.subscribe(changed);
@@ -177,9 +179,33 @@ describe('DataTable interactions', () => {
       .closest('app-icon-button')!
       .dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(changed).not.toHaveBeenCalled();
+    fixture.componentRef.setInput('data', [{ id: 'next', name: 'New result', year: 2025 }]);
     fixture.componentRef.setInput('loading', false);
     await fixture.whenStable();
-    expect(rows()).toHaveLength(26);
+    expect(element.querySelector('tbody')?.inert).toBe(false);
+    expect(rows()).toHaveLength(1);
+    expect(rows()[0].textContent).toContain('New result');
+    expect(element.querySelector('app-shimmer')).toBeNull();
+  });
+
+  it('reserves space for the initial load and drops retained rows after a failed replacement', async () => {
+    fixture.componentRef.setInput('data', []);
+    await fixture.whenStable();
+    fixture.componentRef.setInput('loading', true);
+    await fixture.whenStable();
+    expect(element.querySelectorAll('tr[data-loading-row]')).toHaveLength(10);
+    expect(element.querySelectorAll('app-shimmer')).toHaveLength(20);
+    fixture.componentRef.setInput('loading', false);
+    fixture.componentRef.setInput('data', [{ id: 'one', name: 'Old record', year: 2025 }]);
+    await fixture.whenStable();
+    fixture.componentRef.setInput('loading', true);
+    fixture.componentRef.setInput('data', []);
+    await fixture.whenStable();
+    expect(rows()).toHaveLength(1);
+    fixture.componentRef.setInput('loading', false);
+    fixture.componentRef.setInput('errorMessage', 'Connection failed');
+    await fixture.whenStable();
+    expect(rows()).toHaveLength(0);
     expect(element.querySelector('app-shimmer')).toBeNull();
   });
 

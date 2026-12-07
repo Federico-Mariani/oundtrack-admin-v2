@@ -34,8 +34,16 @@
   <div
     appReveal="panel"
     [revealDelay]="0.12"
-    class="min-w-0 max-w-full overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-sm backdrop-blur-xl"
+    class="relative min-w-0 max-w-full overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-sm backdrop-blur-xl"
   >
+    @if (refreshing()) {
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-x-0 top-0 z-20 h-0.5 overflow-hidden animate-placeholder"
+      >
+        <div class="h-full bg-ember motion-safe:w-1/4 motion-safe:animate-refresh"></div>
+      </div>
+    }
     <div #tableViewport hlmTableContainer class="min-w-0 max-w-full overscroll-x-contain">
       <table hlmTable class="table-fixed" [style.width.px]="table.getTotalSize()">
         <caption class="sr-only">
@@ -84,8 +92,12 @@
             </tr>
           }
         </thead>
-        <tbody hlmTBody>
-          @if (loading()) {
+        <tbody
+          hlmTBody
+          [inert]="refreshing()"
+          [class.animate-placeholder]="loading() && !refreshing()"
+        >
+          @if (loading() && !refreshing()) {
             @for (index of loadingRows(); track index) {
               <tr hlmTr aria-hidden="true" class="hover:bg-transparent" data-loading-row>
                 @for (column of table.getVisibleLeafColumns(); track column.id) {
@@ -103,7 +115,12 @@
             }
           } @else {
             @for (row of table.getRowModel().rows; track row.id) {
-              <tr hlmTr class="group" [attr.data-row-id]="row.id">
+              <tr
+                hlmTr
+                class="group motion-safe:animate-appear"
+                [style.animation-delay.ms]="row.index < 6 ? row.index * 18 : 108"
+                [attr.data-row-id]="row.id"
+              >
                 @for (cell of row.getVisibleCells(); track cell.id) {
                   <td
                     hlmTd

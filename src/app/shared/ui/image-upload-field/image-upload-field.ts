@@ -13,7 +13,6 @@ import type { ImageSelectionControl } from './image-selection-control';
 })
 export class ImageUploadField {
   readonly translationPrefix = input.required<string>();
-  readonly previewClass = input('aspect-video w-full rounded-lg');
   private static nextId = 0;
   protected readonly errorId = `image-upload-errors-${String(ImageUploadField.nextId++)}`;
   readonly selection = input.required<ImageSelectionControl>();

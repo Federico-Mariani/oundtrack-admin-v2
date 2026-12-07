@@ -4,6 +4,7 @@ import { catalogAudioTranslationsLoader } from '../../i18n/catalog-audio-transla
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   effect,
   type ElementRef,
@@ -35,6 +36,7 @@ import type { SoundtrackTrackModel } from '@shared/types/catalog/soundtrack-trac
 @Component({
   selector: 'app-soundtrack-player',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: '@container/player block min-w-0' },
   imports: [AudioCardSkeleton, TranslocoDirective, NgIcon, HlmButton, IconButton, HlmSlider],
   providers: [
     provideTranslocoScope({ scope: 'catalogAudio', loader: catalogAudioTranslationsLoader }),
@@ -72,9 +74,14 @@ export class SoundtrackPlayer {
   protected readonly duration = signal(0);
   protected readonly muted = signal(false);
   protected readonly showInfo = signal(false);
+  protected readonly infoId = computed(
+    () => 'track-info-' + this.soundtrackId() + '-' + this.track().id,
+  );
+  private readonly source = computed(() => this.track().path);
+
   constructor() {
     effect(() => {
-      const path = this.track().path;
+      const path = this.source();
       this.failed.set(!path);
       this.playing.set(false);
       this.buffering.set(false);

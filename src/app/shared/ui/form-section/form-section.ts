@@ -4,7 +4,7 @@ import { HlmFieldSet, HlmFieldLegend, HlmFieldDescription } from '@spartan-ng/he
   selector: 'app-form-section',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmFieldSet, HlmFieldLegend, HlmFieldDescription],
-  host: { class: 'block min-w-0' },
+  host: { class: 'block min-w-0 motion-safe:animate-arrive' },
   template: `
     <fieldset hlmFieldSet class="min-w-0 gap-4" [attr.aria-describedby]="description() ? id : null">
       <legend hlmFieldLegend class="mb-1 text-base font-medium tracking-tight">

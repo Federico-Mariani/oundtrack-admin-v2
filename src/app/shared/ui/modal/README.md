@@ -52,6 +52,7 @@ catalog records and `Workspace` for wide editors. The service constrains every s
 the viewport. Feature callers must not supply width, padding or scrolling classes.
 
 `ModalFrame` aligns the heading, close control and scrolling body to the same inset.
-For edge-to-edge media, set `fullBleed`, project language controls with `modalLeading`
-and put secondary actions in `modalActions`. The accessible title and description stay
+For edge-to-edge media, set `fullBleed` and use `modalBackdrop` for decorative artwork.
+Project language controls with `modalLeading` and put secondary actions in `modalActions`.
+The full-bleed frame scrolls behind its sticky header so artwork can reach the top edge. The accessible title and description stay
 available to assistive technology. Apply `--layout-dialog` once to the inner content.

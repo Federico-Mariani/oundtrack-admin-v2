@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { BrnDialogRef } from '@spartan-ng/brain/dialog';
 import { TranslocoDirective, provideTranslocoScope } from '@jsverse/transloco';
 import { provideIcons } from '@ng-icons/core';
@@ -23,15 +23,23 @@ import { IconButton } from '../icon-button/icon-button';
   ],
   host: {
     class: 'flex max-h-(--dialog-height) min-w-0 flex-col overflow-y-auto',
+    '[class]':
+      "fullBleed() ? 'group/frame @container relative isolate bg-popover overscroll-contain scroll-pt-[calc(var(--layout-dialog)+var(--layout-detail)+2.25rem)] [scrollbar-width:thin]' : ''",
+    '(scroll)': 'onScroll($event)',
     '(keydown.escape)': 'handleEscape($event)',
   },
   template: `
+    <ng-content select="[modalBackdrop]" />
     <div
       data-slot="modal-header"
+      [class.bg-popover/95]="scrolled()"
+      [class.backdrop-blur-md]="scrolled()"
       *transloco="let t; prefix: 'modal'"
-      class="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] gap-x-(--layout-gap) gap-y-1 px-(--layout-dialog)"
+      class="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] gap-x-(--layout-gap) gap-y-1 px-(--layout-dialog) pt-(--layout-dialog) pb-(--layout-detail)"
       [class]="
-        fullBleed() ? 'items-center py-(--layout-detail)' : 'items-start pt-(--layout-dialog)'
+        fullBleed()
+          ? 'sticky top-0 z-30 items-center [--control:color-mix(in_srgb,var(--popover)_82%,transparent)] motion-safe:transition-[background-color,backdrop-filter]'
+          : 'items-start'
       "
     >
       <h2
@@ -61,8 +69,12 @@ import { IconButton } from '../icon-button/icon-button';
     </div>
     <div
       data-slot="modal-body"
-      class="min-h-24 min-w-0 overflow-y-auto overscroll-contain scroll-py-(--layout-dialog) [scrollbar-width:thin]"
-      [class]="fullBleed() ? '' : 'p-(--layout-dialog)'"
+      class="min-h-24 min-w-0 [&_form]:enter-sequence"
+      [class]="
+        fullBleed()
+          ? 'shrink-0'
+          : 'overflow-y-auto overscroll-contain scroll-py-(--layout-dialog) px-(--layout-dialog) pt-[calc(var(--layout-dialog)-var(--layout-detail))] pb-(--layout-dialog) [scrollbar-width:thin]'
+      "
     >
       <ng-content />
     </div>
@@ -76,6 +88,14 @@ export class ModalFrame {
   readonly fullBleed = input(false);
   readonly title = input.required<string>();
   readonly description = input.required<string>();
+
+  protected readonly scrolled = signal(false);
+
+  protected onScroll(event: Event): void {
+    if (this.fullBleed() && event.target instanceof HTMLElement) {
+      this.scrolled.set(event.target.scrollTop > 8);
+    }
+  }
 
   protected handleEscape(event: Event): void {
     if (!this.dismissOnEscape() || this.closeDisabled() || event.defaultPrevented) return;

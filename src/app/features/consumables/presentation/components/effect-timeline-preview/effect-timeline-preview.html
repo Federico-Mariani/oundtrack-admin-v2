@@ -77,7 +77,7 @@
               @let adjustable = selected && limits && !disabled();
               @let durationMs = durationAt(clip.key, clip.end - clip.start);
               <div
-                class="absolute top-0 h-11 min-w-0"
+                class="absolute top-0 h-11 min-w-0 motion-safe:animate-appear"
                 [class.z-20]="gesture.preview()?.key === clip.key"
                 [style.left.%]="clip.left"
                 [style.width.%]="previewWidth(clip.key, durationMs, clip.left, clip.width)"

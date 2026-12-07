@@ -19,17 +19,15 @@
   } @else if (loading()) {
     <div [class]="editing ? 'min-h-64' : 'min-h-32'">
       <span class="sr-only" role="status">{{ t('loading') }}</span>
-      @if (showSkeleton()) {
-        <div class="space-y-5" aria-hidden="true">
-          <app-shimmer class="h-5 w-2/5" />
-          <div class="grid gap-4 sm:grid-cols-2">
-            <app-shimmer class="h-11" /> <app-shimmer class="h-11" />
-          </div>
-          @if (editing) {
-            <app-shimmer class="h-4 w-3/5" /> <app-shimmer class="h-11 w-full" />
-          }
+      <div class="space-y-5" aria-hidden="true">
+        <app-shimmer class="h-5 w-2/5" />
+        <div class="grid gap-4 sm:grid-cols-2">
+          <app-shimmer class="h-11" /> <app-shimmer class="h-11" />
         </div>
-      }
+        @if (editing) {
+          <app-shimmer class="h-4 w-3/5" /> <app-shimmer class="h-11 w-full" />
+        }
+      </div>
     </div>
   } @else if (createdWithArtwork()) {
     <div class="space-y-5">

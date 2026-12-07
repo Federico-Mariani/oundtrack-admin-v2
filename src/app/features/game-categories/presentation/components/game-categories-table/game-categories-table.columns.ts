@@ -4,7 +4,7 @@ import { type ColumnDef, createColumnHelper, flexRenderComponent } from '@tansta
 import type { DataTableFeatures } from '@shared/ui/data-table/data-table-features';
 import type { GameCategoryTableRowModel } from '../../models/game-category-table-row.model';
 import { GameCategoryNameCell } from '../game-category-name-cell/game-category-name-cell';
-import { GameCategoryLanguagesCell } from '../game-category-languages-cell/game-category-languages-cell';
+import { LanguageTags } from '@shared/ui/language-tags/language-tags';
 import type { GameCategoriesTableLabels } from './game-categories-table-labels';
 
 const columnHelper = createColumnHelper<DataTableFeatures, GameCategoryTableRowModel>();
@@ -34,7 +34,7 @@ export function createGameCategoriesTableColumns(
       size: 180,
       minSize: 120,
       cell: (context) =>
-        flexRenderComponent(GameCategoryLanguagesCell, {
+        flexRenderComponent(LanguageTags, {
           inputs: {
             languages: context.row.original.languages,
           },
