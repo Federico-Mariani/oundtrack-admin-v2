@@ -1,26 +1,51 @@
+import { MaintenancePhase } from '../../domain/models/maintenance.model';
 import { unwrapMaintenance } from './maintenance-response.mapper';
 
 describe('Maintenance response', () => {
-  it('distinguishes an active outage from the default inactive state', () => {
-    expect(unwrapMaintenance({ data: { active: false, revision: 0, updatedAt: null } })).toEqual({
-      active: false,
-      revision: 0,
-      updatedAt: null,
-    });
+  const snapshot = {
+    active: false,
+    phase: MaintenancePhase.Open,
+    revision: 0,
+    updatedAt: null,
+    activeGames: 0,
+    activeMatches: 0,
+  };
+
+  it('distinguishes a scheduled shutdown from both open and closed', () => {
+    expect(unwrapMaintenance({ data: snapshot }).phase).toBe(MaintenancePhase.Open);
     expect(
       unwrapMaintenance({
-        data: { active: true, revision: 4, updatedAt: '2026-12-07T10:00:00.000Z' },
-      }).active,
-    ).toBe(true);
+        data: { ...snapshot, phase: MaintenancePhase.Draining, activeGames: 3, activeMatches: 2 },
+      }),
+    ).toMatchObject({ phase: MaintenancePhase.Draining, activeGames: 3, activeMatches: 2 });
+    expect(
+      unwrapMaintenance({
+        data: { ...snapshot, phase: MaintenancePhase.Closed, active: true },
+      }).phase,
+    ).toBe(MaintenancePhase.Closed);
   });
 
-  it('does not present a missing or malformed response as a live outage or healthy app', () => {
+  it('does not trust an old API that would bypass scheduling', () => {
     expect(() =>
-      unwrapMaintenance({ data: { active: 'false', revision: 0, updatedAt: null } }),
+      unwrapMaintenance({ data: { active: false, revision: 0, updatedAt: null } }),
     ).toThrow();
+  });
+
+  it('leaves unavailable counts unknown and rejects misleading or malformed states', () => {
+    expect(
+      unwrapMaintenance({
+        data: {
+          ...snapshot,
+          phase: MaintenancePhase.Draining,
+          activeGames: null,
+          activeMatches: null,
+        },
+      }),
+    ).toMatchObject({ activeGames: null, activeMatches: null });
     expect(() =>
-      unwrapMaintenance({ data: { active: false, revision: -1, updatedAt: null } }),
+      unwrapMaintenance({ data: { ...snapshot, phase: MaintenancePhase.Draining, active: true } }),
     ).toThrow();
+    expect(() => unwrapMaintenance({ data: { ...snapshot, activeGames: -1 } })).toThrow();
     expect(() => unwrapMaintenance(null)).toThrow();
   });
 });

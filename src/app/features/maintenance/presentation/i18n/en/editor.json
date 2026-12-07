@@ -1,42 +1,62 @@
 {
   "title": "Maintenance",
-  "description": "Pause player access to Oundtrack while you work on the service.",
+  "description": "Schedule the app to close without interrupting people who are playing.",
   "state": {
-    "open": { "title": "App available", "description": "Maintenance mode is off." },
+    "open": { "title": "App available", "description": "Players can start and continue games." },
+    "draining": {
+      "title": "Waiting for ongoing games",
+      "description": "New games are blocked. Players already in a game can finish as normal. The app closes only afterward."
+    },
     "closed": {
       "title": "Maintenance active",
       "description": "The player app is blocked. The Admin dashboard remains available."
     },
     "updated": "Last changed: {{date}}"
   },
+  "drain": {
+    "games": "Solo games",
+    "matches": "Online matches",
+    "observed": "Counts refresh automatically. The server verifies that no games remain before closing the app.",
+    "unavailable": "Counts are unavailable. Do not rely on an earlier count to decide whether to intervene; the server will only close the app after a successful check."
+  },
   "impact": {
-    "title": "What changes",
-    "description": "Players cannot use the app, including starting or continuing games.",
-    "rules": "You do not need maintenance to change scoring or XP. Published rules apply to new games only."
+    "title": "How it works",
+    "description": "New games are blocked first. Once ongoing games have finished, the app shows the maintenance screen.",
+    "rules": "You do not need to close the app to change scoring or XP. Published rules apply to new games only."
   },
   "actions": {
     "reload": "Reload status",
-    "enable": "Enable maintenance",
-    "disable": "Reopen the app",
-    "cancel": "Cancel"
+    "schedule": "Start gradual shutdown",
+    "cancel": "Cancel shutdown",
+    "dismiss": "Go back",
+    "reopen": "Reopen the app"
   },
   "feedback": {
     "loading": "Checking maintenance status.",
     "readFailed": "Could not check the current status. Reload it before making a change.",
-    "conflict": "Another administrator changed the status. Reload it before trying again.",
+    "conflict": "The status changed while you were working. Reload it before trying again.",
     "updateFailed": "Could not confirm the change. Reload the status to verify it.",
-    "enabled": "Maintenance enabled.",
-    "disabled": "App reopened to players."
+    "changedWhileConfirming": "The status changed while you were confirming. Check the current status before continuing.",
+    "published": {
+      "open": "The app is available and players can start new games.",
+      "draining": "Shutdown scheduled. Ongoing games can finish.",
+      "closed": "No games are in progress. Maintenance is active."
+    }
   },
   "confirm": {
-    "enable": {
-      "title": "Block the player app?",
-      "description": "Access to Oundtrack will be paused even for people who are playing, but game timers will keep running. The Admin dashboard will remain available.",
-      "action": "Enable maintenance"
+    "schedule": {
+      "title": "Start gradual shutdown?",
+      "description": "New games will be blocked, but players already in a game can finish. Maintenance then takes effect and the Admin dashboard remains available.",
+      "action": "Start gradual shutdown"
     },
-    "disable": {
+    "cancel": {
+      "title": "Cancel the shutdown?",
+      "description": "The app will stay open and players will be able to start new games again. Ongoing games are unaffected.",
+      "action": "Cancel shutdown"
+    },
+    "reopen": {
       "title": "Reopen Oundtrack?",
-      "description": "Players will be able to use the app again.",
+      "description": "Players can return to the app and start new games.",
       "action": "Reopen the app"
     }
   }

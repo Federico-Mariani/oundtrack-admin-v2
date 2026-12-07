@@ -36,13 +36,43 @@
         appReveal="panel"
         class="grid min-w-0 gap-(--layout-panel) rounded-md border bg-glass p-(--layout-panel) shadow-sm"
       >
-        <app-panel-heading
-          data-reveal-item
-          [icon]="snapshot.active ? 'lucideLockKeyhole' : 'lucideShieldCheck'"
-          [accent]="snapshot.active ? 'warning' : 'info'"
-          [title]="t(snapshot.active ? 'state.closed.title' : 'state.open.title')"
-          [description]="t(snapshot.active ? 'state.closed.description' : 'state.open.description')"
-        />
+        <div role="status">
+          <app-panel-heading
+            data-reveal-item
+            [icon]="icons[snapshot.phase]"
+            [accent]="snapshot.phase === phases.Open ? 'info' : 'warning'"
+            [title]="t('state.' + snapshot.phase + '.title')"
+            [description]="t('state.' + snapshot.phase + '.description')"
+          />
+        </div>
+        @if (snapshot.phase === phases.Draining) {
+          <div class="grid min-w-0 gap-(--layout-detail)">
+            @if (counts(); as counts) {
+              <dl class="grid min-w-0 grid-cols-2 gap-(--layout-gap)" data-reveal-item>
+                <div class="grid min-w-0 gap-1 rounded-md bg-tile p-(--layout-detail)">
+                  <dt class="text-sm text-muted-foreground">{{ t('drain.games') }}</dt>
+                  <dd class="text-2xl leading-tight font-medium tabular-nums" data-live-value>
+                    {{ format.integer(counts.games) }}
+                  </dd>
+                </div>
+                <div class="grid min-w-0 gap-1 rounded-md bg-tile p-(--layout-detail)">
+                  <dt class="text-sm text-muted-foreground">{{ t('drain.matches') }}</dt>
+                  <dd class="text-2xl leading-tight font-medium tabular-nums" data-live-value>
+                    {{ format.integer(counts.matches) }}
+                  </dd>
+                </div>
+              </dl>
+              <p class="text-sm text-muted-foreground">{{ t('drain.observed') }}</p>
+            } @else {
+              <p
+                role="status"
+                class="rounded-md border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm"
+              >
+                {{ t('drain.unavailable') }}
+              </p>
+            }
+          </div>
+        }
         @if (snapshot.updatedAt; as at) {
           <p data-reveal-item class="text-sm text-muted-foreground">
             {{ t('state.updated', { date: date(at) }) }}
@@ -66,9 +96,9 @@
         <app-button
           data-reveal-item
           buttonClass="h-11"
-          [variant]="snapshot.active ? 'default' : 'destructive'"
-          [text]="t(snapshot.active ? 'actions.disable' : 'actions.enable')"
-          [disabled]="busy() || conflict() || readError"
+          [variant]="snapshot.phase === phases.Draining ? 'outline' : 'default'"
+          [text]="t('actions.' + intents[snapshot.phase])"
+          [disabled]="busy() || conflict() || readError || maintenance.requests.update.isError()"
           [loading]="maintenance.requests.update.isLoading()"
           (click)="changeState()"
         />
@@ -83,6 +113,7 @@
         <app-shimmer class="h-11 rounded-md" />
       </div>
     }
+
     <section
       appReveal="panel"
       class="grid min-w-0 gap-(--layout-panel) rounded-md border bg-glass p-(--layout-panel) shadow-sm"

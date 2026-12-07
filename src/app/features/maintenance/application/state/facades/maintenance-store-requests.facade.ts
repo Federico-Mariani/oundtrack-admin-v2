@@ -9,6 +9,9 @@ export class MaintenanceStoreRequestsFacade {
   readonly read = createRequestSignals(
     this.store.selectSignal(maintenanceFeature.selectReadRequest),
   );
+  readonly poll = createRequestSignals(
+    this.store.selectSignal(maintenanceFeature.selectPollRequest),
+  );
   readonly update = createRequestSignals(
     this.store.selectSignal(maintenanceFeature.selectUpdateRequest),
   );

@@ -1,7 +1,11 @@
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import type { UpdateMaintenanceCommand } from '../../commands/update-maintenance.command';
-import { UpdateMaintenanceActions, ReadMaintenanceActions } from '../actions/maintenance.actions';
+import {
+  UpdateMaintenanceActions,
+  ReadMaintenanceActions,
+  PollMaintenanceActions,
+} from '../actions/maintenance.actions';
 import { MaintenanceStoreRequestsFacade } from './maintenance-store-requests.facade';
 
 @Injectable()
@@ -11,6 +15,12 @@ export class MaintenanceStoreActionsFacade {
 
   read(): void {
     if (!this.isBusy()) this.store.dispatch(ReadMaintenanceActions.requested());
+  }
+
+  poll(): void {
+    if (!this.isBusy() && !this.requests.poll.isLoading()) {
+      this.store.dispatch(PollMaintenanceActions.requested());
+    }
   }
 
   update(command: UpdateMaintenanceCommand): void {

@@ -1,10 +1,14 @@
 {
   "title": "Manutenzione",
-  "description": "Sospendi l’accesso dei giocatori a Oundtrack quando devi eseguire un intervento.",
+  "description": "Programma la chiusura dell’app senza interrompere chi sta giocando.",
   "state": {
     "open": {
       "title": "App disponibile",
-      "description": "La modalità manutenzione è disattivata."
+      "description": "I giocatori possono iniziare e continuare le partite."
+    },
+    "draining": {
+      "title": "In attesa delle partite in corso",
+      "description": "Le nuove partite sono bloccate. Chi sta già giocando può finire normalmente. L’app verrà chiusa solo dopo."
     },
     "closed": {
       "title": "Manutenzione attiva",
@@ -12,34 +16,50 @@
     },
     "updated": "Ultima modifica: {{date}}"
   },
+  "drain": {
+    "games": "Partite singole",
+    "matches": "Partite online",
+    "observed": "I conteggi si aggiornano automaticamente. La chiusura avverrà solo dopo la verifica lato server.",
+    "unavailable": "Conteggi non disponibili. Non usare il valore precedente per decidere se intervenire; il server chiuderà l’app solo dopo una verifica riuscita."
+  },
   "impact": {
-    "title": "Cosa cambia",
-    "description": "I giocatori non possono usare l’app, nemmeno per iniziare o continuare una partita.",
-    "rules": "Non serve attivarla per modificare punti e XP: le regole pubblicate valgono solo per le nuove partite."
+    "title": "Come funziona",
+    "description": "Prima si bloccano le nuove partite. Poi, quando quelle in corso sono finite, l’app mostra la schermata di manutenzione.",
+    "rules": "Per cambiare punti e XP non serve chiudere l’app: le regole pubblicate valgono soltanto per le nuove partite."
   },
   "actions": {
     "reload": "Ricarica stato",
-    "enable": "Attiva manutenzione",
-    "disable": "Riapri l’app",
-    "cancel": "Annulla"
+    "schedule": "Avvia la chiusura graduale",
+    "cancel": "Annulla la chiusura",
+    "dismiss": "Indietro",
+    "reopen": "Riapri l’app"
   },
   "feedback": {
     "loading": "Verifica dello stato in corso.",
     "readFailed": "Impossibile verificare lo stato attuale. Ricaricalo prima di fare modifiche.",
-    "conflict": "Lo stato è stato modificato da un altro amministratore. Ricaricalo prima di riprovare.",
+    "conflict": "Lo stato è cambiato mentre operavi. Ricaricalo prima di riprovare.",
     "updateFailed": "Impossibile confermare la modifica. Ricarica lo stato per verificarla.",
-    "enabled": "Manutenzione attivata.",
-    "disabled": "App riaperta ai giocatori."
+    "changedWhileConfirming": "Lo stato è cambiato mentre stavi confermando. Controlla lo stato attuale prima di continuare.",
+    "published": {
+      "open": "L’app è disponibile: si possono iniziare nuove partite.",
+      "draining": "Chiusura programmata. Le partite in corso possono finire.",
+      "closed": "Non ci sono partite in corso. Manutenzione attiva."
+    }
   },
   "confirm": {
-    "enable": {
-      "title": "Bloccare l’app giocatori?",
-      "description": "L’accesso a Oundtrack sarà sospeso anche per chi sta giocando, ma i timer delle partite non si fermeranno. La dashboard Admin rimarrà accessibile.",
-      "action": "Attiva manutenzione"
+    "schedule": {
+      "title": "Avviare la chiusura graduale?",
+      "description": "Da ora non partiranno nuove partite. Chi sta giocando potrà finire. Poi entrerà in vigore la manutenzione; l’Admin rimarrà accessibile.",
+      "action": "Avvia la chiusura graduale"
     },
-    "disable": {
+    "cancel": {
+      "title": "Annullare la chiusura?",
+      "description": "L’app resterà aperta e si potranno di nuovo iniziare nuove partite. Le partite in corso non cambieranno.",
+      "action": "Annulla la chiusura"
+    },
+    "reopen": {
       "title": "Riaprire Oundtrack?",
-      "description": "I giocatori potranno tornare a usare l’app.",
+      "description": "I giocatori potranno tornare a usare l’app e iniziare nuove partite.",
       "action": "Riapri l’app"
     }
   }
