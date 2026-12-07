@@ -66,7 +66,7 @@
           class="flex min-w-0 items-end gap-(--layout-detail) pt-[calc(var(--layout-dialog)-var(--layout-detail))] sm:gap-(--layout-dialog) group-has-[[modalBackdrop]_img]/frame:min-h-[30cqw]"
         >
           <app-media-image
-            class="aspect-[2/3] w-24 shrink-0 rounded-xl border border-border shadow-lg sm:w-36"
+            class="aspect-[2/3] w-24 shrink-0 rounded-md border border-border shadow-lg sm:w-36"
             [src]="info()?.posterUrl"
             [alt]="info()?.title || t('untitled')"
             [fallback]="t('noImage')"
@@ -82,7 +82,7 @@
         </div>
         @if (error()) {
           <div
-            class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/25 bg-destructive/5 p-(--layout-detail) text-sm"
+            class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/25 bg-destructive/5 p-(--layout-detail) text-sm"
             role="alert"
           >
             <p>{{ t('refreshFailed') }}</p>
@@ -94,7 +94,7 @@
             />
           </div>
         }
-        <div class="enter-sequence grid min-w-0 gap-(--layout-dialog) md:grid-cols-2">
+        <div class="grid min-w-0 gap-(--layout-dialog) md:grid-cols-2">
           <section class="min-w-0 space-y-2">
             <h3 class="text-sm font-semibold tracking-tight">
               {{ t('genres') }}
@@ -105,7 +105,7 @@
                   tabindex="0"
                   [hlmContextMenuTrigger]="identifierMenu"
                   [hlmContextMenuTriggerData]="{ id: genre.id }"
-                  class="cursor-context-menu rounded-sm border bg-muted/40 px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-ring"
+                  class="cursor-context-menu rounded-md border bg-muted/40 px-3 py-1.5 text-sm focus-visible:outline-2 focus-visible:outline-ring"
                   >{{ localizedName(genre.info) }}</span
                 >
               } @empty {
@@ -123,7 +123,7 @@
                   tabindex="0"
                   [hlmContextMenuTrigger]="identifierMenu"
                   [hlmContextMenuTriggerData]="{ id: category.id }"
-                  class="cursor-context-menu focus-visible:outline-2 focus-visible:outline-ring inline-flex items-center gap-2 rounded-sm border border-primary/25 bg-primary/10 px-3 py-1.5 text-sm font-medium text-foreground"
+                  class="cursor-context-menu focus-visible:outline-2 focus-visible:outline-ring inline-flex items-center gap-2 rounded-md border border-primary/25 bg-primary/10 px-3 py-1.5 text-sm font-medium text-foreground"
                   ><span class="size-1.5 rounded-xs bg-glow" aria-hidden="true"></span
                   >{{ localizedName(category.info) }}</span
                 >
@@ -182,7 +182,7 @@
                     />
                   } @empty {
                     <p
-                      class="rounded-xl border border-dashed p-(--layout-detail) text-sm text-muted-foreground"
+                      class="rounded-md border border-dashed p-(--layout-detail) text-sm text-muted-foreground"
                     >
                       {{ t('noLocalizedTracks') }}
                     </p>
@@ -190,7 +190,7 @@
                 </div>
               } @empty {
                 <p
-                  class="rounded-xl border border-dashed p-(--layout-detail) text-sm text-muted-foreground"
+                  class="rounded-md border border-dashed p-(--layout-detail) text-sm text-muted-foreground"
                 >
                   {{ t('noLocalizedTracks') }}
                 </p>
@@ -206,8 +206,8 @@
             <h3 class="text-xl font-medium tracking-tight">{{ t('metadata') }}</h3>
             <p class="mt-1 text-sm text-muted-foreground">{{ t('metadataDescription') }}</p>
           </div>
-          <div class="enter-sequence grid gap-(--layout-gap) md:grid-cols-2">
-            <section class="min-w-0 rounded-xl bg-tile p-(--layout-panel)">
+          <div class="grid gap-(--layout-gap) md:grid-cols-2">
+            <section class="min-w-0 rounded-md bg-tile p-(--layout-panel)">
               <h4 class="mb-3 text-sm font-semibold">{{ t('record') }}</h4>
               <dl
                 class="text-sm space-y-3 [&_dt]:text-muted-foreground [&_dd]:min-w-0 [&_dd]:font-medium"
@@ -233,7 +233,7 @@
               </dl>
             </section>
             @if (info(); as info) {
-              <section class="min-w-0 rounded-xl bg-tile p-(--layout-panel)">
+              <section class="min-w-0 rounded-md bg-tile p-(--layout-panel)">
                 <h4 class="mb-3 text-sm font-semibold">{{ t('translation') }}</h4>
                 <dl
                   class="text-sm space-y-3 [&_dt]:text-muted-foreground [&_dd]:min-w-0 [&_dd]:font-medium"

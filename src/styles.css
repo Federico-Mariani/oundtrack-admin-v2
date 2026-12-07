@@ -14,13 +14,13 @@
     transparent 100%
   );
   --font-sans: 'Outfit Variable', system-ui, sans-serif;
-  --corner-scale: 1;
+  --corner-span: 0.875rem;
+  --radius: calc(var(--corner-span) * (1 - pow(2, -0.25)) / (1 - pow(2, -0.5)));
   @supports (corner-shape: squircle) {
-    --corner-scale: 1.84;
+    --radius: var(--corner-span);
   }
-  --radius: calc(0.625rem * var(--corner-scale));
-  --surface-radius: calc(var(--radius) + 0.5rem * var(--corner-scale));
-  --layout-bar: --spacing(16);
+  --brand-size: --spacing(10);
+  --layout-bar: calc(var(--brand-size) + 2 * var(--layout-panel));
   --layout-gutter: --spacing(4);
   --layout-panel: --spacing(4);
   --layout-detail: --spacing(3);
@@ -28,7 +28,6 @@
   --layout-gap: --spacing(3);
 
   @variant sm {
-    --layout-bar: --spacing(18);
     --layout-gutter: --spacing(5);
     --layout-panel: --spacing(5);
     --layout-detail: --spacing(4);
@@ -117,15 +116,9 @@
 }
 
 @theme inline {
-  --radius-xs: calc(var(--radius) * 0.2);
-  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-*: initial;
+  --radius-xs: calc(var(--radius) * 0.32);
   --radius-md: var(--radius);
-  --radius-lg: var(--radius);
-  --radius-xl: var(--surface-radius);
-  --radius-2xl: var(--surface-radius);
-  --radius-3xl: var(--surface-radius);
-  --radius-4xl: var(--surface-radius);
-  --radius-inset: calc(var(--surface-radius) - var(--corner-inset, 0.25rem) * var(--corner-scale));
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
@@ -180,25 +173,15 @@
   }
 }
 
-@utility enter-sequence {
-  @media (prefers-reduced-motion: no-preference) {
-    & > * {
-      @apply animate-arrive;
-    }
-    & > :nth-child(2) {
-      animation-delay: 30ms;
-    }
-    & > :nth-child(3) {
-      animation-delay: 60ms;
-    }
-    & > :nth-child(n + 4) {
-      animation-delay: 90ms;
-    }
-  }
-}
-
 @layer base {
   @media (prefers-reduced-motion: no-preference) {
+    @media screen {
+      [data-motion-pending]:not(:focus-within) {
+        opacity: 0;
+        transition: none;
+      }
+    }
+
     :where(
       body,
       header,
@@ -224,10 +207,6 @@
       [role='switch']
     ) {
       @apply transition-[color,background-color,border-color,box-shadow,opacity] duration-150 ease-settle;
-    }
-
-    :where([role='alert'], [data-slot='field-error'], [data-slot='badge']) {
-      @apply animate-appear;
     }
   }
 
@@ -293,7 +272,7 @@
   }
 
   .cdk-dialog-container:has([data-slot='dialog-content']) {
-    @apply rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
+    @apply rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
   }
 
   body {

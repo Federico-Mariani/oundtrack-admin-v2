@@ -14,7 +14,7 @@
       >
         <div pageContext class="flex min-h-7 items-center empty:hidden">
           @if (analytics) {
-            <span class="inline-flex items-center gap-2 rounded-sm bg-tile px-3 py-1.5 text-xs">
+            <span class="inline-flex items-center gap-2 rounded-md bg-tile px-3 py-1.5 text-xs">
               <span
                 aria-hidden="true"
                 class="size-1.5 rounded-xs bg-glow shadow-[0_0_10px_var(--glow)]"
@@ -26,7 +26,7 @@
               }}
             </span>
           } @else if (!failed) {
-            <app-shimmer class="h-7 w-48 rounded-sm" />
+            <app-shimmer class="h-7 w-48 rounded-md" />
           }
         </div>
       </app-page-header>
@@ -35,7 +35,7 @@
         appReveal="panel"
         [revealDelay]="0.08"
         aria-labelledby="activity-overview-title"
-        class="grid content-between gap-(--layout-detail) rounded-2xl bg-glass bg-linear-to-br from-white/10 to-transparent p-(--layout-panel) shadow-sm ring-1 ring-border backdrop-blur-md"
+        class="grid content-between gap-(--layout-detail) rounded-md bg-glass bg-linear-to-br from-white/10 to-transparent p-(--layout-panel) shadow-sm ring-1 ring-border backdrop-blur-md"
       >
         <div class="space-y-1">
           <h2 id="activity-overview-title" class="text-xl font-medium tracking-tight">
@@ -47,7 +47,7 @@
           @if (failed) {
             <p
               role="status"
-              class="rounded-lg border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm"
+              class="rounded-md border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm"
             >
               {{ t(analytics ? 'metrics.stale' : 'metrics.failed') }}
             </p>
@@ -83,14 +83,14 @@
             <div role="status" class="grid gap-(--layout-detail) @[30rem]/activity:grid-cols-3">
               <span class="sr-only">{{ t('metrics.loading') }}</span>
               @for (indicator of indicators; track indicator.key) {
-                <app-shimmer class="h-9 rounded-lg @[30rem]/activity:h-17" />
+                <app-shimmer class="h-9 rounded-md @[30rem]/activity:h-17" />
               }
             </div>
           }
         </div>
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div
-            class="inline-flex w-full flex-wrap gap-0.5 rounded-xl bg-tile p-1 @[30rem]/activity:w-auto"
+            class="inline-flex w-full flex-wrap gap-0.5 rounded-md bg-tile p-1 @[30rem]/activity:w-auto"
             role="group"
             [attr.aria-label]="t('metrics.period')"
           >
@@ -99,7 +99,7 @@
                 hlmBtn
                 type="button"
                 size="sm"
-                class="flex-1 rounded-inset text-xs"
+                class="flex-1 rounded-md text-xs"
                 [variant]="overview.data.days() === period ? 'default' : 'ghost'"
                 [attr.aria-pressed]="overview.data.days() === period"
                 (click)="selectPeriod(period)"
@@ -140,7 +140,7 @@
                 [locale]="locale()"
               />
             } @else {
-              <app-shimmer class="h-84 rounded-2xl" />
+              <app-shimmer class="h-84 rounded-md" />
             }
           }
         </div>

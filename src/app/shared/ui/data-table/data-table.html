@@ -16,7 +16,7 @@
   @if (errorMessage(); as message) {
     <div
       role="alert"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/25 bg-destructive/5 px-(--layout-panel) py-(--layout-detail) text-sm text-destructive"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/25 bg-destructive/5 px-(--layout-panel) py-(--layout-detail) text-sm text-destructive"
     >
       <span>{{ message }}</span>
       <app-button
@@ -34,7 +34,7 @@
   <div
     appReveal="panel"
     [revealDelay]="0.12"
-    class="relative min-w-0 max-w-full overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-sm backdrop-blur-xl"
+    class="relative min-w-0 max-w-full overflow-hidden rounded-md border border-border bg-card text-card-foreground shadow-sm backdrop-blur-xl"
   >
     @if (refreshing()) {
       <div
@@ -115,12 +115,7 @@
             }
           } @else {
             @for (row of table.getRowModel().rows; track row.id) {
-              <tr
-                hlmTr
-                class="group motion-safe:animate-appear"
-                [style.animation-delay.ms]="row.index < 6 ? row.index * 18 : 108"
-                [attr.data-row-id]="row.id"
-              >
+              <tr hlmTr class="group" [attr.data-row-id]="row.id">
                 @for (cell of row.getVisibleCells(); track cell.id) {
                   <td
                     hlmTd

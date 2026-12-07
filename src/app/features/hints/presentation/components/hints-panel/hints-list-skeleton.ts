@@ -10,9 +10,9 @@ import { Shimmer } from '@shared/ui/shimmer/shimmer';
   },
   template: `@for (item of [1, 2]; track item) {
     <div
-      class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-(--layout-detail) rounded-2xl border bg-card p-(--layout-panel)"
+      class="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-(--layout-detail) rounded-md border bg-card p-(--layout-panel)"
     >
-      <app-shimmer class="size-18 rounded-lg" />
+      <app-shimmer class="size-18 rounded-md" />
       <div class="space-y-2">
         <app-shimmer class="h-5 w-1/2" />
         <app-shimmer class="h-4 w-2/3" />

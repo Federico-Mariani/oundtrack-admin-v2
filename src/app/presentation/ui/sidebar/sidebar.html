@@ -1,7 +1,7 @@
 <div
   hlmSidebarWrapper
   sidebarWidth="clamp(15rem, 19vw, 18rem)"
-  sidebarWidthIcon="3.5rem"
+  sidebarWidthIcon="calc(var(--layout-bar) - 1rem)"
   class="h-dvh min-h-0 overflow-hidden has-[>hlm-sidebar>[data-slot=sidebar-gap]]:ps-(--layout-gutter)"
 >
   <hlm-sidebar
@@ -13,17 +13,14 @@
     collapsible="icon"
     sidebarContainerClass="motion-reduce:transition-none h-dvh p-0 py-(--layout-gutter) data-[side=left]:left-(--layout-gutter) group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)+--spacing(4))]"
   >
-    <div
-      hlmSidebarHeader
-      class="h-(--layout-bar) shrink-0 justify-center px-(--layout-detail) py-0 group-data-[collapsible=icon]:px-2"
-    >
+    <div hlmSidebarHeader class="h-(--layout-bar) shrink-0 justify-center p-(--layout-panel)">
       <ul hlmSidebarMenu>
         <li hlmSidebarMenuItem>
           <div
-            class="flex min-w-0 items-center gap-3 overflow-hidden px-2 group-data-[collapsible=icon]:justify-center"
+            class="flex min-w-0 items-center gap-3 overflow-hidden group-data-[collapsible=icon]:justify-center"
           >
             <img
-              class="size-10 shrink-0 rounded-lg object-contain"
+              class="size-(--brand-size) shrink-0 rounded-md object-contain"
               src="assets/images/logo.png"
               alt=""
             />
@@ -50,7 +47,7 @@
     <div hlmSidebarFooter class="p-0">
       <button
         type="button"
-        class="group/account w-full rounded-b-2xl p-(--layout-detail) text-start outline-none group-data-[collapsible=icon]:p-2 disabled:opacity-50"
+        class="group/account w-full rounded-b-md p-(--layout-detail) text-start outline-none group-data-[collapsible=icon]:p-2 disabled:opacity-50"
         [align]="isMobile() ? 'center' : 'end'"
         [side]="isMobile() ? 'top' : 'right'"
         [hlmDropdownMenuTrigger]="menu"
@@ -59,7 +56,7 @@
         [attr.title]="t('sidebar.menu.account')"
       >
         <span
-          class="flex min-h-14 items-center gap-3 rounded-lg px-2 motion-safe:transition-colors group-data-[collapsible=icon]:px-0 group-focus-visible/account:ring-2 group-focus-visible/account:ring-sidebar-ring group-aria-expanded/account:bg-sidebar-accent group-data-[collapsible=icon]:justify-center"
+          class="flex min-h-14 items-center gap-3 rounded-md px-2 motion-safe:transition-colors group-data-[collapsible=icon]:px-0 group-focus-visible/account:ring-2 group-focus-visible/account:ring-sidebar-ring group-aria-expanded/account:bg-sidebar-accent group-data-[collapsible=icon]:justify-center"
         >
           @if (user(); as operator) {
             <app-avatar
@@ -84,7 +81,7 @@
       <ng-template #menu>
         <hlm-dropdown-menu
           [sideOffset]="0"
-          class="mb-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl p-2 [--corner-inset:--spacing(2)] md:ms-(--layout-gutter) md:mb-0"
+          class="mb-2 w-64 max-w-[calc(100vw-2rem)] rounded-md p-2 md:ms-(--layout-gutter) md:mb-0"
         >
           <div class="flex items-center gap-3 p-2">
             <app-avatar alt="" [source]="user()?.avatar ?? null" />

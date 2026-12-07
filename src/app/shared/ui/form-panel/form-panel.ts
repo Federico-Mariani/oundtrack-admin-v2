@@ -14,7 +14,7 @@ import {
   template: `
     <section
       hlmCard
-      class="h-full min-w-0 rounded-2xl motion-safe:animate-arrive"
+      class="h-full min-w-0 rounded-md motion-safe:animate-arrive"
       [attr.aria-labelledby]="id"
     >
       <div hlmCardHeader class="gap-1.5">

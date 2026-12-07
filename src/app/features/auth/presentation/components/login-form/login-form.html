@@ -1,5 +1,5 @@
 <hlm-card
-  class="h-full rounded-2xl border border-foreground/15 bg-glass shadow-xl backdrop-blur-xl [--card-spacing:var(--layout-dialog)]"
+  class="h-full rounded-md border border-foreground/15 bg-glass shadow-xl backdrop-blur-xl [--card-spacing:var(--layout-dialog)]"
   *transloco="let translator; prefix: i18nScope"
 >
   <hlm-card-header>
@@ -12,7 +12,7 @@
     @if (accessError(); as code) {
       <p
         role="alert"
-        class="mb-(--layout-detail) rounded-lg border border-destructive/25 bg-destructive/5 p-(--layout-detail) text-sm text-destructive"
+        class="mb-(--layout-detail) rounded-md border border-destructive/25 bg-destructive/5 p-(--layout-detail) text-sm text-destructive"
       >
         {{ translator('errors.login.' + code) }}
       </p>

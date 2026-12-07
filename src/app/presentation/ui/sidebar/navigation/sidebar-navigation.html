@@ -16,10 +16,7 @@
         </div>
       }
       <div hlmSidebarGroupContent>
-        <ul
-          hlmSidebarMenu
-          class="enter-sequence gap-1.5 group-data-[collapsible=icon]:items-center"
-        >
+        <ul hlmSidebarMenu class="gap-1.5 group-data-[collapsible=icon]:items-center">
           @for (item of group.items; track item.id) {
             <li hlmSidebarMenuItem class="group-data-[collapsible=icon]:w-10">
               @if (item.children?.length) {

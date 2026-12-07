@@ -7,7 +7,7 @@
     class="flex min-w-0 max-w-full items-center gap-(--layout-detail) [--identity-size:calc(var(--name-height)+--spacing(11))] [--name-height:--spacing(9)] sm:[--name-height:--spacing(11)]"
   >
     @if (loading()) {
-      <app-shimmer class="size-(--identity-size) shrink-0 rounded-xl" />
+      <app-shimmer class="size-(--identity-size) shrink-0 rounded-md" />
       <div class="min-w-0 space-y-1">
         <h1 class="sr-only">{{ t('detail') }}</h1>
         <app-shimmer class="h-4 w-24" /><app-shimmer

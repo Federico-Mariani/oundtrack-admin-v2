@@ -1,7 +1,7 @@
 <div *transloco="let t; prefix: 'consumables.icon'" class="space-y-6">
   <div class="grid min-w-0 items-start gap-5 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
     <div
-      class="rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
+      class="rounded-md border bg-card p-(--layout-panel) shadow-sm"
       [class.md:col-span-2]="!item().iconKey"
     >
       <app-image-upload-field
@@ -11,7 +11,7 @@
       />
     </div>
     @if (item().iconKey; as key) {
-      <div class="min-w-0 space-y-2 rounded-2xl border bg-card p-(--layout-panel) shadow-sm">
+      <div class="min-w-0 space-y-2 rounded-md border bg-card p-(--layout-panel) shadow-sm">
         <p class="text-sm font-medium">{{ t('current') }}</p>
         <p class="break-all font-mono text-xs text-muted-foreground">{{ key }}</p>
       </div>

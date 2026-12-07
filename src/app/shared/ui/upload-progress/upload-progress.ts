@@ -9,7 +9,7 @@ import { HlmProgress, HlmProgressIndicator } from '@spartan-ng/helm/progress';
     <div class="flex items-center justify-between gap-4 text-sm">
       <span role="status" class="font-medium">{{ label() }}</span>
       @if (value() !== null) {
-        <span class="tabular-nums text-muted-foreground">{{ value() }}%</span>
+        <span data-live-value class="tabular-nums text-muted-foreground">{{ value() }}%</span>
       }
     </div>
     <hlm-progress class="h-2" [value]="value()" [attr.aria-label]="label()"

@@ -50,7 +50,7 @@ import { classes } from '@spartan-ng/helm/utils';
 
       @for (i of _slider.thumbIndexes(); track i) {
         <span
-          class="absolute block size-3.5 shrink-0 cursor-grab select-none rounded-sm border border-primary bg-primary shadow-sm ring-2 ring-popover after:absolute data-horizontal:after:-inset-x-1.5 data-horizontal:after:-inset-y-3 data-vertical:after:-inset-x-3 data-vertical:after:-inset-y-1.5 hover:ring-4 hover:ring-ember/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring active:cursor-grabbing motion-safe:transition-shadow"
+          class="absolute block size-3.5 shrink-0 cursor-grab select-none rounded-xs border border-primary bg-primary shadow-sm ring-2 ring-popover after:absolute data-horizontal:after:-inset-x-1.5 data-horizontal:after:-inset-y-3 data-vertical:after:-inset-x-3 data-vertical:after:-inset-y-1.5 hover:ring-4 hover:ring-ember/25 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring active:cursor-grabbing motion-safe:transition-shadow"
           brnSliderThumb
           [class]="positionTransition()"
           [attr.aria-valuetext]="valueText()"

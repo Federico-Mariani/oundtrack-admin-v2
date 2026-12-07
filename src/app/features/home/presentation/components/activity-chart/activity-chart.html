@@ -1,6 +1,6 @@
 <section
   *transloco="let t; prefix: 'home.overview.metrics'"
-  class="row-span-4 grid min-w-0 grid-rows-subgrid rounded-2xl bg-glass p-(--layout-panel) backdrop-blur-xl"
+  class="row-span-4 grid min-w-0 grid-rows-subgrid rounded-md bg-glass p-(--layout-panel) backdrop-blur-xl"
 >
   <app-panel-heading
     [icon]="isRegistrations() ? 'lucideUsers' : 'lucideGamepad2'"
@@ -113,15 +113,15 @@
     </div>
   } @else {
     <p
-      class="grid min-h-32 place-items-center rounded-lg border border-dashed border-border px-(--layout-detail) text-center text-sm text-muted-foreground"
+      class="grid min-h-32 place-items-center rounded-md border border-dashed border-border px-(--layout-detail) text-center text-sm text-muted-foreground"
     >
       {{ t(metric() + '.empty') }}
     </p>
   }
 
-  <details class="min-w-0 self-start rounded-lg bg-tile">
+  <details class="min-w-0 self-start rounded-md bg-tile">
     <summary
-      class="cursor-pointer rounded-lg px-(--layout-detail) py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring"
+      class="cursor-pointer rounded-md px-(--layout-detail) py-2.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring"
     >
       {{ t('table') }}
     </summary>

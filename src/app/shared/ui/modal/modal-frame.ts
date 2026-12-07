@@ -69,7 +69,7 @@ import { IconButton } from '../icon-button/icon-button';
     </div>
     <div
       data-slot="modal-body"
-      class="min-h-24 min-w-0 [&_form]:enter-sequence"
+      class="min-h-24 min-w-0"
       [class]="
         fullBleed()
           ? 'shrink-0'

@@ -1,6 +1,6 @@
 <section
   *transloco="let t; prefix: 'home.overview.infrastructure'"
-  class="grid min-w-0 gap-(--layout-detail) rounded-2xl bg-glass p-(--layout-panel) backdrop-blur-xl"
+  class="grid min-w-0 gap-(--layout-detail) rounded-md bg-glass p-(--layout-panel) backdrop-blur-xl"
   aria-labelledby="infrastructure-heading"
   [attr.aria-busy]="pending()"
 >
@@ -13,7 +13,7 @@
   @if (failed()) {
     <p
       role="status"
-      class="rounded-xl border border-warning/25 bg-warning/10 p-(--layout-panel) text-sm"
+      class="rounded-md border border-warning/25 bg-warning/10 p-(--layout-panel) text-sm"
     >
       {{ t('failed') }}
     </p>
@@ -24,7 +24,7 @@
       </p>
     }
     @if (data.status === status.Available || data.status === status.Partial) {
-      <div class="enter-sequence grid min-w-0 gap-(--layout-detail)">
+      <div class="grid min-w-0 gap-(--layout-detail)">
         @for (card of cards; track card.key) {
           <article
             class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5"

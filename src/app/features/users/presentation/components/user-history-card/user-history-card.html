@@ -1,11 +1,11 @@
 <div
-  class="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-xl border bg-background/70 p-(--layout-detail) text-sm shadow-sm"
+  class="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-md border bg-background/70 p-(--layout-detail) text-sm shadow-sm"
 >
   <div
     class="grid min-w-0 flex-1 basis-full grid-cols-[auto_minmax(0,1fr)] items-start gap-3 sm:min-w-40 sm:basis-0"
   >
     <span
-      class="flex size-9 shrink-0 items-center justify-center rounded-lg border"
+      class="flex size-9 shrink-0 items-center justify-center rounded-md border"
       [class]="colors()"
     >
       <ng-icon [name]="icon()" class="text-lg" aria-hidden="true" />
@@ -15,7 +15,7 @@
         <p class="font-semibold wrap-anywhere">{{ title() }}</p>
         @if (status(); as label) {
           <span
-            class="inline-flex max-w-full items-center gap-1.5 rounded-sm border px-2 py-0.5 text-xs font-medium"
+            class="inline-flex min-h-7 max-w-full items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium"
             [class]="colors()"
           >
             <span class="size-1.5 shrink-0 rounded-xs bg-current" aria-hidden="true"></span>

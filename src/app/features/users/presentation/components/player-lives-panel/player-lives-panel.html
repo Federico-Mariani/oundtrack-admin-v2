@@ -1,6 +1,6 @@
 <section
   *transloco="let t; prefix: 'usersSupport.support.profile'"
-  class="h-full min-w-0 space-y-(--layout-panel) rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
+  class="h-full min-w-0 space-y-(--layout-panel) rounded-md border bg-card p-(--layout-panel) shadow-sm"
 >
   <app-panel-heading
     icon="lucideHeartPulse"
@@ -9,10 +9,10 @@
   />
   @if (lives(); as snapshot) {
     <div
-      class="flex items-center gap-4 rounded-lg border border-info/20 bg-info/8 p-(--layout-detail)"
+      class="flex items-center gap-4 rounded-md border border-info/20 bg-info/8 p-(--layout-detail)"
     >
       <span
-        class="flex size-10 shrink-0 items-center justify-center rounded-sm bg-info/10 text-info"
+        class="flex size-10 shrink-0 items-center justify-center rounded-md bg-info/10 text-info"
       >
         <ng-icon name="lucideHeart" class="text-xl" aria-hidden="true" />
       </span>
@@ -48,7 +48,7 @@
       </div>
     </dl>
   } @else {
-    <p class="rounded-lg border border-dashed p-(--layout-detail) text-sm text-muted-foreground">
+    <p class="rounded-md border border-dashed p-(--layout-detail) text-sm text-muted-foreground">
       {{ t('livesUnavailable') }}
     </p>
   }

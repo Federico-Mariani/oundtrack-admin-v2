@@ -1,8 +1,9 @@
 <div class="flex flex-wrap gap-1.5 whitespace-normal">
   @for (genre of genres(); track $index) {
-    <span class="rounded-sm bg-tile px-2 py-1 text-xs leading-4 text-muted-foreground">{{
-      genre
-    }}</span>
+    <span
+      class="inline-flex min-h-7 items-center rounded-md bg-tile px-2 py-1 text-xs leading-4 text-muted-foreground"
+      >{{ genre }}</span
+    >
   } @empty {
     <span class="text-muted-foreground">—</span>
   }

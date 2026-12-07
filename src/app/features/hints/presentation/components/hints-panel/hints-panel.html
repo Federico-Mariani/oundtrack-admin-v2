@@ -30,7 +30,7 @@
   @if (error()) {
     <div
       role="alert"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-destructive/10 p-4 text-sm"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-md bg-destructive/10 p-4 text-sm"
     >
       <p>{{ t('loadError') }}</p>
       <app-button variant="outline" [text]="t('retry')" [disabled]="loading()" (click)="reload()" />
@@ -42,7 +42,7 @@
       <app-hints-list-skeleton />
     </div>
   } @else {
-    <div class="enter-sequence grid min-w-0 gap-(--layout-detail) @2xl:grid-cols-2">
+    <div class="grid min-w-0 gap-(--layout-detail) @2xl:grid-cols-2">
       @for (hint of hints(); track hint.id) {
         <app-hint-card
           [hint]="hint"
@@ -53,7 +53,7 @@
       } @empty {
         @if (loaded()) {
           <p
-            class="rounded-xl border border-dashed px-(--layout-panel) py-8 text-center text-sm text-muted-foreground @2xl:col-span-2"
+            class="rounded-md border border-dashed px-(--layout-panel) py-8 text-center text-sm text-muted-foreground @2xl:col-span-2"
           >
             {{ t('empty') }}
           </p>

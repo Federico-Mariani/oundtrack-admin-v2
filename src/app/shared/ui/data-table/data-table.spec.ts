@@ -242,7 +242,7 @@ describe('DataTable interactions', () => {
   it('places controls outside the bordered table and preserves sibling column widths', async () => {
     const surface = element.querySelector('table')!.parentElement!.parentElement!;
     expect(surface.classList.contains('border')).toBe(true);
-    expect(surface.classList.contains('rounded-2xl')).toBe(true);
+    expect(surface.classList.contains('rounded-md')).toBe(true);
     expect(surface.querySelector('app-data-table-toolbar')).toBeNull();
     expect(surface.querySelector('app-data-table-pagination')).toBeNull();
     expect(element.querySelector('app-data-table-controls app-data-table-pagination')).toBeNull();

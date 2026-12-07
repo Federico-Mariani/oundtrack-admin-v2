@@ -15,7 +15,7 @@ import type { RequestError } from '@shared/state/request/request-error';
       @if (request().isError()) {
         <div
           role="alert"
-          class="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4"
+          class="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-card p-4"
         >
           <p class="text-sm text-destructive">{{ message() || t('loadFailed') }}</p>
           <app-button variant="outline" size="sm" [text]="t('retry')" (click)="retry.emit()" />
@@ -23,7 +23,7 @@ import type { RequestError } from '@shared/state/request/request-error';
       } @else if (request().isLoading() && !hasContent()) {
         <div
           role="status"
-          class="animate-placeholder space-y-3 rounded-xl border bg-card p-(--layout-panel)"
+          class="animate-placeholder space-y-3 rounded-md border bg-card p-(--layout-panel)"
         >
           <span class="sr-only">{{ t('loading') }}</span>
           <app-shimmer class="block h-5 w-36 rounded-md" />

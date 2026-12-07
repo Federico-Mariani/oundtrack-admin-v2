@@ -1,6 +1,6 @@
 <div
   hlmAttachment
-  class="w-full flex-nowrap rounded-xl shadow-none"
+  class="w-full flex-nowrap rounded-md shadow-none"
   [class]="
     preview()
       ? 'min-h-41 flex-col gap-(--layout-panel) border-2 border-solid! p-(--layout-panel)! text-center @sm/file:flex-row @sm/file:text-start'
@@ -11,7 +11,7 @@
   <div
     hlmAttachmentMedia
     [class]="
-      preview() ? 'size-24 rounded-lg bg-transparent @sm/file:size-28' : 'size-10 rounded-md'
+      preview() ? 'size-24 rounded-md bg-transparent @sm/file:size-28' : 'size-10 rounded-md'
     "
   >
     @if (preview(); as image) {

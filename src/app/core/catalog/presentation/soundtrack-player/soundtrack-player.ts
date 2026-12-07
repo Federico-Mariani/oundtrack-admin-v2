@@ -1,3 +1,4 @@
+import { AudioCardLayout } from '@shared/ui/audio-card/audio-card-layout';
 import { AudioCardSkeleton } from '@shared/ui/media-detail-skeleton/audio-card-skeleton';
 import { provideTranslocoScope, TranslocoDirective } from '@jsverse/transloco';
 import { catalogAudioTranslationsLoader } from '../../i18n/catalog-audio-translations.loader';
@@ -17,6 +18,7 @@ import {
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   lucideCloudUpload,
+  lucideEllipsis,
   lucideInfo,
   lucideLanguages,
   lucideListPlus,
@@ -37,10 +39,19 @@ import type { SoundtrackTrackModel } from '@shared/types/catalog/soundtrack-trac
   selector: 'app-soundtrack-player',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: '@container/player block min-w-0' },
-  imports: [AudioCardSkeleton, TranslocoDirective, NgIcon, HlmButton, IconButton, HlmSlider],
+  imports: [
+    AudioCardLayout,
+    AudioCardSkeleton,
+    TranslocoDirective,
+    NgIcon,
+    HlmButton,
+    IconButton,
+    HlmSlider,
+  ],
   providers: [
     provideTranslocoScope({ scope: 'catalogAudio', loader: catalogAudioTranslationsLoader }),
     provideIcons({
+      lucideEllipsis,
       lucidePlay,
       lucidePause,
       lucideInfo,
@@ -73,6 +84,10 @@ export class SoundtrackPlayer {
   protected readonly currentTime = signal([0]);
   protected readonly duration = signal(0);
   protected readonly muted = signal(false);
+  protected readonly showActions = signal(false);
+  protected readonly actionsId = computed(
+    () => 'track-actions-' + this.soundtrackId() + '-' + this.track().id,
+  );
   protected readonly showInfo = signal(false);
   protected readonly infoId = computed(
     () => 'track-info-' + this.soundtrackId() + '-' + this.track().id,
@@ -92,6 +107,11 @@ export class SoundtrackPlayer {
       this.audio()?.nativeElement.pause();
     });
   }
+  protected toggleActions(): void {
+    this.showActions.update((open) => !open);
+    if (!this.showActions()) this.showInfo.set(false);
+  }
+
   protected async togglePlayback(): Promise<void> {
     const audio = this.audio()?.nativeElement;
     if (!audio || this.playPending()) {

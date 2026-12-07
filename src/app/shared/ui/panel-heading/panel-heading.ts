@@ -16,7 +16,7 @@ import { NgIcon } from '@ng-icons/core';
     <header class="flex flex-wrap items-center justify-between gap-(--layout-detail)">
       <div class="flex min-w-0 items-start gap-3">
         <span
-          class="flex size-9 shrink-0 items-center justify-center rounded-lg"
+          class="flex size-9 shrink-0 items-center justify-center rounded-md"
           [class]="
             accent() === 'warning' ? 'bg-warning/10 text-warning' : 'bg-tile text-foreground'
           "

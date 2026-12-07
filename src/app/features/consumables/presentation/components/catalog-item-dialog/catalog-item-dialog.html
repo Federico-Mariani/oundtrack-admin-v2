@@ -63,7 +63,7 @@
   } @else {
     @if (item(); as current) {
       <div
-        class="mb-6 flex min-w-0 items-center gap-4 rounded-2xl border bg-card p-(--layout-panel) shadow-sm"
+        class="mb-6 flex min-w-0 items-center gap-4 rounded-md border bg-card p-(--layout-panel) shadow-sm"
       >
         <app-consumable-artwork [src]="current.iconUrl" [prominent]="true" />
         <div class="min-w-0 space-y-1">
@@ -124,7 +124,7 @@
       } @else {
         <div class="grid gap-3">
           <p
-            class="rounded-2xl border border-destructive/25 bg-destructive/5 p-(--layout-panel) text-sm leading-relaxed"
+            class="rounded-md border border-destructive/25 bg-destructive/5 p-(--layout-panel) text-sm leading-relaxed"
           >
             {{ t('archiveWarning') }}
           </p>

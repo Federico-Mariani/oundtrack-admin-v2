@@ -20,7 +20,7 @@ import { lucideUpload } from '@ng-icons/lucide';
   host: { class: '@container/file block min-w-0 motion-safe:animate-arrive' },
   template: `
     <div
-      class="rounded-xl border-2 border-dashed border-input bg-control motion-safe:transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
+      class="rounded-md border-2 border-dashed border-input bg-control motion-safe:transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
       [class.border-ember]="dragDepth() > 0 && !disabled()"
       [class.bg-ember/10]="dragDepth() > 0 && !disabled()"
       [class.border-destructive]="invalid()"
@@ -52,7 +52,7 @@ import { lucideUpload } from '@ng-icons/lucide';
         (click)="browse()"
       >
         @if (preview(); as image) {
-          <span class="size-24 shrink-0 overflow-hidden rounded-lg @sm/file:size-28">
+          <span class="size-24 shrink-0 overflow-hidden rounded-md @sm/file:size-28">
             <ng-container [ngTemplateOutlet]="image" />
           </span>
         } @else {
