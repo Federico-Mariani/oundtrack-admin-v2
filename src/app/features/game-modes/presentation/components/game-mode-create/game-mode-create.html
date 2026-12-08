@@ -23,6 +23,7 @@
         [(draft)]="content"
         [disabled]="pending()"
         [submitted]="submitted()"
+        [submitAttempt]="submitAttempt()"
       />
       <app-form-section data-reveal-item [title]="t('settings.title')">
         <div class="grid min-w-0 gap-(--layout-detail) sm:grid-cols-2">
@@ -48,11 +49,11 @@
         {{ t(ambiguous() ? 'create.uncertain' : 'create.failed') }}
       </p>
     }
-    <div class="grid gap-(--layout-gap) sm:grid-cols-2">
+    <div class="grid min-w-0 grid-cols-2 gap-(--layout-gap)">
       <app-button
         data-reveal-item
         variant="outline"
-        buttonClass="h-11"
+        buttonClass="min-h-11 px-2 whitespace-normal sm:px-4"
         [text]="t('actions.cancel')"
         [disabled]="pending()"
         (click)="ref.close()"
@@ -60,7 +61,8 @@
       <app-button
         data-reveal-item
         type="submit"
-        buttonClass="h-11"
+        variant="default"
+        buttonClass="min-h-11 px-2 whitespace-normal sm:px-4"
         [text]="t('create.action')"
         [loading]="pending()"
         [disabled]="pending() || ambiguous() || images.checking() || images.invalid()"

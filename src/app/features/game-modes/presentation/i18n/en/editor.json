@@ -70,6 +70,10 @@
     "title": "Localized content",
     "name": "Name",
     "description": "Description (optional)",
+    "selector": {
+      "label": "Content language",
+      "invalid": "Contains errors"
+    },
     "languages": {
       "it-IT": "Italian",
       "en-EN": "English"

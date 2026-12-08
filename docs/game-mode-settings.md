@@ -1,12 +1,15 @@
 # Game mode settings
 
 In the Admin sidebar, open **Game settings → Game modes**. Choose **Create mode** to
-enter game rules and localized information. Italian and English each have their own name,
-optional description, and optional image. Supply a name for at least one language and for
-every language with a selected image or a description. Images may be PNG, JPEG, or WebP
+enter game rules and localized information. Choose **Italian** or **English** to edit one
+language at a time. Switching languages keeps both drafts and their selected images until you
+save. Each language has its own name, optional description, and optional image. Supply a
+name for at least one language and for any language with a selected image or a description.
+Images may be PNG, JPEG, or WebP
 and must not exceed 10 MiB. The editor previews the image before saving.
 
 To edit a mode, choose it from the picker and change its rules or localized information.
+If another language has an invalid field, submitting opens that language and focuses the field.
 An unchanged language and its image are retained. **Remove saved image** stages removal
 for only the selected language; undo the removal before saving if needed. Uploads
 finish before one versioned update applies the content and rules together. A failed

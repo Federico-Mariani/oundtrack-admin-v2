@@ -58,7 +58,8 @@ export class GameModeCreate implements ModalContent<undefined, GameMode> {
   private readonly draft = signal(createGameModeDraft());
   protected readonly content = signal(createGameModeContentDraft());
   protected readonly images = inject(GameModeContentImages);
-  protected readonly submitted = signal(false);
+  protected readonly submitAttempt = signal(0);
+  protected readonly submitted = computed(() => this.submitAttempt() > 0);
   private readonly assessment = computed(() => assessGameMode(this.draft()));
   protected readonly fields = form(this.draft);
   protected readonly settingKeys = GAME_MODE_EDITABLE_FIELDS;
@@ -94,7 +95,7 @@ export class GameModeCreate implements ModalContent<undefined, GameMode> {
     event.preventDefault();
     if (this.pending() || this.ambiguous() || this.images.checking() || this.images.invalid())
       return;
-    this.submitted.set(true);
+    this.submitAttempt.update((attempt) => attempt + 1);
     const command = assessCreateMode(this.draft(), this.content(), this.images.keys());
     if (command) this.modes.actions.create(command);
   }

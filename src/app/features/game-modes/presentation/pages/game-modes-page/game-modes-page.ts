@@ -98,6 +98,7 @@ export class GameModesPage implements OnInit {
   private readonly notifications = inject(NotificationService);
   private readonly draft = signal(createGameModeDraft());
   protected readonly submitted = signal(false);
+  protected readonly submitAttempt = signal(0);
   protected readonly content = signal(createGameModeContentDraft());
   protected readonly images = inject(GameModeContentImages);
   protected readonly contentOverlap = signal<ReadonlyArray<string>>([]);
@@ -118,6 +119,9 @@ export class GameModesPage implements OnInit {
       this.modes.requests.read.isLoading() ||
       this.modes.requests.save.isLoading() ||
       this.createOpen(),
+  );
+  protected readonly createDisabled = computed(
+    () => this.busy() || this.confirmation() || !this.modes.data.snapshot(),
   );
   protected readonly conflict = computed(
     () => this.modes.requests.save.error()?.code === RequestErrorCode.Conflict,
@@ -205,7 +209,7 @@ export class GameModesPage implements OnInit {
   }
 
   protected openCreate(): void {
-    if (this.busy() || this.confirmation()) return;
+    if (this.createDisabled()) return;
     this.modes.actions.clearCreate();
     if (this.modes.requests.save.isSuccess()) this.modes.actions.clearSaveError();
     this.createOpen.set(true);
@@ -261,6 +265,7 @@ export class GameModesPage implements OnInit {
     )
       return;
     this.submitted.set(true);
+    this.submitAttempt.update((attempt) => attempt + 1);
     const mode = this.active();
     const settings = this.assessment().settings;
     const localized = assessGameModeContent(this.content(), this.images.keys(), mode?.info ?? []);

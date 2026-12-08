@@ -1,60 +1,67 @@
 <ng-container *transloco="let t; prefix: 'gameModes.editor.content'">
-  @if (submitted() && assessment().needsLocale) {
-    <p
-      role="alert"
-      class="rounded-md border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm"
-    >
-      {{ t('validation.locale') }}
-    </p>
-  }
-  @for (language of languages; track language) {
-    @let image = existingImage(language);
-    @let selection = images.byLanguage[language];
-    @let removed = draft()[language].clearImage;
-    <app-form-section [title]="t('languages.' + language)">
-      <app-text-input
-        [comfortable]="true"
-        [formField]="fields[language].name"
-        [label]="t('name')"
-        [messages]="messages(language, 'name')"
-      />
-      <app-textarea
-        [formField]="fields[language].description"
-        [label]="t('description')"
-        [messages]="messages(language, 'description')"
-      />
-      <app-image-upload-field
-        translationPrefix="gameModes.editor.content"
-        [existingImage]="removed ? null : image"
-        [selection]="selection"
-        [disabled]="disabled()"
-        [required]="false"
-      />
-      @if (selection.invalid() || selection.multiple()) {
-        <div>
-          <app-button
-            type="button"
-            variant="outline"
-            [disabled]="disabled()"
-            [text]="t('image.discardInvalid')"
-            (click)="selection.remove()"
+  <app-tabs
+    [value]="activeLanguage()"
+    [label]="t('selector.label')"
+    [separatePanels]="true"
+    (valueChange)="selectLanguage($event)"
+  >
+    @for (language of languages; track language) {
+      <ng-template
+        [appTabContent]="language"
+        [label]="t('languages.' + language)"
+        [statusLabel]="hasLanguageError(language) ? t('selector.invalid') : ''"
+      >
+        @let image = existingImage(language);
+        @let selection = images.byLanguage[language];
+        @let removed = draft()[language].clearImage;
+        <app-form-section [title]="t('languages.' + language)">
+          <app-text-input
+            [comfortable]="true"
+            [formField]="fields[language].name"
+            [label]="t('name')"
+            [messages]="messages(language, 'name')"
           />
-        </div>
-      }
-      @if (image && !selection.fileKey()) {
-        <div class="grid justify-items-start gap-(--layout-gap)">
-          @if (removed) {
-            <p role="status" class="text-sm text-muted-foreground">{{ t('image.clearPending') }}</p>
+          <app-textarea
+            [formField]="fields[language].description"
+            [label]="t('description')"
+            [messages]="messages(language, 'description')"
+          />
+          <app-image-upload-field
+            translationPrefix="gameModes.editor.content"
+            [existingImage]="removed ? null : image"
+            [selection]="selection"
+            [disabled]="disabled()"
+            [required]="false"
+          />
+          @if (selection.invalid() || selection.multiple()) {
+            <div>
+              <app-button
+                type="button"
+                variant="outline"
+                [disabled]="disabled()"
+                [text]="t('image.discardInvalid')"
+                (click)="selection.remove()"
+              />
+            </div>
           }
-          <app-button
-            type="button"
-            variant="outline"
-            [disabled]="disabled()"
-            [text]="t(removed ? 'image.undoClear' : 'image.clear')"
-            (click)="toggleRemoval(language)"
-          />
-        </div>
-      }
-    </app-form-section>
-  }
+          @if (image && !selection.fileKey()) {
+            <div class="grid justify-items-start gap-(--layout-gap)">
+              @if (removed) {
+                <p role="status" class="text-sm text-muted-foreground">
+                  {{ t('image.clearPending') }}
+                </p>
+              }
+              <app-button
+                type="button"
+                variant="outline"
+                [disabled]="disabled()"
+                [text]="t(removed ? 'image.undoClear' : 'image.clear')"
+                (click)="toggleRemoval(language)"
+              />
+            </div>
+          }
+        </app-form-section>
+      </ng-template>
+    }
+  </app-tabs>
 </ng-container>

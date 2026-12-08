@@ -70,6 +70,10 @@
     "title": "Contenuti localizzati",
     "name": "Nome",
     "description": "Descrizione (facoltativa)",
+    "selector": {
+      "label": "Lingua dei contenuti",
+      "invalid": "Contiene errori"
+    },
     "languages": {
       "it-IT": "Italiano",
       "en-EN": "Inglese"
