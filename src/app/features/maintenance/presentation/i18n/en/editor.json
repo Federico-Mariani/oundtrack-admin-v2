@@ -1,0 +1,72 @@
+{
+  "title": "Maintenance",
+  "description": "Schedule the app to close without interrupting people who are playing.",
+  "state": {
+    "open": { "title": "App available", "description": "Players can start and continue games." },
+    "draining": {
+      "title": "Waiting for ongoing games",
+      "description": "New games are blocked. Players already in a game can finish as normal. The app closes only afterward."
+    },
+    "closed": {
+      "title": "Maintenance active",
+      "description": "The player app is blocked. The Admin dashboard remains available."
+    },
+    "updated": "Last changed: {{date}}"
+  },
+  "drain": {
+    "games": "Solo games",
+    "matches": "Online matches",
+    "observed": "Counts refresh automatically. The server verifies that no games remain before closing the app.",
+    "unavailable": "Counts are unavailable. Do not rely on an earlier count to decide whether to intervene; the server will only close the app after a successful check."
+  },
+  "impact": {
+    "title": "How it works",
+    "description": "New games are blocked first. Once ongoing games have finished, the app shows the maintenance screen.",
+    "rules": "You do not need to close the app to change scoring or XP. Published rules apply to new games only."
+  },
+  "actions": {
+    "reload": "Reload status",
+    "schedule": "Start maintenance",
+    "cancel": "Cancel shutdown",
+    "dismiss": "Go back",
+    "reopen": "Reopen the app"
+  },
+  "feedback": {
+    "loading": "Checking maintenance status.",
+    "readFailed": "Could not check the current status. Reload it before making a change.",
+    "conflict": "The status changed while you were working. Reload it before trying again.",
+    "updateFailed": "Could not confirm the change. Reload the status to verify it.",
+    "changedWhileConfirming": "The status changed while you were confirming. Check the current status before continuing.",
+    "published": {
+      "open": "The app is available and players can start new games.",
+      "draining": "Shutdown scheduled. Ongoing games can finish.",
+      "closed": "No games are in progress. Maintenance is active."
+    }
+  },
+  "confirm": {
+    "schedule": {
+      "title": "Start maintenance?",
+      "description": "Maintenance starts without interrupting active games.",
+      "immediately": {
+        "title": "Immediately after confirmation",
+        "description": "Players cannot start new games. Those already playing can continue."
+      },
+      "afterGames": {
+        "title": "When ongoing games end",
+        "description": "The player app shows the maintenance screen."
+      },
+      "adminAvailable": "The Admin dashboard remains available.",
+      "action": "Start maintenance"
+    },
+    "cancel": {
+      "title": "Cancel the shutdown?",
+      "description": "The app will stay open and players will be able to start new games again. Ongoing games are unaffected.",
+      "action": "Cancel shutdown"
+    },
+    "reopen": {
+      "title": "Reopen Oundtrack?",
+      "description": "Players can return to the app and start new games.",
+      "action": "Reopen the app"
+    }
+  }
+}

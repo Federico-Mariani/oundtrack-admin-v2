@@ -1,3 +1,5 @@
+import { type CatalogPosterOwnerType, loadCatalogPostersModal } from '@features/catalog-posters';
+import { ModalSize } from '@shared/ui/modal/modal-options';
 import { catalogAudioTranslationsLoader } from '../i18n/catalog-audio-translations.loader';
 import { loadOwnerCategoriesModal } from '@features/game-categories';
 import { TabContent } from '@shared/ui/tabs/tab-content';
@@ -86,11 +88,13 @@ export class CatalogDetail {
   }
   readonly detail = input<CatalogDetailViewModel | null>(null);
   readonly owner = input.required<SoundtrackOwner>();
+  readonly posterOwnerType = input.required<CatalogPosterOwnerType>();
   readonly translationScope = input.required<string>();
   readonly loading = input(false);
   readonly error = input<RequestError | null>(null);
   readonly selectedLocale = model<SupportedLocale | null>(null);
   readonly refresh = output();
+  readonly posterChanged = output();
   readonly createTranslation = output<ReadonlyArray<SupportedLocale>>();
   private readonly clipboard = inject(Clipboard);
   private readonly notifications = inject(NotificationService);
@@ -154,6 +158,52 @@ export class CatalogDetail {
       }
     });
   }
+  private postersRef?: BrnDialogRef<boolean>;
+  private openingPosters = false;
+
+  protected async managePoster(): Promise<void> {
+    const info = this.info();
+    const locale = this.locale();
+    if (!info || this.loading() || this.postersRef || this.openingPosters) return;
+
+    const owner = this.owner();
+    const languageLabel =
+      this.languageItems().find((item) => item.value === locale)?.label ?? locale;
+    this.playingAudio?.pause();
+    this.openingPosters = true;
+
+    try {
+      const editor = await loadCatalogPostersModal();
+      if (this.destroyRef.destroyed) return;
+      this.postersRef = this.modals.open(
+        editor,
+        {
+          title: info.title,
+          languageLabel,
+          target: {
+            id: owner.id,
+            type: this.posterOwnerType(),
+            locale,
+          },
+        },
+        { viewContainerRef: this.viewContainerRef, size: ModalSize.Detail, disableClose: true },
+      );
+      this.postersRef.closed$.subscribe((changed) => {
+        this.postersRef = undefined;
+        if (changed) {
+          this.posterChanged.emit();
+          this.reload();
+        }
+      });
+    } catch {
+      this.notifications.error(
+        this.transloco.translate(this.translationScope() + '.detail.failed'),
+      );
+    } finally {
+      this.openingPosters = false;
+    }
+  }
+
   private categoriesRef?: BrnDialogRef<boolean>;
   private openingCategories = false;
   protected async manageCategories(): Promise<void> {

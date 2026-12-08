@@ -1,3 +1,6 @@
+import { GAME_MODES_NAVIGATION } from '@features/game-modes';
+import { MAINTENANCE_NAVIGATION } from '@features/maintenance';
+import { GAMEPLAY_RULES_NAVIGATION } from '@features/gameplay-rules';
 import { CONSUMABLES_NAVIGATION } from '@features/consumables';
 import { USERS_NAVIGATION } from '@features/users';
 import { AVATARS_NAVIGATION } from '@features/avatars';
@@ -50,6 +53,30 @@ export const DEFAULT_SIDEBAR_GROUPS: ReadonlyArray<SidebarGroup> = [
         icon: 'lucidePackage',
         commands: CONSUMABLES_NAVIGATION.root(),
         exact: false,
+      },
+    ],
+  },
+  {
+    id: 'game-settings',
+    labelKey: 'sidebar.menu.gameSettings',
+    items: [
+      {
+        id: 'game-modes',
+        labelKey: 'sidebar.menu.gameModes',
+        icon: 'lucideGamepad2',
+        commands: GAME_MODES_NAVIGATION.root(),
+      },
+      {
+        id: 'gameplay-rules',
+        labelKey: 'sidebar.menu.gameplayRules',
+        icon: 'lucideSlidersHorizontal',
+        commands: GAMEPLAY_RULES_NAVIGATION.root(),
+      },
+      {
+        id: 'maintenance',
+        labelKey: 'sidebar.menu.maintenance',
+        icon: 'lucideWrench',
+        commands: MAINTENANCE_NAVIGATION.root(),
       },
     ],
   },

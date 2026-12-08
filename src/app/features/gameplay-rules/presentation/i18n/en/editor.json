@@ -1,0 +1,112 @@
+{
+  "title": "Scoring and XP",
+  "description": "Balance round scoring and player progression. Published rules apply to new games only.",
+  "revision": {
+    "default": "Default rules",
+    "number": "Version {{number}}",
+    "changed": "Published {{date}}"
+  },
+  "round": {
+    "title": "Round scoring",
+    "description": "Set how much correct answers are worth and reward quick responses.",
+    "base": {
+      "title": "Base points",
+      "description": "Base points for correct answers decrease over time. A custom maximum overrides the limit defined by the game mode.",
+      "override": "Use the same maximum for every mode",
+      "maxPoints": "Maximum base points"
+    },
+    "bonus": {
+      "title": "Speed bonus",
+      "description": "Enter thresholds in ascending order. Only the first threshold that has not been exceeded awards bonus points.",
+      "tier": "Tier {{number}}",
+      "remove": "Remove tier {{number}}",
+      "seconds": "Within (seconds)",
+      "points": "Bonus points",
+      "empty": "Fast answers award no extra bonus points.",
+      "add": "Add a tier"
+    }
+  },
+  "xp": {
+    "title": "Experience",
+    "description": "Set the XP rewards awarded at the end of ranked games.",
+    "rewards": {
+      "title": "Rewards and bonuses",
+      "description": "Accuracy, speed, autonomy and streak XP are calculated per correct answer. Completion and outcome rewards are granted once at the end of the game. Enter 0 to turn off a reward.",
+      "fields": {
+        "completion": "Completion (XP)",
+        "accuracy": "Correct answer (XP)",
+        "speed": "Speed (max XP)",
+        "autonomy": "Autonomy (max XP)",
+        "streakStep": "Streak bonus per answer (XP)",
+        "streakMax": "Maximum streak bonus per answer (XP)",
+        "win": "Win (XP)",
+        "draw": "Draw (XP)"
+      }
+    },
+    "hints": {
+      "title": "Hint weights",
+      "description": "Higher weights reduce the autonomy bonus by more when that hint is used.",
+      "fields": {
+        "year": "Year",
+        "actor": "Actor",
+        "quote": "Quote",
+        "plot": "Plot",
+        "frame": "Frame"
+      }
+    }
+  },
+  "actions": {
+    "reload": "Reload rules",
+    "reset": "Reset draft",
+    "publish": "Publish rules",
+    "cancel": "Cancel",
+    "keepLocal": "Confirm my values"
+  },
+  "feedback": {
+    "loading": "Loading rules.",
+    "readFailed": "Could not read the rules. Select Reload rules to try again.",
+    "reloadFailed": "Could not reload the rules. Your changes are still here.",
+    "draft": "These changes remain a draft until you publish them.",
+    "published": "There are no changes to publish.",
+    "saved": "Rules published for new games.",
+    "conflict": "Another version was published in the meantime. Reload the rules to update the draft without losing your edits.",
+    "publishFailed": "Could not confirm publication. Your draft is still here; you can retry or reload the rules.",
+    "rebased": "Rules refreshed. Your edits are still in the draft.",
+    "overlap": "Overlapping changes: {{count}}. The draft keeps your values. Review and confirm them, or reset the draft before publishing."
+  },
+  "validation": {
+    "amount": "Enter a whole number between 0 and {{reward}}.",
+    "seconds": "Enter a whole number between 0 and {{elapsedSeconds}}.",
+    "maximum": "Enter a whole number between 1 and {{reward}}.",
+    "ordered": "The threshold must be greater than the previous one.",
+    "streak": "The maximum streak bonus cannot be lower than the per-answer bonus.",
+    "tierCount": "You can add up to {{limit}} tiers."
+  },
+  "confirm": {
+    "publish": {
+      "title": "Publish the new rules?",
+      "description": "Points and XP will change for new games. Games already in progress keep their current rules.",
+      "action": "Publish"
+    },
+    "reload": {
+      "title": "Reload the rules?",
+      "description": "If the reload succeeds, the published version will replace any unsaved changes.",
+      "action": "Reload"
+    },
+    "reset": {
+      "title": "Reset the draft?",
+      "description": "Unsaved changes will be replaced by the last loaded version.",
+      "action": "Reset"
+    },
+    "leave": {
+      "title": "Leave without publishing?",
+      "description": "Leaving this page will discard the unpublished changes in your draft.",
+      "action": "Discard and leave"
+    },
+    "keepLocal": {
+      "title": "Keep your values?",
+      "description": "Some of your changes revise values another session already changed. Confirm only after reviewing the draft. Publishing still requires a separate confirmation.",
+      "action": "Confirm my values"
+    }
+  }
+}

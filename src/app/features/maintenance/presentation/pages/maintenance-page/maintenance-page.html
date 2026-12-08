@@ -1,0 +1,132 @@
+<div *transloco="let t; prefix: 'maintenance.editor'" class="grid min-w-0 gap-(--layout-gutter)">
+  @let snapshot = maintenance.data.snapshot();
+  @let readError = maintenance.requests.read.isError();
+  @let pollError = maintenance.requests.poll.isError();
+  <app-page-header icon="lucideWrench" [title]="t('title')" [description]="t('description')">
+    @if (snapshot || readError) {
+      <app-button
+        catalogAction
+        icon="lucideRefreshCw"
+        variant="outline"
+        buttonClass="h-11"
+        [text]="t('actions.reload')"
+        [loading]="maintenance.requests.read.isLoading()"
+        [disabled]="maintenance.requests.update.isLoading()"
+        (click)="maintenance.actions.read()"
+      />
+    }
+  </app-page-header>
+
+  @if (readError || (pollError && snapshot?.phase !== phases.Draining)) {
+    <p
+      role="status"
+      class="rounded-md border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm"
+    >
+      {{ t('feedback.readFailed') }}
+    </p>
+  }
+
+  <div class="grid min-w-0 gap-(--layout-panel)">
+    @if (snapshot) {
+      <section
+        appReveal="panel"
+        class="grid min-w-0 gap-(--layout-panel) rounded-md border bg-glass p-(--layout-panel) shadow-sm"
+      >
+        <div role="status">
+          <app-panel-heading
+            data-reveal-item
+            [icon]="icons[snapshot.phase]"
+            [accent]="snapshot.phase === phases.Open ? 'info' : 'warning'"
+            [title]="t('state.' + snapshot.phase + '.title')"
+            [description]="t('state.' + snapshot.phase + '.description')"
+          />
+        </div>
+        @if (snapshot.phase === phases.Draining) {
+          <div class="grid min-w-0 gap-(--layout-detail)">
+            @if (counts(); as counts) {
+              <dl class="grid min-w-0 grid-cols-2 gap-(--layout-gap)" data-reveal-item>
+                <div class="grid min-w-0 gap-1 rounded-md bg-tile p-(--layout-detail)">
+                  <dt class="text-sm wrap-anywhere text-muted-foreground">
+                    {{ t('drain.games') }}
+                  </dt>
+                  <dd class="text-2xl leading-tight font-medium tabular-nums" data-live-value>
+                    {{ format.integer(counts.games) }}
+                  </dd>
+                </div>
+                <div class="grid min-w-0 gap-1 rounded-md bg-tile p-(--layout-detail)">
+                  <dt class="text-sm wrap-anywhere text-muted-foreground">
+                    {{ t('drain.matches') }}
+                  </dt>
+                  <dd class="text-2xl leading-tight font-medium tabular-nums" data-live-value>
+                    {{ format.integer(counts.matches) }}
+                  </dd>
+                </div>
+              </dl>
+              <p class="text-sm text-muted-foreground">{{ t('drain.observed') }}</p>
+            } @else {
+              <p
+                role="status"
+                class="rounded-md border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm"
+              >
+                {{ t('drain.unavailable') }}
+              </p>
+            }
+          </div>
+        }
+        @if (snapshot.updatedAt; as at) {
+          <p data-reveal-item class="text-sm text-muted-foreground">
+            {{ t('state.updated', { date: date(at) }) }}
+          </p>
+        }
+        @if (conflict()) {
+          <p
+            role="alert"
+            class="rounded-md border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm"
+          >
+            {{ t('feedback.conflict') }}
+          </p>
+        } @else if (maintenance.requests.update.isError()) {
+          <p
+            role="alert"
+            class="rounded-md border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm"
+          >
+            {{ t('feedback.updateFailed') }}
+          </p>
+        }
+        <app-button
+          data-reveal-item
+          buttonClass="h-11"
+          [variant]="snapshot.phase === phases.Draining ? 'outline' : 'default'"
+          [text]="t('actions.' + intents[snapshot.phase])"
+          [disabled]="
+            busy() || conflict() || readError || pollError || maintenance.requests.update.isError()
+          "
+          [loading]="maintenance.requests.update.isLoading()"
+          (click)="changeState()"
+        />
+      </section>
+    } @else if (!readError) {
+      <div
+        role="status"
+        class="grid min-w-0 gap-(--layout-panel) rounded-md border bg-glass p-(--layout-panel)"
+      >
+        <span class="sr-only">{{ t('feedback.loading') }}</span>
+        <app-shimmer class="h-12 rounded-md" />
+        <app-shimmer class="h-11 rounded-md" />
+      </div>
+    }
+
+    <section
+      appReveal="panel"
+      class="grid min-w-0 gap-(--layout-panel) rounded-md border bg-glass p-(--layout-panel) shadow-sm"
+    >
+      <app-panel-heading
+        data-reveal-item
+        icon="lucideWrench"
+        [title]="t('impact.title')"
+        [description]="t('impact.description')"
+      />
+      <p data-reveal-item class="text-sm text-muted-foreground">{{ t('impact.rules') }}</p>
+    </section>
+  </div>
+</div>

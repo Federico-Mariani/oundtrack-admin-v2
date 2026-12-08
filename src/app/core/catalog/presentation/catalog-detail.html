@@ -65,12 +65,23 @@
         <div
           class="flex min-w-0 items-end gap-(--layout-detail) pt-[calc(var(--layout-dialog)-var(--layout-detail))] sm:gap-(--layout-dialog) group-has-[[modalBackdrop]_img]/frame:min-h-[30cqw]"
         >
-          <app-media-image
-            class="aspect-[2/3] w-24 shrink-0 rounded-md border border-border shadow-lg sm:w-36"
-            [src]="info()?.posterUrl"
-            [alt]="info()?.title || t('untitled')"
-            [fallback]="t('noImage')"
-          />
+          <button
+            type="button"
+            class="group/poster w-24 shrink-0 cursor-pointer overflow-hidden rounded-md border border-border bg-card text-left shadow-lg focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed sm:w-36"
+            [disabled]="loading() || !info()"
+            [attr.aria-label]="t('editPoster')"
+            (click)="managePoster()"
+          >
+            <app-media-image
+              class="aspect-[2/3] motion-safe:transition-opacity group-hover/poster:opacity-85"
+              [src]="info()?.posterUrl"
+              [alt]="info()?.title || t('untitled')"
+              [fallback]="t('noImage')"
+            />
+            <span class="block px-2 py-2 text-center text-xs font-medium text-foreground">{{
+              t('editPoster')
+            }}</span>
+          </button>
           <div class="min-w-0 flex-1 space-y-3">
             <h3 class="wrap-anywhere text-2xl leading-tight font-medium tracking-tight sm:text-4xl">
               {{ info()?.title || t('untitled') }}

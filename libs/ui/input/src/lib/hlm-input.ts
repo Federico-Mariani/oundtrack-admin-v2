@@ -1,5 +1,5 @@
-import { Directive } from '@angular/core';
-import { BrnFieldControlDescribedBy } from '@spartan-ng/brain/field';
+import { computed, Directive, inject } from '@angular/core';
+import { BrnFieldControl, BrnFieldControlDescribedBy } from '@spartan-ng/brain/field';
 import { BrnInput } from '@spartan-ng/brain/input';
 import { classes } from '@spartan-ng/helm/utils';
 
@@ -7,11 +7,20 @@ import { classes } from '@spartan-ng/helm/utils';
   selector: '[hlmInput]',
   hostDirectives: [
     { directive: BrnInput, inputs: ['id', 'forceInvalid'] },
-    BrnFieldControlDescribedBy,
+    { directive: BrnFieldControlDescribedBy, inputs: ['aria-describedby'] },
   ],
-  host: { 'data-slot': 'input' },
+  host: {
+    'data-slot': 'input',
+    '[attr.aria-invalid]': 'ariaInvalid() ? "true" : null',
+  },
 })
 export class HlmInput {
+  private readonly input = inject(BrnInput);
+  private readonly control = inject(BrnFieldControl);
+  protected readonly ariaInvalid = computed(
+    () => this.input.forceInvalid() || this.control.invalid(),
+  );
+
   constructor() {
     classes(
       () =>

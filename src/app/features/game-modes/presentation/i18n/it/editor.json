@@ -1,0 +1,112 @@
+{
+  "title": "Modalità di gioco",
+  "description": "Gestisci round, indizi, tempo e punteggio predefinito per ogni modalità.",
+  "mode": "Modalità di gioco",
+  "panel": {
+    "title": "Configurazione modalità",
+    "description": "Scegli una modalità per vedere o modificare le regole pubblicate."
+  },
+  "settings": {
+    "title": "Impostazioni delle regole",
+    "description": "Le modifiche valgono solo per le sessioni create dopo il salvataggio.",
+    "scoringOverride": "Il massimo dei punti è il punteggio base per round della modalità. Se in Punti e XP è attivo un punteggio base globale, prevale il valore globale; i bonus tempo globali continuano ad applicarsi.",
+    "legacySimilarity": "Soglia di somiglianza precedente: {{value}}%. Non è più configurabile per le nuove modalità.",
+    "legacyCleared": "La soglia di somiglianza precedente verrà rimossa al salvataggio."
+  },
+  "fields": {
+    "totalRounds": "Numero di round",
+    "totalHintsForRound": "Indizi per round",
+    "totalSecondsForRespond": "Tempo di risposta (secondi)",
+    "maxPoints": "Punti base massimi",
+    "percentageOfSimilarity": "Somiglianza testuale (%)"
+  },
+  "actions": {
+    "save": "Salva modifiche",
+    "reset": "Ripristina bozza",
+    "reload": "Ricarica",
+    "cancel": "Annulla",
+    "keepLocal": "Usa i miei valori per questi campi",
+    "clearSimilarity": "Rimuovi soglia precedente",
+    "restoreSimilarity": "Annulla rimozione soglia"
+  },
+  "feedback": {
+    "legacyValues": "Questa modalità contiene valori precedenti ai limiti attuali. Correggi i campi segnalati prima di salvare.",
+    "loading": "Caricamento delle modalità di gioco",
+    "empty": "Non ci sono modalità di gioco disponibili.",
+    "readFailed": "Impossibile caricare le modalità di gioco. Prova a ricaricare.",
+    "reloadFailed": "Ricaricamento non riuscito. La bozza è invariata.",
+    "saveFailed": "Il salvataggio non è stato confermato. La bozza è ancora qui. Se la richiesta potrebbe essere arrivata al server, ricarica prima di riprovare.",
+    "missing": "Questa modalità non è più disponibile. La bozza è ancora qui. Cambia modalità o ripristina la bozza per scartarla.",
+    "conflict": "Questa modalità è stata aggiornata. Ricarica per vedere gli ultimi valori senza perdere le tue modifiche.",
+    "overlap": "Questi campi sono cambiati sia sul server sia nella bozza. Controllali prima di mantenere i tuoi valori.",
+    "draft": "Hai modifiche non salvate.",
+    "current": "Revisione pubblicata {{revision}}.",
+    "saved": "Modalità di gioco salvata."
+  },
+  "validation": {
+    "range": "Inserisci un numero intero tra {{min}} e {{max}}."
+  },
+  "confirm": {
+    "save": {
+      "title": "Salvare le modifiche alla modalità?",
+      "description": "Le nuove sessioni useranno queste impostazioni. Le sessioni già create mantengono le proprie regole.",
+      "action": "Salva modalità"
+    },
+    "discard": {
+      "title": "Scartare la bozza?",
+      "description": "Le modifiche non salvate a questa modalità andranno perse.",
+      "action": "Scarta bozza"
+    }
+  },
+  "create": {
+    "title": "Crea modalità di gioco",
+    "description": "Aggiungi nomi, descrizioni e immagini per lingua, poi imposta le regole.",
+    "action": "Crea modalità",
+    "saved": "Modalità di gioco creata.",
+    "uncertain": "Non è stato possibile confermare la creazione. Chiudi la finestra e controlla l’elenco aggiornato prima di riprovare.",
+    "failed": "La modalità non è stata creata. Controlla i valori inseriti e riprova."
+  },
+  "content": {
+    "title": "Contenuti localizzati",
+    "name": "Nome",
+    "description": "Descrizione (facoltativa)",
+    "selector": {
+      "label": "Lingua dei contenuti",
+      "invalid": "Contiene errori"
+    },
+    "languages": {
+      "it-IT": "Italiano",
+      "en-EN": "Inglese"
+    },
+    "validation": {
+      "locale": "Inserisci un nome in almeno una lingua.",
+      "required": "Inserisci un nome per questa lingua.",
+      "name": "Inserisci un nome di massimo {{name}} caratteri.",
+      "description": "Inserisci al massimo {{description}} caratteri."
+    },
+    "overlap": {
+      "name": "Nome",
+      "description": "Descrizione",
+      "image": "Immagine"
+    },
+    "image": {
+      "title": "Immagine (facoltativa)",
+      "shared": "L’immagine si applica solo alla lingua qui sopra.",
+      "preview": "Anteprima immagine della modalità",
+      "discardInvalid": "Scarta selezione non valida",
+      "removeSelection": "Rimuovi l’immagine selezionata",
+      "replace": "Sostituisci immagine",
+      "drop": "Trascina un’immagine qui",
+      "formats": "PNG, JPEG o WebP, fino a 10 MB.",
+      "browse": "Sfoglia file",
+      "checking": "Verifica dell’immagine…",
+      "invalid": "Seleziona un’immagine PNG, JPEG o WebP valida fino a 10 MB.",
+      "single": "Scegli una sola immagine per lingua.",
+      "required": "Scegli un’immagine.",
+      "clearPending": "L’immagine salvata verrà rimossa al salvataggio.",
+      "undoClear": "Annulla rimozione immagine",
+      "clear": "Rimuovi immagine salvata"
+    },
+    "imageUnavailable": "Immagine non disponibile"
+  }
+}

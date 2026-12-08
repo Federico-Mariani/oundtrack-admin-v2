@@ -1,0 +1,75 @@
+{
+  "title": "Manutenzione",
+  "description": "Programma la chiusura dell’app senza interrompere chi sta giocando.",
+  "state": {
+    "open": {
+      "title": "App disponibile",
+      "description": "I giocatori possono iniziare e continuare le partite."
+    },
+    "draining": {
+      "title": "In attesa delle partite in corso",
+      "description": "Le nuove partite sono bloccate. Chi sta già giocando può finire normalmente. L’app verrà chiusa solo dopo."
+    },
+    "closed": {
+      "title": "Manutenzione attiva",
+      "description": "L’app giocatori è bloccata. La dashboard Admin rimane disponibile."
+    },
+    "updated": "Ultima modifica: {{date}}"
+  },
+  "drain": {
+    "games": "Partite singole",
+    "matches": "Partite online",
+    "observed": "I conteggi si aggiornano automaticamente. La chiusura avverrà solo dopo la verifica lato server.",
+    "unavailable": "Conteggi non disponibili. Non usare il valore precedente per decidere se intervenire; il server chiuderà l’app solo dopo una verifica riuscita."
+  },
+  "impact": {
+    "title": "Come funziona",
+    "description": "Prima si bloccano le nuove partite. Poi, quando quelle in corso sono finite, l’app mostra la schermata di manutenzione.",
+    "rules": "Per cambiare punti e XP non serve chiudere l’app: le regole pubblicate valgono soltanto per le nuove partite."
+  },
+  "actions": {
+    "reload": "Ricarica stato",
+    "schedule": "Avvia manutenzione",
+    "cancel": "Annulla la chiusura",
+    "dismiss": "Torna indietro",
+    "reopen": "Riapri l’app"
+  },
+  "feedback": {
+    "loading": "Verifica dello stato in corso.",
+    "readFailed": "Impossibile verificare lo stato attuale. Ricaricalo prima di fare modifiche.",
+    "conflict": "Lo stato è cambiato mentre operavi. Ricaricalo prima di riprovare.",
+    "updateFailed": "Impossibile confermare la modifica. Ricarica lo stato per verificarla.",
+    "changedWhileConfirming": "Lo stato è cambiato mentre stavi confermando. Controlla lo stato attuale prima di continuare.",
+    "published": {
+      "open": "L’app è disponibile: si possono iniziare nuove partite.",
+      "draining": "Chiusura programmata. Le partite in corso possono finire.",
+      "closed": "Non ci sono partite in corso. Manutenzione attiva."
+    }
+  },
+  "confirm": {
+    "schedule": {
+      "title": "Avviare la manutenzione?",
+      "description": "La manutenzione si attiva senza interrompere chi sta giocando.",
+      "immediately": {
+        "title": "Subito dopo la conferma",
+        "description": "Non si possono iniziare nuove partite. Chi sta già giocando può continuare."
+      },
+      "afterGames": {
+        "title": "Quando terminano le partite in corso",
+        "description": "L’app dei giocatori mostra la schermata di manutenzione."
+      },
+      "adminAvailable": "La dashboard Admin resta accessibile.",
+      "action": "Avvia manutenzione"
+    },
+    "cancel": {
+      "title": "Annullare la chiusura?",
+      "description": "L’app resterà aperta e si potranno di nuovo iniziare nuove partite. Le partite in corso non cambieranno.",
+      "action": "Annulla la chiusura"
+    },
+    "reopen": {
+      "title": "Riaprire Oundtrack?",
+      "description": "I giocatori potranno tornare a usare l’app e iniziare nuove partite.",
+      "action": "Riapri l’app"
+    }
+  }
+}

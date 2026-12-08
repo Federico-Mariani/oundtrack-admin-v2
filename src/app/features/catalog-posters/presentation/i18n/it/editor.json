@@ -1,0 +1,21 @@
+{
+  "title": "Scegli il poster",
+  "description": "{{title}} · Poster in {{language}}",
+  "cancel": "Annulla",
+  "save": "Salva poster",
+  "current": "Poster attuale",
+  "stored": "Archiviato da Oundtrack",
+  "external": "Servito da TMDB",
+  "options": "Poster disponibili ({{count}})",
+  "option": "Poster {{number}}",
+  "previewUnavailable": "Anteprima non disponibile",
+  "loading": "Caricamento dei poster",
+  "loadError": "Non è stato possibile caricare i poster. Riprova.",
+  "emptyTitle": "Nessun poster in questa lingua",
+  "emptyDescription": "Su TMDB non ci sono poster associati a questa lingua. Il poster attuale rimane invariato.",
+  "saveError": "Non è stato possibile confermare il salvataggio. Ricarica se il problema persiste.",
+  "uncertainWrite": "Il salvataggio non è stato confermato. Ricarica i poster per verificarlo prima di riprovare.",
+  "conflict": "Il poster è stato cambiato da un’altra sessione. Ricarica l’elenco prima di scegliere di nuovo.",
+  "reload": "Ricarica i poster",
+  "more": "Mostra altri poster"
+}

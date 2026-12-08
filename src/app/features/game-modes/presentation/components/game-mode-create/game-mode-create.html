@@ -1,0 +1,72 @@
+<app-modal-frame
+  *transloco="let t; prefix: 'gameModes.editor'"
+  [title]="t('create.title')"
+  [description]="t('create.description')"
+  [dismissOnEscape]="true"
+  [closeDisabled]="pending()"
+>
+  <form
+    novalidate
+    appFocusInvalidOnSubmit
+    appReveal="panel"
+    class="grid min-w-0 gap-(--layout-panel)"
+    (submit)="submit($event)"
+  >
+    <fieldset
+      [disabled]="pending()"
+      [attr.aria-busy]="pending()"
+      class="grid min-w-0 gap-(--layout-panel)"
+    >
+      <legend class="sr-only">{{ t('create.title') }}</legend>
+      <app-game-mode-content-editor
+        data-reveal-item
+        [(draft)]="content"
+        [disabled]="pending()"
+        [submitted]="submitted()"
+        [submitAttempt]="submitAttempt()"
+      />
+      <app-form-section data-reveal-item [title]="t('settings.title')">
+        <div class="grid min-w-0 gap-(--layout-detail) sm:grid-cols-2">
+          @for (key of settingKeys; track key) {
+            <app-number-input
+              [comfortable]="true"
+              [formField]="fields[key]"
+              [label]="t('fields.' + key)"
+              [min]="limits[key].min"
+              [max]="limits[key].max"
+              [messages]="messages(key)"
+            />
+          }
+        </div>
+        <p class="text-sm text-muted-foreground">{{ t('settings.scoringOverride') }}</p>
+      </app-form-section>
+    </fieldset>
+    @if (failure()) {
+      <p
+        role="alert"
+        class="rounded-md border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm"
+      >
+        {{ t(ambiguous() ? 'create.uncertain' : 'create.failed') }}
+      </p>
+    }
+    <div class="grid min-w-0 grid-cols-2 gap-(--layout-gap)">
+      <app-button
+        data-reveal-item
+        variant="outline"
+        buttonClass="min-h-11 px-2 whitespace-normal sm:px-4"
+        [text]="t('actions.cancel')"
+        [disabled]="pending()"
+        (click)="ref.close()"
+      />
+      <app-button
+        data-reveal-item
+        type="submit"
+        variant="default"
+        buttonClass="min-h-11 px-2 whitespace-normal sm:px-4"
+        [text]="t('create.action')"
+        [loading]="pending()"
+        [disabled]="pending() || ambiguous() || images.checking() || images.invalid()"
+      />
+    </div>
+  </form>
+</app-modal-frame>

@@ -1,0 +1,112 @@
+{
+  "title": "Punti e XP",
+  "description": "Bilancia i round e la progressione. Le regole pubblicate valgono solo per le nuove partite.",
+  "revision": {
+    "default": "Regole predefinite",
+    "number": "Versione {{number}}",
+    "changed": "Pubblicata il {{date}}"
+  },
+  "round": {
+    "title": "Punteggio dei round",
+    "description": "Imposta il valore delle risposte corrette e premia chi risponde in fretta.",
+    "base": {
+      "title": "Punti base",
+      "description": "Il punteggio base di una risposta corretta diminuisce col tempo. Un limite personalizzato sostituisce quello della modalità di gioco.",
+      "override": "Usa lo stesso massimo per tutte le modalità",
+      "maxPoints": "Punti base massimi"
+    },
+    "bonus": {
+      "title": "Bonus velocità",
+      "description": "Inserisci le soglie in ordine crescente. Si applica solo il primo bonus la cui soglia non è stata superata.",
+      "tier": "Fascia {{number}}",
+      "remove": "Rimuovi la fascia {{number}}",
+      "seconds": "Entro (secondi)",
+      "points": "Punti bonus",
+      "empty": "Nessun bonus extra per le risposte rapide.",
+      "add": "Aggiungi una fascia"
+    }
+  },
+  "xp": {
+    "title": "Esperienza",
+    "description": "Definisci le ricompense XP assegnate al termine delle partite classificate.",
+    "rewards": {
+      "title": "Ricompense e bonus",
+      "description": "Precisione, velocità, autonomia e serie si calcolano per risposta corretta. Completamento ed esito si assegnano una sola volta a fine partita. Usa 0 per azzerare una voce.",
+      "fields": {
+        "completion": "Completamento (XP)",
+        "accuracy": "Risposta corretta (XP)",
+        "speed": "Velocità (XP max)",
+        "autonomy": "Autonomia (XP max)",
+        "streakStep": "Bonus per risposta in serie (XP)",
+        "streakMax": "Bonus serie max per risposta (XP)",
+        "win": "Vittoria (XP)",
+        "draw": "Pareggio (XP)"
+      }
+    },
+    "hints": {
+      "title": "Pesi degli indizi",
+      "description": "Un peso più alto riduce di più il bonus autonomia quando viene usato quell’indizio.",
+      "fields": {
+        "year": "Anno",
+        "actor": "Attore",
+        "quote": "Citazione",
+        "plot": "Trama",
+        "frame": "Fotogramma"
+      }
+    }
+  },
+  "actions": {
+    "reload": "Ricarica regole",
+    "reset": "Ripristina bozza",
+    "publish": "Pubblica regole",
+    "cancel": "Annulla",
+    "keepLocal": "Conferma i miei valori"
+  },
+  "feedback": {
+    "loading": "Caricamento delle regole in corso.",
+    "readFailed": "Non è stato possibile leggere le regole. Riprova con Ricarica regole.",
+    "reloadFailed": "Non è stato possibile ricaricare le regole. Le modifiche che hai inserito sono ancora qui.",
+    "draft": "Le modifiche sono una bozza fino alla pubblicazione.",
+    "published": "Non ci sono modifiche da pubblicare.",
+    "saved": "Regole pubblicate per le nuove partite.",
+    "conflict": "Nel frattempo è stata pubblicata un’altra versione. Ricarica le regole per aggiornare la bozza senza perdere le tue modifiche.",
+    "publishFailed": "Non è stato possibile confermare la pubblicazione. La bozza è ancora qui; puoi riprovare o ricaricare le regole.",
+    "rebased": "Regole aggiornate. Le tue modifiche sono ancora nella bozza.",
+    "overlap": "Modifiche sovrapposte: {{count}}. Nella bozza trovi i tuoi valori. Controllali e confermali, oppure annulla la bozza prima di pubblicare."
+  },
+  "validation": {
+    "amount": "Inserisci un numero intero tra 0 e {{reward}}.",
+    "seconds": "Inserisci un numero intero tra 0 e {{elapsedSeconds}}.",
+    "maximum": "Inserisci un numero intero tra 1 e {{reward}}.",
+    "ordered": "La soglia deve essere maggiore di quella precedente.",
+    "streak": "Il limite del bonus serie non può essere minore del bonus per risposta.",
+    "tierCount": "Puoi aggiungere al massimo {{limit}} fasce."
+  },
+  "confirm": {
+    "publish": {
+      "title": "Pubblicare le nuove regole?",
+      "description": "Punti e XP verranno aggiornati per le nuove partite. Quelle già iniziate mantengono le regole con cui sono iniziate.",
+      "action": "Pubblica"
+    },
+    "reload": {
+      "title": "Ricaricare le regole?",
+      "description": "Se il caricamento riesce, la versione pubblicata sostituirà le modifiche non salvate.",
+      "action": "Ricarica"
+    },
+    "reset": {
+      "title": "Ripristinare la bozza?",
+      "description": "Le modifiche non salvate verranno sostituite dai valori dell’ultima versione caricata.",
+      "action": "Ripristina"
+    },
+    "leave": {
+      "title": "Uscire senza pubblicare?",
+      "description": "Uscendo da questa schermata perderai le modifiche della bozza non pubblicata.",
+      "action": "Esci senza salvare"
+    },
+    "keepLocal": {
+      "title": "Mantenere i tuoi valori?",
+      "description": "Hai modificato alcuni degli stessi valori già cambiati da un’altra sessione. Conferma solo dopo aver verificato la bozza. La pubblicazione richiede ancora una conferma separata.",
+      "action": "Conferma i miei valori"
+    }
+  }
+}

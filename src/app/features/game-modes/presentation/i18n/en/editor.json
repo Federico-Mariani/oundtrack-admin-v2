@@ -1,0 +1,112 @@
+{
+  "title": "Game modes",
+  "description": "Manage rounds, hints, time and scoring defaults for each game mode.",
+  "mode": "Game mode",
+  "panel": {
+    "title": "Mode configuration",
+    "description": "Choose a mode to view or change its published settings."
+  },
+  "settings": {
+    "title": "Rule settings",
+    "description": "Changes only apply to new sessions created after saving.",
+    "scoringOverride": "Maximum points is the mode’s base score per round. If a global base-score override is enabled in Scoring and XP, the global value takes precedence; global time bonuses still apply.",
+    "legacySimilarity": "Legacy text-similarity threshold: {{value}}%. It is no longer configurable for new modes.",
+    "legacyCleared": "The legacy similarity threshold will be removed when you save."
+  },
+  "fields": {
+    "totalRounds": "Total rounds",
+    "totalHintsForRound": "Hints per round",
+    "totalSecondsForRespond": "Response time (seconds)",
+    "maxPoints": "Maximum base points",
+    "percentageOfSimilarity": "Text similarity (%)"
+  },
+  "actions": {
+    "save": "Save changes",
+    "reset": "Reset draft",
+    "reload": "Reload",
+    "cancel": "Cancel",
+    "keepLocal": "Use my values for these fields",
+    "clearSimilarity": "Clear legacy threshold",
+    "restoreSimilarity": "Undo threshold removal"
+  },
+  "feedback": {
+    "legacyValues": "This mode has stored values outside the current limits. Correct the marked fields before saving.",
+    "loading": "Loading game modes",
+    "empty": "No game modes are available.",
+    "readFailed": "Game modes couldn’t be loaded. Try reloading.",
+    "reloadFailed": "Reload failed. Your draft is unchanged.",
+    "saveFailed": "The save was not confirmed. Your draft is still here. Reload before retrying if the request may have reached the server.",
+    "missing": "This mode is no longer available. Your draft is still here. Switch modes or reset the draft to discard it.",
+    "conflict": "Someone updated this mode. Reload to review the latest values without losing your edits.",
+    "overlap": "These fields changed both on the server and in your draft. Review them before keeping your local values.",
+    "draft": "You have unsaved changes.",
+    "current": "Published revision {{revision}}.",
+    "saved": "Game mode saved."
+  },
+  "validation": {
+    "range": "Enter a whole number between {{min}} and {{max}}."
+  },
+  "confirm": {
+    "save": {
+      "title": "Save game mode changes?",
+      "description": "New sessions will use these settings. Sessions already created keep their existing rules.",
+      "action": "Save game mode"
+    },
+    "discard": {
+      "title": "Discard your draft?",
+      "description": "Your unsaved changes to this mode will be lost.",
+      "action": "Discard draft"
+    }
+  },
+  "create": {
+    "title": "Create game mode",
+    "description": "Add localized titles, descriptions and images, then set the rules.",
+    "action": "Create mode",
+    "saved": "Game mode created.",
+    "uncertain": "Creation could not be confirmed. Close this dialog and check the refreshed list before trying again.",
+    "failed": "The mode was not created. Check your entries and try again."
+  },
+  "content": {
+    "title": "Localized content",
+    "name": "Name",
+    "description": "Description (optional)",
+    "selector": {
+      "label": "Content language",
+      "invalid": "Contains errors"
+    },
+    "languages": {
+      "it-IT": "Italian",
+      "en-EN": "English"
+    },
+    "validation": {
+      "locale": "Enter a name in at least one language.",
+      "required": "Enter a name for this language.",
+      "name": "Enter a name of at most {{name}} characters.",
+      "description": "Enter up to {{description}} characters."
+    },
+    "overlap": {
+      "name": "Name",
+      "description": "Description",
+      "image": "Image"
+    },
+    "image": {
+      "title": "Image (optional)",
+      "shared": "This image applies only to the language above.",
+      "preview": "Mode image preview",
+      "discardInvalid": "Discard failed selection",
+      "removeSelection": "Remove selected image",
+      "replace": "Replace image",
+      "drop": "Drop an image here",
+      "formats": "PNG, JPEG or WebP, up to 10 MB.",
+      "browse": "Browse files",
+      "checking": "Checking image…",
+      "invalid": "Select a valid PNG, JPEG or WebP image up to 10 MB.",
+      "single": "Choose one image for this language.",
+      "required": "Choose an image.",
+      "clearPending": "The saved image will be removed when you save.",
+      "undoClear": "Undo image removal",
+      "clear": "Remove saved image"
+    },
+    "imageUnavailable": "Image unavailable"
+  }
+}
