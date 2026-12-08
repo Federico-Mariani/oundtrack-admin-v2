@@ -1,6 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   ViewContainerRef,
   computed,
@@ -71,6 +72,7 @@ export class MaintenancePage implements OnInit {
   protected readonly maintenance = inject(MaintenanceFacade);
   protected readonly format = inject(LocaleFormatService);
   private readonly modal = inject(ModalService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly view = inject(ViewContainerRef);
   private readonly i18n = inject(TranslocoService);
   private readonly notifications = inject(NotificationService);
@@ -159,15 +161,18 @@ export class MaintenancePage implements OnInit {
     }
     const intent = INTENT_BY_PHASE[current.phase];
     this.confirmation.set(true);
-    this.modal
-      .open(MaintenanceConfirmation, intent, {
-        viewContainerRef: this.view,
-        size: ModalSize.Compact,
-      })
-      .closed$.subscribe((accepted) => {
-        this.confirmation.set(false);
-        if (accepted) this.updateIfCurrent(current, intent);
-      });
+    const dialog = this.modal.open(MaintenanceConfirmation, intent, {
+      viewContainerRef: this.view,
+      size: ModalSize.Compact,
+    });
+    // Backdrop events originate outside this view but Spartan waits for an Angular render.
+    dialog.closing$.subscribe(() => {
+      this.changeDetector.markForCheck();
+    });
+    dialog.closed$.subscribe((accepted) => {
+      this.confirmation.set(false);
+      if (accepted === true) this.updateIfCurrent(current, intent);
+    });
   }
 
   private updateIfCurrent(before: MaintenanceSnapshot, intent: MaintenanceIntent): void {

@@ -26,7 +26,7 @@
   },
   "actions": {
     "reload": "Reload status",
-    "schedule": "Start gradual shutdown",
+    "schedule": "Start maintenance",
     "cancel": "Cancel shutdown",
     "dismiss": "Go back",
     "reopen": "Reopen the app"
@@ -45,9 +45,18 @@
   },
   "confirm": {
     "schedule": {
-      "title": "Start gradual shutdown?",
-      "description": "New games will be blocked, but players already in a game can finish. Maintenance then takes effect and the Admin dashboard remains available.",
-      "action": "Start gradual shutdown"
+      "title": "Start maintenance?",
+      "description": "Maintenance starts without interrupting active games.",
+      "immediately": {
+        "title": "Immediately after confirmation",
+        "description": "Players cannot start new games. Those already playing can continue."
+      },
+      "afterGames": {
+        "title": "When ongoing games end",
+        "description": "The player app shows the maintenance screen."
+      },
+      "adminAvailable": "The Admin dashboard remains available.",
+      "action": "Start maintenance"
     },
     "cancel": {
       "title": "Cancel the shutdown?",

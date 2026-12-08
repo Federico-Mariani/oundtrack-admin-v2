@@ -1,7 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
-import { Subject } from 'rxjs';
+import { EMPTY, Subject } from 'rxjs';
 import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import { NotificationService } from '@app/core/notifications/notification.service';
 import { RequestErrorCode, type RequestError } from '@shared/state/request/request-error';
@@ -14,8 +14,8 @@ import {
 import { MaintenancePage } from './maintenance-page';
 
 describe('Maintenance page status refresh', () => {
-  it.each(['other-session', 'observation-failed'] as const)(
-    'refuses a stale confirmation after a background change (%s)',
+  it.each(['confirmed', 'dismissed', 'backdrop', 'other-session', 'observation-failed'] as const)(
+    'blocks new games only on a current, explicit confirmation (%s)',
     (transition) => {
       const initial: MaintenanceSnapshot = {
         phase: MaintenancePhase.Open,
@@ -26,10 +26,10 @@ describe('Maintenance page status refresh', () => {
       };
       const snapshot = signal(initial);
       const pollError = signal(false);
-      const accepted = new Subject<boolean>();
+      const accepted = new Subject<boolean | undefined>();
       const update = vi.fn();
       const warning = vi.fn();
-      const open = vi.fn(() => ({ closed$: accepted.asObservable() }));
+      const open = vi.fn(() => ({ closing$: EMPTY, closed$: accepted.asObservable() }));
       TestBed.configureTestingModule({
         providers: [
           { provide: LocaleFormatService, useValue: {} },
@@ -69,12 +69,18 @@ describe('Maintenance page status refresh', () => {
         expect(open).toHaveBeenCalledOnce();
         if (transition === 'other-session') {
           snapshot.set({ ...initial, phase: MaintenancePhase.Draining, revision: 2 });
-        } else {
+        } else if (transition === 'observation-failed') {
           pollError.set(true);
         }
-        accepted.next(true);
-        expect(update).not.toHaveBeenCalled();
-        expect(warning).toHaveBeenCalledOnce();
+        accepted.next(transition === 'backdrop' ? undefined : transition !== 'dismissed');
+        if (transition === 'confirmed') {
+          expect(update).toHaveBeenCalledExactlyOnceWith({ active: true, expectedRevision: 1 });
+        } else {
+          expect(update).not.toHaveBeenCalled();
+        }
+        expect(warning).toHaveBeenCalledTimes(
+          transition === 'other-session' || transition === 'observation-failed' ? 1 : 0,
+        );
       } finally {
         accepted.complete();
         fixture.destroy();

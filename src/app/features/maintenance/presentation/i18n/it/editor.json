@@ -29,9 +29,9 @@
   },
   "actions": {
     "reload": "Ricarica stato",
-    "schedule": "Avvia la chiusura graduale",
+    "schedule": "Avvia manutenzione",
     "cancel": "Annulla la chiusura",
-    "dismiss": "Indietro",
+    "dismiss": "Torna indietro",
     "reopen": "Riapri l’app"
   },
   "feedback": {
@@ -48,9 +48,18 @@
   },
   "confirm": {
     "schedule": {
-      "title": "Avviare la chiusura graduale?",
-      "description": "Da ora non partiranno nuove partite. Chi sta giocando potrà finire. Poi entrerà in vigore la manutenzione; l’Admin rimarrà accessibile.",
-      "action": "Avvia la chiusura graduale"
+      "title": "Avviare la manutenzione?",
+      "description": "La manutenzione si attiva senza interrompere chi sta giocando.",
+      "immediately": {
+        "title": "Subito dopo la conferma",
+        "description": "Non si possono iniziare nuove partite. Chi sta già giocando può continuare."
+      },
+      "afterGames": {
+        "title": "Quando terminano le partite in corso",
+        "description": "L’app dei giocatori mostra la schermata di manutenzione."
+      },
+      "adminAvailable": "La dashboard Admin resta accessibile.",
+      "action": "Avvia manutenzione"
     },
     "cancel": {
       "title": "Annullare la chiusura?",
