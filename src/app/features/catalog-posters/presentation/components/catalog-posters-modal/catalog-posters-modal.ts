@@ -58,6 +58,10 @@ export class CatalogPostersModal implements ModalContent<CatalogPostersModalPara
     );
   });
 
+  protected readonly refreshOnDismiss = computed(
+    () => this.needsReconciliation() || this.reconcilingPath() !== null,
+  );
+
   protected readonly canSave = computed(() => {
     const current = this.facade.data.options();
     const selected = this.selected();

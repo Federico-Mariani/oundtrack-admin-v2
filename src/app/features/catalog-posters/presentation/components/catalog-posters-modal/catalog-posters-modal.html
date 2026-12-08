@@ -3,6 +3,7 @@
   [title]="t('title')"
   [description]="t('description', { title: params.title, language: params.languageLabel })"
   [dismissOnEscape]="true"
+  [closeResult]="refreshOnDismiss()"
   [closeDisabled]="facade.requests.select.isLoading()"
 >
   <div class="grid min-w-0 gap-(--layout-panel)">
@@ -117,7 +118,7 @@
         buttonClass="h-11 w-full"
         [text]="t('cancel')"
         [disabled]="facade.requests.select.isLoading()"
-        (click)="ref.close(false)"
+        (click)="ref.close(refreshOnDismiss())"
       />
       <app-button
         type="button"
