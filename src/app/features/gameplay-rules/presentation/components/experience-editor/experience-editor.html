@@ -1,7 +1,7 @@
 <section
   *transloco="let t; prefix: 'gameplayRules.editor'"
   appReveal="panel"
-  class="grid content-start gap-(--layout-panel) rounded-md border bg-glass p-(--layout-panel) shadow-sm"
+  class="@container/xp grid min-w-0 content-start gap-(--layout-panel) rounded-md border bg-glass p-(--layout-panel) shadow-sm"
 >
   <app-panel-heading
     data-reveal-item
@@ -14,7 +14,7 @@
     [title]="t('xp.rewards.title')"
     [description]="t('xp.rewards.description')"
   >
-    <div class="grid min-w-0 gap-(--layout-detail) sm:grid-cols-2">
+    <div class="grid min-w-0 gap-(--layout-detail) @sm/xp:grid-cols-2 @2xl/xp:grid-cols-4">
       @for (key of xpFields; track key) {
         <app-number-input
           [comfortable]="true"
@@ -32,7 +32,7 @@
     [title]="t('xp.hints.title')"
     [description]="t('xp.hints.description')"
   >
-    <div class="grid min-w-0 gap-(--layout-detail) sm:grid-cols-2">
+    <div class="grid min-w-0 gap-(--layout-detail) @[52rem]/xp:grid-cols-5">
       @for (key of hintFields; track key) {
         <app-number-input
           [comfortable]="true"

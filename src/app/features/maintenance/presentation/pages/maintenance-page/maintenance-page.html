@@ -1,7 +1,4 @@
-<div
-  *transloco="let t; prefix: 'maintenance.editor'"
-  class="@container/maintenance grid min-w-0 gap-(--layout-gutter)"
->
+<div *transloco="let t; prefix: 'maintenance.editor'" class="grid min-w-0 gap-(--layout-gutter)">
   @let snapshot = maintenance.data.snapshot();
   @let readError = maintenance.requests.read.isError();
   @let pollError = maintenance.requests.poll.isError();
@@ -29,9 +26,7 @@
     </p>
   }
 
-  <div
-    class="grid min-w-0 items-start gap-(--layout-panel) @[42rem]/maintenance:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]"
-  >
+  <div class="grid min-w-0 gap-(--layout-panel)">
     @if (snapshot) {
       <section
         appReveal="panel"
@@ -51,13 +46,17 @@
             @if (counts(); as counts) {
               <dl class="grid min-w-0 grid-cols-2 gap-(--layout-gap)" data-reveal-item>
                 <div class="grid min-w-0 gap-1 rounded-md bg-tile p-(--layout-detail)">
-                  <dt class="text-sm text-muted-foreground">{{ t('drain.games') }}</dt>
+                  <dt class="text-sm wrap-anywhere text-muted-foreground">
+                    {{ t('drain.games') }}
+                  </dt>
                   <dd class="text-2xl leading-tight font-medium tabular-nums" data-live-value>
                     {{ format.integer(counts.games) }}
                   </dd>
                 </div>
                 <div class="grid min-w-0 gap-1 rounded-md bg-tile p-(--layout-detail)">
-                  <dt class="text-sm text-muted-foreground">{{ t('drain.matches') }}</dt>
+                  <dt class="text-sm wrap-anywhere text-muted-foreground">
+                    {{ t('drain.matches') }}
+                  </dt>
                   <dd class="text-2xl leading-tight font-medium tabular-nums" data-live-value>
                     {{ format.integer(counts.matches) }}
                   </dd>
@@ -109,7 +108,7 @@
     } @else if (!readError) {
       <div
         role="status"
-        class="grid gap-(--layout-panel) rounded-md border bg-glass p-(--layout-panel)"
+        class="grid min-w-0 gap-(--layout-panel) rounded-md border bg-glass p-(--layout-panel)"
       >
         <span class="sr-only">{{ t('feedback.loading') }}</span>
         <app-shimmer class="h-12 rounded-md" />

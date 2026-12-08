@@ -1,7 +1,7 @@
 <section
   *transloco="let t; prefix: 'gameplayRules.editor'"
   appReveal="panel"
-  class="grid content-start gap-(--layout-panel) rounded-md border bg-glass p-(--layout-panel) shadow-sm"
+  class="@container/round grid min-w-0 content-start gap-(--layout-panel) rounded-md border bg-glass p-(--layout-panel) shadow-sm"
 >
   <app-panel-heading
     data-reveal-item
@@ -42,7 +42,9 @@
       @let id = field().value().id;
       <div class="grid min-w-0 gap-(--layout-detail) rounded-md bg-tile p-(--layout-detail)">
         <div class="flex items-center justify-between gap-(--layout-gap)">
-          <h3 class="text-sm font-medium">{{ t('round.bonus.tier', { number: index + 1 }) }}</h3>
+          <h3 class="min-w-0 text-sm font-medium wrap-anywhere">
+            {{ t('round.bonus.tier', { number: index + 1 }) }}
+          </h3>
           <app-icon-button
             icon="lucideTrash2"
             [ariaLabel]="t('round.bonus.remove', { number: index + 1 })"
@@ -50,7 +52,7 @@
             (click)="removed.emit(id)"
           />
         </div>
-        <div class="grid min-w-0 gap-(--layout-gap) sm:grid-cols-2">
+        <div class="grid min-w-0 gap-(--layout-gap) @sm/round:grid-cols-2">
           <app-number-input
             [comfortable]="true"
             [formField]="field.maxElapsedSeconds"

@@ -1,7 +1,4 @@
-<div
-  *transloco="let t; prefix: 'gameplayRules.editor'"
-  class="@container/rules grid min-w-0 gap-(--layout-gutter)"
->
+<div *transloco="let t; prefix: 'gameplayRules.editor'" class="grid min-w-0 gap-(--layout-gutter)">
   @let current = rules.data.snapshot();
   @let loadFailed = rules.requests.read.isError();
   <app-page-header
@@ -59,7 +56,7 @@
       <fieldset
         [disabled]="busy()"
         [attr.aria-busy]="busy()"
-        class="grid min-w-0 items-start gap-(--layout-panel) @[60rem]/rules:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+        class="grid min-w-0 gap-(--layout-panel)"
       >
         <legend class="sr-only">{{ t('title') }}</legend>
         <app-round-scoring-editor
@@ -73,7 +70,7 @@
       </fieldset>
       <section
         appReveal="panel"
-        class="grid min-w-0 gap-(--layout-detail) rounded-md border bg-glass p-(--layout-panel) shadow-sm"
+        class="@container/rules-actions grid min-w-0 gap-(--layout-detail) rounded-md border bg-glass p-(--layout-panel) shadow-sm"
       >
         @if (overlapCount() > 0) {
           <div
@@ -107,7 +104,7 @@
         <p data-reveal-item class="text-sm text-muted-foreground">
           {{ t(dirty() ? 'feedback.draft' : 'feedback.published') }}
         </p>
-        <div class="grid min-w-0 gap-3 sm:grid-cols-2">
+        <div class="grid min-w-0 gap-(--layout-gap) @sm/rules-actions:grid-cols-2">
           <app-button
             data-reveal-item
             variant="outline"
@@ -129,10 +126,7 @@
       </section>
     </form>
   } @else if (!loadFailed) {
-    <div
-      role="status"
-      class="grid gap-(--layout-panel) @[60rem]/rules:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
-    >
+    <div role="status" class="grid min-w-0 gap-(--layout-panel)">
       <span class="sr-only">{{ t('feedback.loading') }}</span>
       @for (
         column of [
@@ -141,9 +135,13 @@
         ];
         track $index
       ) {
-        <div class="grid gap-(--layout-panel) rounded-md border bg-glass p-(--layout-panel)">
+        <div
+          class="@container/rules-loading grid min-w-0 gap-(--layout-panel) rounded-md border bg-glass p-(--layout-panel)"
+        >
           <app-shimmer class="h-12 w-full rounded-md" />
-          <div class="grid gap-(--layout-detail) sm:grid-cols-2">
+          <div
+            class="grid min-w-0 gap-(--layout-detail) @sm/rules-loading:grid-cols-2 @2xl/rules-loading:grid-cols-4"
+          >
             @for (field of column; track $index) {
               <app-shimmer class="h-17 rounded-md" />
             }
