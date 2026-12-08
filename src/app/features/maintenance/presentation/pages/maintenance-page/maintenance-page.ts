@@ -172,6 +172,10 @@ export class MaintenancePage implements OnInit {
 
   private updateIfCurrent(before: MaintenanceSnapshot, intent: MaintenanceIntent): void {
     const current = this.maintenance.data.snapshot();
+    if (this.maintenance.requests.read.isError() || this.maintenance.requests.poll.isError()) {
+      this.notifications.warning(this.i18n.translate('maintenance.editor.feedback.readFailed'));
+      return;
+    }
     if (current?.revision !== before.revision || current.phase !== before.phase) {
       this.notifications.warning(
         this.i18n.translate('maintenance.editor.feedback.changedWhileConfirming'),

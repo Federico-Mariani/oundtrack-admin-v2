@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@jsverse/transloco';
+import { Subject } from 'rxjs';
 import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import { NotificationService } from '@app/core/notifications/notification.service';
 import { RequestErrorCode, type RequestError } from '@shared/state/request/request-error';
@@ -13,6 +14,74 @@ import {
 import { MaintenancePage } from './maintenance-page';
 
 describe('Maintenance page status refresh', () => {
+  it.each(['other-session', 'observation-failed'] as const)(
+    'refuses a stale confirmation after a background change (%s)',
+    (transition) => {
+      const initial: MaintenanceSnapshot = {
+        phase: MaintenancePhase.Open,
+        revision: 1,
+        updatedAt: null,
+        activeGames: 0,
+        activeMatches: 0,
+      };
+      const snapshot = signal(initial);
+      const pollError = signal(false);
+      const accepted = new Subject<boolean>();
+      const update = vi.fn();
+      const warning = vi.fn();
+      const open = vi.fn(() => ({ closed$: accepted.asObservable() }));
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: LocaleFormatService, useValue: {} },
+          { provide: NotificationService, useValue: { warning } },
+          { provide: TranslocoService, useValue: { translate: (key: string) => key } },
+          { provide: ModalService, useValue: { open } },
+          {
+            provide: MaintenanceFacade,
+            useValue: {
+              data: { snapshot },
+              requests: {
+                read: { isLoading: signal(false), isError: signal(false) },
+                poll: { isError: pollError },
+                update: {
+                  isLoading: signal(false),
+                  isSuccess: signal(false),
+                  isError: signal(false),
+                  error: signal(null),
+                },
+              },
+              actions: { read: vi.fn(), poll: vi.fn(), update },
+            },
+          },
+        ],
+      });
+      TestBed.overrideComponent(MaintenancePage, {
+        set: {
+          imports: [],
+          template: '<button type="button" (click)="changeState()">Change state</button>',
+        },
+      });
+      const fixture = TestBed.createComponent(MaintenancePage);
+      try {
+        fixture.detectChanges();
+        const element = fixture.nativeElement as HTMLElement;
+        element.querySelector('button')?.click();
+        expect(open).toHaveBeenCalledOnce();
+        if (transition === 'other-session') {
+          snapshot.set({ ...initial, phase: MaintenancePhase.Draining, revision: 2 });
+        } else {
+          pollError.set(true);
+        }
+        accepted.next(true);
+        expect(update).not.toHaveBeenCalled();
+        expect(warning).toHaveBeenCalledOnce();
+      } finally {
+        accepted.complete();
+        fixture.destroy();
+      }
+    },
+  );
+
   it('uses a slow interval when open or closed and reconciles failed commands', () => {
     const initial: MaintenanceSnapshot = {
       phase: MaintenancePhase.Open,

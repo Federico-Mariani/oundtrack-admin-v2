@@ -2,7 +2,6 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { catchError, map, throwError, type Observable } from 'rxjs';
 import { environment } from '@environments/environment';
-import type { ApiResponse } from '@app/core/http/api-response';
 import { toApiLocale } from '@app/core/http/api-locale.mapper';
 import { toRequestError } from '@app/core/http/http-error.mapper';
 import { RequestErrorCode } from '@shared/state/request/request-error';
@@ -10,8 +9,13 @@ import type { SelectCatalogPosterCommand } from '../../application/commands/sele
 import type { CatalogPosterTargetQuery } from '../../application/queries/catalog-poster-target.query';
 import type { CatalogPosterRepositoryPort } from '../../application/ports/catalog-poster-repository.port';
 import type { CatalogPosterOptionsModel } from '../../domain/models/catalog-poster-options.model';
-import type { CatalogPosterOptionsResponseDto } from '../api/catalog-poster-options-response.dto';
+import { CatalogPosterOwnerType } from '../../domain/values/catalog-poster-owner-type';
 import { toCatalogPosterOptions } from '../mappers/catalog-poster-options.mapper';
+
+const ENDPOINT_SEGMENT = {
+  [CatalogPosterOwnerType.Movie]: 'movies',
+  [CatalogPosterOwnerType.TvSeries]: 'tv-series',
+} satisfies Record<CatalogPosterOwnerType, string>;
 
 @Injectable()
 export class HttpCatalogPosterRepository implements CatalogPosterRepositoryPort {
@@ -20,9 +24,9 @@ export class HttpCatalogPosterRepository implements CatalogPosterRepositoryPort 
 
   getOptions(target: CatalogPosterTargetQuery): Observable<CatalogPosterOptionsModel> {
     return this.http
-      .get<ApiResponse<CatalogPosterOptionsResponseDto>>(this.endpoint(target), this.options)
+      .get<unknown>(this.endpoint(target), this.options)
       .pipe(
-        map(({ data }) => toCatalogPosterOptions(data)),
+        map(toCatalogPosterOptions),
         catchError((error: unknown) => this.failure(error)),
       );
   }
@@ -41,7 +45,7 @@ export class HttpCatalogPosterRepository implements CatalogPosterRepositoryPort 
   }
 
   private endpoint(target: CatalogPosterTargetQuery): string {
-    return `${environment.apiUrl}/${target.type}/${encodeURIComponent(target.id)}/posters/${toApiLocale(target.locale)}`;
+    return `${environment.apiUrl}/${ENDPOINT_SEGMENT[target.type]}/${encodeURIComponent(target.id)}/posters/${toApiLocale(target.locale)}`;
   }
 
   private failure(error: unknown): Observable<never> {

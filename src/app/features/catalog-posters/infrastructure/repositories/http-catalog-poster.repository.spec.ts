@@ -64,6 +64,30 @@ describe('Localized poster HTTP contract', () => {
     expect(next).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    { currentStored: 'false' },
+    { options: [{ path: '/test.jpg', previewUrl: 'https://image.tmdb.org/test.jpg', width: '100', height: 150 }] },
+  ])('does not silently accept malformed poster options: %j', (overrides) => {
+    const target = { id: 'm', type: CatalogPosterOwnerType.Movie, locale: SupportedLocale.English };
+    const seen = vi.fn();
+    const error = vi.fn();
+    TestBed.inject(HttpCatalogPosterRepository).getOptions(target).subscribe({ next: seen, error });
+    TestBed.inject(HttpTestingController)
+      .expectOne(environment.apiUrl + '/movies/m/posters/en-EN')
+      .flush({
+        data: {
+          currentUrl: null,
+          currentSourcePath: null,
+          currentStored: false,
+          revision: 'r',
+          options: [],
+          ...overrides,
+        },
+      });
+    expect(seen).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledExactlyOnceWith({ code: RequestErrorCode.Unknown });
+  });
+
   it('preserves conflicts distinctly from general transport failures', () => {
     const target = {
       id: 't',

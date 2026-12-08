@@ -1,4 +1,4 @@
-import { CatalogPosterOwnerType, loadCatalogPostersModal } from '@features/catalog-posters';
+import { type CatalogPosterOwnerType, loadCatalogPostersModal } from '@features/catalog-posters';
 import { ModalSize } from '@shared/ui/modal/modal-options';
 import { catalogAudioTranslationsLoader } from '../i18n/catalog-audio-translations.loader';
 import { loadOwnerCategoriesModal } from '@features/game-categories';
@@ -16,7 +16,6 @@ import {
 } from '@shared/localization/supported-locale';
 import {
   type SoundtrackOwner,
-  SoundtrackOwnerType,
   loadSoundtrackEditor,
   SoundtrackEditorMode,
 } from '@features/soundtracks';
@@ -89,6 +88,7 @@ export class CatalogDetail {
   }
   readonly detail = input<CatalogDetailViewModel | null>(null);
   readonly owner = input.required<SoundtrackOwner>();
+  readonly posterOwnerType = input.required<CatalogPosterOwnerType>();
   readonly translationScope = input.required<string>();
   readonly loading = input(false);
   readonly error = input<RequestError | null>(null);
@@ -182,10 +182,7 @@ export class CatalogDetail {
           languageLabel,
           target: {
             id: owner.id,
-            type:
-              owner.type === SoundtrackOwnerType.Movie
-                ? CatalogPosterOwnerType.Movie
-                : CatalogPosterOwnerType.TvSeries,
+            type: this.posterOwnerType(),
             locale,
           },
         },

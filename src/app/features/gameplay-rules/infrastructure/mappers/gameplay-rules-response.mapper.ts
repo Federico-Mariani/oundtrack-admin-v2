@@ -3,10 +3,8 @@ import {
   HINT_WEIGHT_FIELDS,
   type ExperienceRules,
 } from '../../domain/models/experience-rules.model';
-import {
-  GAMEPLAY_RULE_LIMITS,
-  isRuleInteger,
-} from '../../domain/models/gameplay-rule-limits.model';
+import { isRuleInteger } from '../../domain/models/gameplay-rule-limits.model';
+import { validateGameplayRules } from '../../domain/models/gameplay-rules-validation.model';
 import type { PublishedGameplayRules } from '../../domain/models/gameplay-rules.model';
 import type { RoundScoring, TimeBonusTier } from '../../domain/models/round-scoring.model';
 
@@ -28,7 +26,9 @@ export function unwrapGameplayRules(response: unknown): PublishedGameplayRules {
   ) {
     throw new Error('Invalid gameplay rules response');
   }
-  return { revision, updatedAt, roundScoring, experience };
+  const rules = { roundScoring, experience };
+  if (validateGameplayRules(rules).length) throw new Error('Invalid gameplay rules policy');
+  return { revision, updatedAt, ...rules };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -39,37 +39,23 @@ function isRoundScoring(value: unknown): value is RoundScoring {
   if (!isRecord(value)) return false;
   const max = value['maxPoints'];
   const tiers = value['timeBonusTiers'];
-  if (
-    !(max === null || (isRuleInteger(max, GAMEPLAY_RULE_LIMITS.reward) && max > 0)) ||
-    !Array.isArray(tiers) ||
-    tiers.length > GAMEPLAY_RULE_LIMITS.tiers ||
-    !tiers.every(isTier)
-  )
-    return false;
-  return tiers.every(
-    (tier, i) => i === 0 || tier.maxElapsedSeconds > tiers[i - 1].maxElapsedSeconds,
-  );
+  return (max === null || typeof max === 'number') && Array.isArray(tiers) && tiers.every(isTier);
 }
 
 function isTier(value: unknown): value is TimeBonusTier {
   return (
     isRecord(value) &&
-    isRuleInteger(value['maxElapsedSeconds'], GAMEPLAY_RULE_LIMITS.elapsedSeconds) &&
-    isRuleInteger(value['bonus'], GAMEPLAY_RULE_LIMITS.reward)
+    typeof value['maxElapsedSeconds'] === 'number' &&
+    typeof value['bonus'] === 'number'
   );
 }
 
 function isExperience(value: unknown): value is ExperienceRules {
   if (!isRecord(value)) return false;
   const hints = value['hintWeights'];
-  const step = value['streakStep'];
-  const max = value['streakMax'];
   return (
     isRecord(hints) &&
-    XP_FIELDS.every((key) => isRuleInteger(value[key], GAMEPLAY_RULE_LIMITS.reward)) &&
-    HINT_WEIGHT_FIELDS.every((key) => isRuleInteger(hints[key], GAMEPLAY_RULE_LIMITS.reward)) &&
-    typeof step === 'number' &&
-    typeof max === 'number' &&
-    step <= max
+    XP_FIELDS.every((key) => typeof value[key] === 'number') &&
+    HINT_WEIGHT_FIELDS.every((key) => typeof hints[key] === 'number')
   );
 }

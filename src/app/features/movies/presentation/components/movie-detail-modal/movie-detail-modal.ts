@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { BrnDialogRef, injectBrnDialogContext } from '@spartan-ng/brain/dialog';
 import { CatalogDetail } from '@app/core/catalog/presentation/catalog-detail';
+import { CatalogPosterOwnerType } from '@features/catalog-posters';
 import { SoundtrackOwnerType } from '@features/soundtracks';
 import type { SupportedLocale } from '@shared/localization/supported-locale';
 import type { ModalContent } from '@shared/ui/modal/modal-content';
@@ -25,6 +26,7 @@ import type { MovieDetailModalParams } from './movie-detail-modal-params';
       translationScope="movies"
       [detail]="detail()"
       [owner]="owner"
+      [posterOwnerType]="posterOwnerType"
       [loading]="facade.requests.getById.isLoading()"
       [error]="facade.requests.getById.error()"
       [(selectedLocale)]="selectedLocale"
@@ -42,6 +44,7 @@ export class MovieDetailModal implements ModalContent<MovieDetailModalParams, vo
   private readonly viewContainerRef = inject(ViewContainerRef);
   private createInfoRef?: BrnDialogRef<SupportedLocale>;
   protected readonly selectedLocale = signal<SupportedLocale | null>(null);
+  protected readonly posterOwnerType = CatalogPosterOwnerType.Movie;
   protected readonly owner = { type: SoundtrackOwnerType.Movie, id: this.params.id };
   protected readonly detail = computed(() => {
     const entity = this.facade.data.detail();
