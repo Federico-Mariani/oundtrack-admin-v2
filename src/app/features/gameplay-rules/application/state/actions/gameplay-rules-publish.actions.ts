@@ -9,7 +9,4 @@ export const PublishGameplayRulesActions = createRequestActions<
   { readonly command: PublishGameplayRulesCommand },
   { readonly result: PublishedGameplayRules },
   { readonly error: RequestError }
->(
-  GAMEPLAY_RULES_STATE_DEFINITION.source,
-  GameplayRulesOperation.Publish,
-);
+>(GAMEPLAY_RULES_STATE_DEFINITION.source, GameplayRulesOperation.Publish);

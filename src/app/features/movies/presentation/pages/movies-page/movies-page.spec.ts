@@ -57,12 +57,11 @@ describe('Movies URL restoration', () => {
       }),
       true,
     );
-    expect(open).toHaveBeenCalledWith(
-      expect.anything(),
-      { id: 'movie-1', onPosterChanged: expect.any(Function) },
-      expect.anything(),
-    );
-    open.mock.calls[0][1].onPosterChanged?.();
+    expect(open).toHaveBeenCalledTimes(1);
+    const [, modalParams] = open.mock.calls[0];
+    expect(modalParams.id).toBe('movie-1');
+    expect(modalParams.onPosterChanged).toBeTypeOf('function');
+    modalParams.onPosterChanged?.();
     expect(loadMovies).toHaveBeenLastCalledWith(
       expect.objectContaining({ page: 2, search: 'Dune' }),
     );

@@ -1,5 +1,10 @@
 import { on } from '@ngrx/store';
-import { failedRequest, idleRequest, pendingRequest, succeededRequest } from '@shared/state/request/request-state.transitions';
+import {
+  failedRequest,
+  idleRequest,
+  pendingRequest,
+  succeededRequest,
+} from '@shared/state/request/request-state.transitions';
 import { newestMaintenanceSnapshot } from '../../../domain/models/maintenance.model';
 import { PollMaintenanceActions } from '../actions/maintenance-poll.actions';
 import { ReadMaintenanceActions } from '../actions/maintenance-read.actions';
@@ -20,10 +25,14 @@ export const maintenancePollOn = [
     ...state,
     pollRequest: failedRequest(error),
   })),
-  on(ReadMaintenanceActions.requested, UpdateMaintenanceActions.requested, (state: MaintenanceState): MaintenanceState => ({
-    ...state,
-    pollRequest: idleRequest(),
-  })),
+  on(
+    ReadMaintenanceActions.requested,
+    UpdateMaintenanceActions.requested,
+    (state: MaintenanceState): MaintenanceState => ({
+      ...state,
+      pollRequest: idleRequest(),
+    }),
+  ),
   on(PollMaintenanceActions.reset, (state: MaintenanceState): MaintenanceState => ({
     ...state,
     pollRequest: idleRequest(),

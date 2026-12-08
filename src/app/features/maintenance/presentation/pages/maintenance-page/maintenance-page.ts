@@ -111,7 +111,9 @@ export class MaintenancePage implements OnInit {
     });
     effect(() => {
       if (this.maintenance.requests.update.isError()) {
-        untracked(() => this.maintenance.actions.poll());
+        untracked(() => {
+          this.maintenance.actions.poll();
+        });
       }
     });
     effect((onCleanup) => {

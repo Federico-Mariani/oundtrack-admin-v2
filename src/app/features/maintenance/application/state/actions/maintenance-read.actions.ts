@@ -7,7 +7,4 @@ import { MaintenanceOperation } from '../maintenance-request-operation';
 export const ReadMaintenanceActions = createEmptyRequestActions<
   { readonly result: MaintenanceSnapshot },
   { readonly error: RequestError }
->(
-  MAINTENANCE_STATE_DEFINITION.source,
-  MaintenanceOperation.Read,
-);
+>(MAINTENANCE_STATE_DEFINITION.source, MaintenanceOperation.Read);

@@ -99,7 +99,9 @@
           buttonClass="h-11"
           [variant]="snapshot.phase === phases.Draining ? 'outline' : 'default'"
           [text]="t('actions.' + intents[snapshot.phase])"
-          [disabled]="busy() || conflict() || readError || pollError || maintenance.requests.update.isError()"
+          [disabled]="
+            busy() || conflict() || readError || pollError || maintenance.requests.update.isError()
+          "
           [loading]="maintenance.requests.update.isLoading()"
           (click)="changeState()"
         />

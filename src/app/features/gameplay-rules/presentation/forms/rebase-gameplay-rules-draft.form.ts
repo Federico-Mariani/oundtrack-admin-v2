@@ -1,7 +1,4 @@
-import {
-  type GameplayRulesDraft,
-  type TierDraft,
-} from './gameplay-rules-draft.form';
+import type { GameplayRulesDraft, TierDraft } from './gameplay-rules-draft.form';
 import { HINT_WEIGHT_FIELDS, XP_FIELDS } from '../../domain/models/experience-rules.model';
 
 function sameTiers(left: ReadonlyArray<TierDraft>, right: ReadonlyArray<TierDraft>): boolean {

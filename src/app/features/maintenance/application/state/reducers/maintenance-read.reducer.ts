@@ -1,5 +1,10 @@
 import { on } from '@ngrx/store';
-import { failedRequest, idleRequest, pendingRequest, succeededRequest } from '@shared/state/request/request-state.transitions';
+import {
+  failedRequest,
+  idleRequest,
+  pendingRequest,
+  succeededRequest,
+} from '@shared/state/request/request-state.transitions';
 import { newestMaintenanceSnapshot } from '../../../domain/models/maintenance.model';
 import { ReadMaintenanceActions } from '../actions/maintenance-read.actions';
 import type { MaintenanceState } from '../maintenance.state';

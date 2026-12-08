@@ -2,9 +2,16 @@ import { Actions } from '@ngrx/effects';
 import type { Action } from '@ngrx/store';
 import { of, Subject, throwError } from 'rxjs';
 import { RequestErrorCode } from '@shared/state/request/request-error';
-import { MaintenancePhase, type MaintenanceSnapshot } from '../../../domain/models/maintenance.model';
+import {
+  MaintenancePhase,
+  type MaintenanceSnapshot,
+} from '../../../domain/models/maintenance.model';
 import type { MaintenanceRepositoryPort } from '../../ports/maintenance-repository.port';
-import { ReadMaintenanceActions, PollMaintenanceActions, UpdateMaintenanceActions } from '../actions/maintenance.actions';
+import {
+  ReadMaintenanceActions,
+  PollMaintenanceActions,
+  UpdateMaintenanceActions,
+} from '../actions/maintenance.actions';
 import { readMaintenance, pollMaintenance, updateMaintenance } from './maintenance.effects';
 
 describe('Maintenance request effects', () => {
@@ -24,7 +31,9 @@ describe('Maintenance request effects', () => {
       expected: PollMaintenanceActions.failed({ error }),
     },
     {
-      trigger: UpdateMaintenanceActions.requested({ command: { active: true, expectedRevision: 0 } }),
+      trigger: UpdateMaintenanceActions.requested({
+        command: { active: true, expectedRevision: 0 },
+      }),
       effect: updateMaintenance,
       expected: UpdateMaintenanceActions.failed({ error }),
     },
@@ -44,7 +53,9 @@ describe('Maintenance request effects', () => {
     const accepted = vi.fn();
     const subscription = pollMaintenance(new Actions(actions), repository).subscribe(accepted);
     actions.next(PollMaintenanceActions.requested());
-    actions.next(UpdateMaintenanceActions.requested({ command: { active: true, expectedRevision: 0 } }));
+    actions.next(
+      UpdateMaintenanceActions.requested({ command: { active: true, expectedRevision: 0 } }),
+    );
     responses.next({
       phase: MaintenancePhase.Open,
       revision: 0,

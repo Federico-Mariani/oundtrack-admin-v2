@@ -6,7 +6,10 @@ import { NotificationService } from '@app/core/notifications/notification.servic
 import { RequestErrorCode, type RequestError } from '@shared/state/request/request-error';
 import { ModalService } from '@shared/ui/modal/modal.service';
 import { MaintenanceFacade } from '../../../application/state/facades/maintenance.facade';
-import { MaintenancePhase, type MaintenanceSnapshot } from '../../../domain/models/maintenance.model';
+import {
+  MaintenancePhase,
+  type MaintenanceSnapshot,
+} from '../../../domain/models/maintenance.model';
 import { MaintenancePage } from './maintenance-page';
 
 describe('Maintenance page status refresh', () => {

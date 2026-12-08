@@ -3,7 +3,10 @@ import { of, throwError } from 'rxjs';
 import { RequestErrorCode } from '@shared/state/request/request-error';
 import { gameplayRulesFixture } from '../../../testing/gameplay-rules.fixture';
 import type { GameplayRulesRepositoryPort } from '../../ports/gameplay-rules-repository.port';
-import { ReadGameplayRulesActions, PublishGameplayRulesActions } from '../actions/gameplay-rules.actions';
+import {
+  ReadGameplayRulesActions,
+  PublishGameplayRulesActions,
+} from '../actions/gameplay-rules.actions';
 import { readGameplayRules, publishGameplayRules } from './gameplay-rules.effects';
 
 describe('GameplayRules request effects', () => {
@@ -18,7 +21,9 @@ describe('GameplayRules request effects', () => {
       expected: ReadGameplayRulesActions.failed({ error }),
     },
     {
-      trigger: PublishGameplayRulesActions.requested({ command: { ...gameplayRulesFixture(), expectedRevision: 3 } }),
+      trigger: PublishGameplayRulesActions.requested({
+        command: { ...gameplayRulesFixture(), expectedRevision: 3 },
+      }),
       effect: publishGameplayRules,
       expected: PublishGameplayRulesActions.failed({ error }),
     },

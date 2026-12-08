@@ -96,13 +96,18 @@ export class TvSeriesPage {
     effect(() => {
       const id = readCatalogDetailId(this.params());
       untracked(() => {
-        this.detailNavigation.synchronize(id, TvSeriesDetailModal, (closedId) => {
-          if (readCatalogDetailId(this.route.snapshot.queryParamMap) === closedId) {
-            void this.navigation.updateCatalogQuery({ [CatalogQueryKey.Detail]: null });
-          }
-        }, () => {
-          this.reload();
-        });
+        this.detailNavigation.synchronize(
+          id,
+          TvSeriesDetailModal,
+          (closedId) => {
+            if (readCatalogDetailId(this.route.snapshot.queryParamMap) === closedId) {
+              void this.navigation.updateCatalogQuery({ [CatalogQueryKey.Detail]: null });
+            }
+          },
+          () => {
+            this.reload();
+          },
+        );
       });
     });
   }

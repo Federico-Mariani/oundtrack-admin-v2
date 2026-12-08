@@ -9,7 +9,4 @@ export const UpdateMaintenanceActions = createRequestActions<
   { readonly command: UpdateMaintenanceCommand },
   { readonly result: MaintenanceSnapshot },
   { readonly error: RequestError }
->(
-  MAINTENANCE_STATE_DEFINITION.source,
-  MaintenanceOperation.Update,
-);
+>(MAINTENANCE_STATE_DEFINITION.source, MaintenanceOperation.Update);

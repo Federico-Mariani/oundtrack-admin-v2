@@ -7,7 +7,4 @@ import { GameplayRulesOperation } from '../gameplay-rules-request-operation';
 export const ReadGameplayRulesActions = createEmptyRequestActions<
   { readonly result: PublishedGameplayRules },
   { readonly error: RequestError }
->(
-  GAMEPLAY_RULES_STATE_DEFINITION.source,
-  GameplayRulesOperation.Read,
-);
+>(GAMEPLAY_RULES_STATE_DEFINITION.source, GameplayRulesOperation.Read);

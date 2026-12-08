@@ -98,7 +98,11 @@
         class="flex flex-wrap items-center justify-between gap-(--layout-detail) rounded-md border border-destructive/25 bg-destructive/5 p-(--layout-panel) motion-safe:animate-arrive"
         role="alert"
       >
-        <p class="text-sm">{{ t(conflicted() ? 'conflict' : needsReconciliation() ? 'uncertainWrite' : 'saveError') }}</p>
+        <p class="text-sm">
+          {{
+            t(conflicted() ? 'conflict' : needsReconciliation() ? 'uncertainWrite' : 'saveError')
+          }}
+        </p>
         @if (needsReconciliation()) {
           <app-button type="button" variant="outline" [text]="t('reload')" (click)="reload()" />
         }
