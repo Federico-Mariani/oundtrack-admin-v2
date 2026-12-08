@@ -1,3 +1,5 @@
+import type { GameModeInfo } from './game-mode-info.model';
+
 export const GAME_MODE_LIMITS = {
   totalRounds: { min: 1, max: 50 },
   totalHintsForRound: { min: 0, max: 5 },
@@ -19,6 +21,7 @@ export type GameModeSettings = Readonly<
 export interface GameMode extends GameModeSettings {
   readonly id: string;
   readonly title: string;
+  readonly info: ReadonlyArray<GameModeInfo>;
   readonly revision: number;
 }
 

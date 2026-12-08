@@ -7,6 +7,7 @@ describe('Shared game mode revision', () => {
     const ranked = {
       id: 'ranked',
       title: 'Ranked',
+      info: [],
       revision: 1,
       totalRounds: 10,
       totalHintsForRound: 2,

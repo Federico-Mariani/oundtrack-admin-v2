@@ -112,6 +112,13 @@
             }
             <p class="text-sm text-muted-foreground">{{ t('settings.scoringOverride') }}</p>
           </app-form-section>
+          <app-game-mode-content-editor
+            data-reveal-item
+            [(draft)]="content"
+            [saved]="mode.info"
+            [disabled]="busy()"
+            [submitted]="submitted()"
+          />
         </fieldset>
         <div class="grid min-w-0 gap-(--layout-detail)">
           @if (missing() || conflict() || modes.requests.save.isError()) {
@@ -130,7 +137,7 @@
               }}
             </p>
           }
-          @if (overlap().length) {
+          @if (overlap().length || contentOverlap().length) {
             <div
               role="alert"
               class="grid justify-items-start gap-(--layout-detail) rounded-md border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm"
@@ -139,6 +146,9 @@
               <ul class="list-disc ps-5">
                 @for (key of overlap(); track key) {
                   <li>{{ t('fields.' + key) }}</li>
+                }
+                @for (entry of contentOverlap(); track entry) {
+                  <li>{{ contentOverlapLabel(entry) }}</li>
                 }
               </ul>
               <app-button
@@ -169,7 +179,14 @@
               [text]="t('actions.save')"
               [loading]="modes.requests.save.isLoading()"
               [disabled]="
-                busy() || !dirty() || requiresReload() || missing() || overlap().length > 0
+                busy() ||
+                !dirty() ||
+                requiresReload() ||
+                missing() ||
+                overlap().length > 0 ||
+                contentOverlap().length > 0 ||
+                images.checking() ||
+                images.invalid()
               "
             />
           </div>

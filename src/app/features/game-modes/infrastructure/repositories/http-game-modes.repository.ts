@@ -1,7 +1,7 @@
 import type { CreateGameModeCommand } from '../../application/commands/create-game-mode.command';
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { map, type Observable } from 'rxjs';
+import { concatMap, map, of, type Observable } from 'rxjs';
 import { environment } from '@environments/environment';
 import { mapHttpFailure } from '@app/core/http/map-http-failure';
 import type { SaveGameModeCommand } from '../../application/commands/save-game-mode.command';
@@ -13,9 +13,12 @@ import {
   decodeSavedGameMode,
 } from '../mappers/game-modes-response.mapper';
 
+import { GameModeInfoUpload } from '../services/game-mode-info-upload.service';
+
 @Injectable()
 export class HttpGameModesRepository implements GameModesRepositoryPort {
   private readonly http = inject(HttpClient);
+  private readonly upload = inject(GameModeInfoUpload);
   private readonly url = environment.apiUrl + '/admin/game-modes';
   private readonly options = { timeout: 10_000 };
 
@@ -25,22 +28,37 @@ export class HttpGameModesRepository implements GameModesRepositoryPort {
       .pipe(map(decodeGameModes), mapHttpFailure());
   }
 
-  create(command: CreateGameModeCommand): Observable<GameMode> {
-    return this.http
-      .post<unknown>(this.url, command, this.options)
-      .pipe(map(decodeCreatedGameMode), mapHttpFailure());
+  create({ info, ...command }: CreateGameModeCommand): Observable<GameMode> {
+    return this.upload
+      .prepare(info)
+      .pipe(
+        concatMap((entries) =>
+          this.http
+            .post<unknown>(this.url, { ...command, info: entries }, this.options)
+            .pipe(map(decodeCreatedGameMode), mapHttpFailure()),
+        ),
+      );
   }
 
-  save({ id, expectedRevision, settings }: SaveGameModeCommand): Observable<GameMode> {
-    return this.http
-      .put<unknown>(
-        this.url + '/' + encodeURIComponent(id),
-        { expectedRevision, ...settings },
-        this.options,
-      )
-      .pipe(
-        map((response) => decodeSavedGameMode(response, id, expectedRevision)),
-        mapHttpFailure(),
-      );
+  save({ id, expectedRevision, settings, info }: SaveGameModeCommand): Observable<GameMode> {
+    return of(info).pipe(
+      concatMap((entries) => (entries ? this.upload.prepare(entries) : of(undefined))),
+      concatMap((entries) =>
+        this.http
+          .put<unknown>(
+            this.url + '/' + encodeURIComponent(id),
+            {
+              expectedRevision,
+              ...settings,
+              ...(entries ? { info: entries } : {}),
+            },
+            this.options,
+          )
+          .pipe(
+            map((response) => decodeSavedGameMode(response, id, expectedRevision)),
+            mapHttpFailure(),
+          ),
+      ),
+    );
   }
 }

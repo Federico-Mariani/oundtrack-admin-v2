@@ -54,6 +54,18 @@ import {
   sameGameModeDraft,
 } from '../../forms/game-mode-draft.form';
 
+import { GameModeContentEditor } from '../../components/game-mode-content-editor/game-mode-content-editor';
+import {
+  assessGameModeContent,
+  createGameModeContentDraft,
+  sameModeContent,
+} from '../../forms/game-mode-content.form';
+import { rebaseGameModeContent } from '../../forms/rebase-game-mode-content.form';
+import {
+  GAME_MODE_CONTENT_IMAGES_PROVIDERS,
+  GameModeContentImages,
+} from '../../services/game-mode-content-images.service';
+
 @Component({
   selector: 'app-game-modes-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -61,6 +73,7 @@ import {
     TranslocoDirective,
     Button,
     FormSection,
+    GameModeContentEditor,
     FocusInvalidOnSubmit,
     Reveal,
     NumberInput,
@@ -71,6 +84,7 @@ import {
   ],
   providers: [
     provideIcons({ lucideGamepad2, lucidePlus, lucideRefreshCw, lucideSave, lucideSettings2 }),
+    ...GAME_MODE_CONTENT_IMAGES_PROVIDERS,
   ],
   templateUrl: './game-modes-page.html',
   host: { '(window:beforeunload)': 'preventDraftLoss($event)' },
@@ -83,7 +97,10 @@ export class GameModesPage implements OnInit {
   private readonly i18n = inject(TranslocoService);
   private readonly notifications = inject(NotificationService);
   private readonly draft = signal(createGameModeDraft());
-  private readonly submitted = signal(false);
+  protected readonly submitted = signal(false);
+  protected readonly content = signal(createGameModeContentDraft());
+  protected readonly images = inject(GameModeContentImages);
+  protected readonly contentOverlap = signal<ReadonlyArray<string>>([]);
   private readonly confirmation = signal(false);
   private readonly createOpen = signal(false);
   protected readonly similarityCleared = computed(() => this.draft().percentageOfSimilarity === '');
@@ -124,7 +141,10 @@ export class GameModesPage implements OnInit {
     return !!mode && assessGameMode(createGameModeDraft(mode)).invalid.length > 0;
   });
   protected readonly dirty = computed(
-    () => !sameGameModeDraft(this.draft(), createGameModeDraft(this.active())),
+    () =>
+      !sameGameModeDraft(this.draft(), createGameModeDraft(this.active())) ||
+      !sameModeContent(this.content(), createGameModeContentDraft(this.active()?.info)) ||
+      this.images.dirty(),
   );
 
   constructor() {
@@ -234,24 +254,36 @@ export class GameModesPage implements OnInit {
       this.requiresReload() ||
       this.missing() ||
       this.overlap().length ||
+      this.contentOverlap().length ||
+      this.images.checking() ||
+      this.images.invalid() ||
       !this.dirty()
     )
       return;
     this.submitted.set(true);
     const mode = this.active();
     const settings = this.assessment().settings;
-    if (mode && settings)
+    const localized = assessGameModeContent(this.content(), this.images.keys(), mode?.info ?? []);
+    if (mode && settings && !localized.needsLocale && !Object.keys(localized.issues).length)
       this.confirm(GameModeConfirmationKind.Save, () => {
         this.modes.actions.save({
           id: mode.id,
           expectedRevision: mode.revision,
           settings: gameModeUpdateSettings(mode, settings),
+          ...(localized.commands.length ? { info: localized.commands } : {}),
         });
       });
   }
 
   protected keepLocal(): void {
     this.overlap.set([]);
+    this.contentOverlap.set([]);
+  }
+
+  protected contentOverlapLabel(entry: string): string {
+    const [language, field] = entry.split('|');
+    const locale = this.i18n.translate('gameModes.editor.content.languages.' + language);
+    return locale + ': ' + this.i18n.translate('gameModes.editor.content.overlap.' + field);
   }
 
   private applySnapshot(modes: ReadonlyArray<GameMode>): void {
@@ -276,8 +308,16 @@ export class GameModesPage implements OnInit {
       this.draft(),
       createGameModeDraft(current),
     );
+    const content = rebaseGameModeContent(
+      previous.info,
+      this.content(),
+      current.info,
+      this.images.keys(),
+    );
     this.active.set(current);
     this.fields().reset(rebase.draft);
+    this.content.set(content.draft);
+    this.contentOverlap.update((entries) => [...new Set([...entries, ...content.overlap])]);
     const unresolved = this.overlap().filter(
       (field) => rebase.draft[field] !== String(current[field] ?? ''),
     );
@@ -288,8 +328,11 @@ export class GameModesPage implements OnInit {
     this.active.set(mode);
     this.selection.set(mode?.id);
     this.fields().reset(createGameModeDraft(mode));
+    this.content.set(createGameModeContentDraft(mode?.info));
+    this.images.reset();
     this.submitted.set(false);
     this.overlap.set([]);
+    this.contentOverlap.set([]);
   }
 
   private confirm(kind: GameModeConfirmationKind, accepted: () => void): void {

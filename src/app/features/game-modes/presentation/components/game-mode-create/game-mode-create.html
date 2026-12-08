@@ -18,32 +18,12 @@
       class="grid min-w-0 gap-(--layout-panel)"
     >
       <legend class="sr-only">{{ t('create.title') }}</legend>
-      <app-form-section data-reveal-item [title]="t('create.identity')">
-        <div class="grid min-w-0 gap-(--layout-detail) sm:grid-cols-2">
-          <app-text-input
-            [comfortable]="true"
-            [formField]="fields.name"
-            [label]="t('create.name')"
-            [messages]="messages('name')"
-          />
-          <app-select-field
-            [comfortable]="true"
-            [formField]="fields.language"
-            [label]="t('create.language')"
-            [items]="[
-              { value: languages.Italian, label: t('create.italian') },
-              { value: languages.English, label: t('create.english') },
-            ]"
-            [disabled]="pending()"
-            [messages]="messages('language')"
-          />
-        </div>
-        <app-textarea
-          [formField]="fields.description"
-          [label]="t('create.optionalDescription')"
-          [messages]="messages('description')"
-        />
-      </app-form-section>
+      <app-game-mode-content-editor
+        data-reveal-item
+        [(draft)]="content"
+        [disabled]="pending()"
+        [submitted]="submitted()"
+      />
       <app-form-section data-reveal-item [title]="t('settings.title')">
         <div class="grid min-w-0 gap-(--layout-detail) sm:grid-cols-2">
           @for (key of settingKeys; track key) {
@@ -83,7 +63,7 @@
         buttonClass="h-11"
         [text]="t('create.action')"
         [loading]="pending()"
-        [disabled]="pending() || ambiguous()"
+        [disabled]="pending() || ambiguous() || images.checking() || images.invalid()"
       />
     </div>
   </form>

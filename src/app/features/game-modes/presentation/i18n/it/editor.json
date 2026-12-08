@@ -60,21 +60,49 @@
   },
   "create": {
     "title": "Crea modalità di gioco",
-    "description": "Scegli un nome, una lingua e le impostazioni della nuova modalità.",
-    "identity": "Informazioni sulla modalità",
-    "name": "Nome",
-    "language": "Lingua",
-    "italian": "Italiano",
-    "english": "Inglese",
-    "optionalDescription": "Descrizione (facoltativa)",
+    "description": "Aggiungi nomi, descrizioni e immagini per lingua, poi imposta le regole.",
     "action": "Crea modalità",
     "saved": "Modalità di gioco creata.",
     "uncertain": "Non è stato possibile confermare la creazione. Chiudi la finestra e controlla l’elenco aggiornato prima di riprovare.",
-    "failed": "La modalità non è stata creata. Controlla i valori inseriti e riprova.",
+    "failed": "La modalità non è stata creata. Controlla i valori inseriti e riprova."
+  },
+  "content": {
+    "title": "Contenuti localizzati",
+    "name": "Nome",
+    "description": "Descrizione (facoltativa)",
+    "languages": {
+      "it-IT": "Italiano",
+      "en-EN": "Inglese"
+    },
     "validation": {
+      "locale": "Inserisci un nome in almeno una lingua.",
+      "required": "Inserisci un nome per questa lingua.",
       "name": "Inserisci un nome di massimo {{name}} caratteri.",
-      "description": "Inserisci al massimo {{description}} caratteri.",
-      "language": "Scegli italiano o inglese."
-    }
+      "description": "Inserisci al massimo {{description}} caratteri."
+    },
+    "overlap": {
+      "name": "Nome",
+      "description": "Descrizione",
+      "image": "Immagine"
+    },
+    "image": {
+      "title": "Immagine (facoltativa)",
+      "shared": "L’immagine si applica solo alla lingua qui sopra.",
+      "preview": "Anteprima immagine della modalità",
+      "discardInvalid": "Scarta selezione non valida",
+      "removeSelection": "Rimuovi l’immagine selezionata",
+      "replace": "Sostituisci immagine",
+      "drop": "Trascina un’immagine qui",
+      "formats": "PNG, JPEG o WebP, fino a 10 MB.",
+      "browse": "Sfoglia file",
+      "checking": "Verifica dell’immagine…",
+      "invalid": "Seleziona un’immagine PNG, JPEG o WebP valida fino a 10 MB.",
+      "single": "Scegli una sola immagine per lingua.",
+      "required": "Scegli un’immagine.",
+      "clearPending": "L’immagine salvata verrà rimossa al salvataggio.",
+      "undoClear": "Annulla rimozione immagine",
+      "clear": "Rimuovi immagine salvata"
+    },
+    "imageUnavailable": "Immagine non disponibile"
   }
 }

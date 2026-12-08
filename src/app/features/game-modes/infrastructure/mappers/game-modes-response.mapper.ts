@@ -1,3 +1,4 @@
+import { GAME_MODE_LANGUAGES, type GameModeInfo } from '../../domain/models/game-mode-info.model';
 import {
   GAME_MODE_EDITABLE_FIELDS,
   isGameModeValue,
@@ -6,6 +7,29 @@ import {
 
 function isRecord(input: unknown): input is Record<string, unknown> {
   return typeof input === 'object' && input !== null && !Array.isArray(input);
+}
+
+function decodeInfo(input: unknown): GameModeInfo {
+  if (!isRecord(input)) throw new TypeError('Invalid game mode content');
+  const language = GAME_MODE_LANGUAGES.find((locale) => locale === input['language']);
+  const { name, description, image } = input;
+  if (
+    !language ||
+    typeof name !== 'string' ||
+    !name.trim() ||
+    (description !== null && typeof description !== 'string') ||
+    (image !== null && (typeof image !== 'string' || !/^https?:\/\//i.test(image)))
+  )
+    throw new TypeError('Invalid game mode content');
+  return { language, name, description, image };
+}
+
+function decodeModeInfo(input: unknown): ReadonlyArray<GameModeInfo> {
+  if (!Array.isArray(input)) throw new TypeError('Invalid game mode content list');
+  const entries = input.map(decodeInfo);
+  if (new Set(entries.map(({ language }) => language)).size !== entries.length)
+    throw new TypeError('Duplicate game mode language');
+  return entries;
 }
 
 function decodeMode(input: unknown): GameMode {
@@ -26,6 +50,7 @@ function decodeMode(input: unknown): GameMode {
   return {
     id: input['id'],
     title: input['title'],
+    info: decodeModeInfo(input['info']),
     revision: input['revision'],
     totalRounds: input['totalRounds'] as number,
     totalHintsForRound: input['totalHintsForRound'] as number,

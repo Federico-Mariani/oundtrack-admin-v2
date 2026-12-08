@@ -1,3 +1,4 @@
+import { GameModeInfoUpload } from './infrastructure/services/game-mode-info-upload.service';
 import { makeEnvironmentProviders, type EnvironmentProviders } from '@angular/core';
 import { provideEffects } from '@ngrx/effects';
 import { provideState } from '@ngrx/store';
@@ -13,6 +14,7 @@ import { HttpGameModesRepository } from './infrastructure/repositories/http-game
 export function provideGameModes(): EnvironmentProviders {
   return makeEnvironmentProviders([
     { provide: GAME_MODES_REPOSITORY, useClass: HttpGameModesRepository },
+    GameModeInfoUpload,
     GameModesFacade,
     GameModesStoreActionsFacade,
     GameModesStoreDataFacade,

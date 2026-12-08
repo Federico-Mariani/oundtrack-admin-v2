@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { environment } from '@environments/environment';
 import { RequestErrorCode } from '@shared/state/request/request-error';
+import { GameModeInfoUpload } from '../services/game-mode-info-upload.service';
 import { HttpGameModesRepository } from './http-game-modes.repository';
 
 const settings = {
@@ -12,7 +13,8 @@ const settings = {
   maxPoints: 1000,
   percentageOfSimilarity: 80,
 };
-const initial = { id: 'ranked', title: 'Ranked', revision: 1, ...settings };
+const info = [{ language: 'en-EN', name: 'Ranked', description: null, image: null }];
+const initial = { id: 'ranked', title: 'Ranked', revision: 1, info, ...settings };
 const url = environment.apiUrl + '/admin/game-modes';
 
 describe('Game mode HTTP contract', () => {
@@ -20,7 +22,12 @@ describe('Game mode HTTP contract', () => {
   let repository: HttpGameModesRepository;
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), HttpGameModesRepository],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        GameModeInfoUpload,
+        HttpGameModesRepository,
+      ],
     });
     http = TestBed.inject(HttpTestingController);
     repository = TestBed.inject(HttpGameModesRepository);
@@ -48,9 +55,7 @@ describe('Game mode HTTP contract', () => {
     const received = vi.fn();
     const command = {
       ...settings,
-      name: 'Quick play',
-      language: 'en-EN',
-      description: 'Short rounds',
+      info: [{ language: 'en-EN', name: 'Quick play', description: 'Short rounds' }],
       percentageOfSimilarity: null,
     } as const;
     repository.create(command).subscribe(received);
@@ -59,7 +64,8 @@ describe('Game mode HTTP contract', () => {
     const created = {
       ...initial,
       id: 'new-mode',
-      title: command.name,
+      title: command.info[0].name,
+      info: [{ ...command.info[0], image: null }],
       percentageOfSimilarity: null,
       revision: 3,
     };

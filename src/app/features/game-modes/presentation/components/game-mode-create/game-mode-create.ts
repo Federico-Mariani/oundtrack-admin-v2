@@ -18,22 +18,21 @@ import type { ModalContent } from '@shared/ui/modal/modal-content';
 import { ModalFrame } from '@shared/ui/modal/modal-frame';
 import { NumberInput } from '@shared/ui/number-input/number-input';
 import { Reveal } from '@shared/ui/motion/reveal';
-import { SelectField } from '@shared/ui/select-field/select-field';
-import { TextInput } from '@shared/ui/text-input/text-input';
-import { Textarea } from '@shared/ui/textarea/textarea';
-import { GameModeLanguage } from '../../../application/commands/create-game-mode.command';
 import { GameModesFacade } from '../../../application/state/facades/game-modes.facade';
 import {
   GAME_MODE_EDITABLE_FIELDS,
   GAME_MODE_LIMITS,
   type GameMode,
+  type GameModeField,
 } from '../../../domain/models/game-modes.model';
+import { assessCreateMode } from '../../forms/create-game-mode.form';
+import { assessGameMode, createGameModeDraft } from '../../forms/game-mode-draft.form';
+import { createGameModeContentDraft } from '../../forms/game-mode-content.form';
 import {
-  assessCreateMode,
-  createModeDraft,
-  GAME_MODE_TEXT_LIMITS,
-  type CreateGameModeField,
-} from '../../forms/create-game-mode.form';
+  GAME_MODE_CONTENT_IMAGES_PROVIDERS,
+  GameModeContentImages,
+} from '../../services/game-mode-content-images.service';
+import { GameModeContentEditor } from '../game-mode-content-editor/game-mode-content-editor';
 
 @Component({
   selector: 'app-game-mode-create',
@@ -45,11 +44,10 @@ import {
     ModalFrame,
     NumberInput,
     Reveal,
-    SelectField,
-    TextInput,
-    Textarea,
+    GameModeContentEditor,
     TranslocoDirective,
   ],
+  providers: GAME_MODE_CONTENT_IMAGES_PROVIDERS,
   templateUrl: './game-mode-create.html',
 })
 export class GameModeCreate implements ModalContent<undefined, GameMode> {
@@ -57,14 +55,14 @@ export class GameModeCreate implements ModalContent<undefined, GameMode> {
   readonly ref = inject<BrnDialogRef<GameMode>>(BrnDialogRef);
   private readonly modes = inject(GameModesFacade);
   private readonly i18n = inject(TranslocoService);
-  private readonly draft = signal(createModeDraft());
-  private readonly submitted = signal(false);
-  private readonly assessment = computed(() => assessCreateMode(this.draft()));
+  private readonly draft = signal(createGameModeDraft());
+  protected readonly content = signal(createGameModeContentDraft());
+  protected readonly images = inject(GameModeContentImages);
+  protected readonly submitted = signal(false);
+  private readonly assessment = computed(() => assessGameMode(this.draft()));
   protected readonly fields = form(this.draft);
   protected readonly settingKeys = GAME_MODE_EDITABLE_FIELDS;
   protected readonly limits = GAME_MODE_LIMITS;
-  protected readonly textLimits = GAME_MODE_TEXT_LIMITS;
-  protected readonly languages = GameModeLanguage;
   protected readonly pending = this.modes.requests.create.isLoading;
   protected readonly failure = this.modes.requests.create.error;
   protected readonly ambiguous = computed(() => {
@@ -86,19 +84,18 @@ export class GameModeCreate implements ModalContent<undefined, GameMode> {
     });
   }
 
-  protected messages(field: CreateGameModeField): ReadonlyArray<string> {
-    if (!this.submitted() || !this.assessment().invalid.includes(field)) return [];
-    if (field === 'name' || field === 'description' || field === 'language') {
-      return [this.i18n.translate('gameModes.editor.create.validation.' + field, this.textLimits)];
-    }
-    return [this.i18n.translate('gameModes.editor.validation.range', GAME_MODE_LIMITS[field])];
+  protected messages(field: GameModeField): ReadonlyArray<string> {
+    return this.submitted() && this.assessment().invalid.includes(field)
+      ? [this.i18n.translate('gameModes.editor.validation.range', GAME_MODE_LIMITS[field])]
+      : [];
   }
 
   protected submit(event: Event): void {
     event.preventDefault();
-    if (this.pending() || this.ambiguous()) return;
+    if (this.pending() || this.ambiguous() || this.images.checking() || this.images.invalid())
+      return;
     this.submitted.set(true);
-    const command = this.assessment().command;
+    const command = assessCreateMode(this.draft(), this.content(), this.images.keys());
     if (command) this.modes.actions.create(command);
   }
 }

@@ -60,21 +60,49 @@
   },
   "create": {
     "title": "Create game mode",
-    "description": "Choose a name, language and settings for the new mode.",
-    "identity": "Mode information",
-    "name": "Name",
-    "language": "Language",
-    "italian": "Italian",
-    "english": "English",
-    "optionalDescription": "Description (optional)",
+    "description": "Add localized titles, descriptions and images, then set the rules.",
     "action": "Create mode",
     "saved": "Game mode created.",
     "uncertain": "Creation could not be confirmed. Close this dialog and check the refreshed list before trying again.",
-    "failed": "The mode was not created. Check your entries and try again.",
+    "failed": "The mode was not created. Check your entries and try again."
+  },
+  "content": {
+    "title": "Localized content",
+    "name": "Name",
+    "description": "Description (optional)",
+    "languages": {
+      "it-IT": "Italian",
+      "en-EN": "English"
+    },
     "validation": {
+      "locale": "Enter a name in at least one language.",
+      "required": "Enter a name for this language.",
       "name": "Enter a name of at most {{name}} characters.",
-      "description": "Enter up to {{description}} characters.",
-      "language": "Choose Italian or English."
-    }
+      "description": "Enter up to {{description}} characters."
+    },
+    "overlap": {
+      "name": "Name",
+      "description": "Description",
+      "image": "Image"
+    },
+    "image": {
+      "title": "Image (optional)",
+      "shared": "This image applies only to the language above.",
+      "preview": "Mode image preview",
+      "discardInvalid": "Discard failed selection",
+      "removeSelection": "Remove selected image",
+      "replace": "Replace image",
+      "drop": "Drop an image here",
+      "formats": "PNG, JPEG or WebP, up to 10 MB.",
+      "browse": "Browse files",
+      "checking": "Checking image…",
+      "invalid": "Select a valid PNG, JPEG or WebP image up to 10 MB.",
+      "single": "Choose one image for this language.",
+      "required": "Choose an image.",
+      "clearPending": "The saved image will be removed when you save.",
+      "undoClear": "Undo image removal",
+      "clear": "Remove saved image"
+    },
+    "imageUnavailable": "Image unavailable"
   }
 }
