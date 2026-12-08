@@ -1,0 +1,71 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { environment } from '@environments/environment';
+import { RequestErrorCode } from '@shared/state/request/request-error';
+import { HttpGameModesRepository } from './http-game-modes.repository';
+
+const settings = {
+  totalRounds: 10,
+  totalHintsForRound: 2,
+  totalSecondsForRespond: 45,
+  maxPoints: 1000,
+  percentageOfSimilarity: 80,
+};
+const initial = { id: 'ranked', title: 'Ranked', revision: 1, ...settings };
+const url = environment.apiUrl + '/admin/game-modes';
+
+describe('Game mode HTTP contract', () => {
+  let http: HttpTestingController;
+  let repository: HttpGameModesRepository;
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting(), HttpGameModesRepository],
+    });
+    http = TestBed.inject(HttpTestingController);
+    repository = TestBed.inject(HttpGameModesRepository);
+  });
+  afterEach(() => {
+    http.verify();
+  });
+
+  it('unwraps the configured game modes', () => {
+    const next = vi.fn();
+    repository.read().subscribe(next);
+    http.expectOne({ method: 'GET', url }).flush({ data: [initial] });
+    expect(next).toHaveBeenCalledWith([initial]);
+  });
+
+  it('passes only the revision and the settings into the PUT request', () => {
+    const next = vi.fn();
+    const id = 'ranked-2026';
+    repository.save({ id, expectedRevision: 1, settings }).subscribe(next);
+    const request = http.expectOne({ method: 'PUT', url: url + '/' + id });
+    expect(request.request.body).toEqual({ expectedRevision: 1, ...settings });
+    const data = { ...initial, id, revision: 2 };
+    request.flush({ data });
+    expect(next).toHaveBeenCalledWith(data);
+  });
+
+  it('surfaces optimistic conflicts without automatically retrying the mutation', () => {
+    const error = vi.fn();
+    repository.save({ id: initial.id, expectedRevision: 1, settings }).subscribe({ error });
+    http
+      .expectOne({ method: 'PUT', url: url + '/ranked' })
+      .flush({ message: 'Conflict' }, { status: 409, statusText: 'Conflict' });
+    expect(error).toHaveBeenCalledWith(
+      expect.objectContaining({ code: RequestErrorCode.Conflict }),
+    );
+  });
+
+  it('rejects duplicate IDs, malformed settings and responses for another mode', () => {
+    const error = vi.fn();
+    repository.read().subscribe({ error });
+    http.expectOne(url).flush({ data: [initial, initial] });
+    repository.read().subscribe({ error });
+    http.expectOne(url).flush({ data: [{ ...initial, totalHintsForRound: 6 }] });
+    repository.save({ id: initial.id, expectedRevision: 1, settings }).subscribe({ error });
+    http.expectOne(url + '/ranked').flush({ data: { ...initial, id: 'local' } });
+    expect(error).toHaveBeenCalledTimes(3);
+  });
+});

@@ -1,0 +1,255 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ViewContainerRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  type OnInit,
+} from '@angular/core';
+import { form } from '@angular/forms/signals';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { provideIcons } from '@ng-icons/core';
+import { lucideGamepad2, lucideRefreshCw, lucideSave, lucideSettings2 } from '@ng-icons/lucide';
+import { finalize, map, type Observable } from 'rxjs';
+import { NotificationService } from '@app/core/notifications/notification.service';
+import { RequestErrorCode } from '@shared/state/request/request-error';
+import { Button } from '@shared/ui/button/button';
+import { FocusInvalidOnSubmit } from '@shared/ui/form-focus/focus-invalid-on-submit';
+import { FormSection } from '@shared/ui/form-section/form-section';
+import { ModalSize } from '@shared/ui/modal/modal-options';
+import { ModalService } from '@shared/ui/modal/modal.service';
+import { Reveal } from '@shared/ui/motion/reveal';
+import { NumberInput } from '@shared/ui/number-input/number-input';
+import { PageHeader } from '@shared/ui/page-header/page-header';
+import { PanelHeading } from '@shared/ui/panel-heading/panel-heading';
+import { Select } from '@shared/ui/select/select';
+import { Shimmer } from '@shared/ui/shimmer/shimmer';
+import { GameModesFacade } from '../../../application/state/facades/game-modes.facade';
+import {
+  GAME_MODE_FIELDS,
+  GAME_MODE_LIMITS,
+  type GameMode,
+  type GameModeField,
+} from '../../../domain/models/game-modes.model';
+import {
+  GameModeConfirmation,
+  GameModeConfirmationKind,
+} from '../../components/game-mode-confirmation/game-mode-confirmation';
+import {
+  assessGameMode,
+  createGameModeDraft,
+  rebaseGameModeDraft,
+  sameGameModeDraft,
+} from '../../forms/game-mode-draft.form';
+
+@Component({
+  selector: 'app-game-modes-page',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    TranslocoDirective,
+    Button,
+    FormSection,
+    FocusInvalidOnSubmit,
+    Reveal,
+    NumberInput,
+    PageHeader,
+    PanelHeading,
+    Select,
+    Shimmer,
+  ],
+  providers: [provideIcons({ lucideGamepad2, lucideRefreshCw, lucideSave, lucideSettings2 })],
+  templateUrl: './game-modes-page.html',
+  host: { '(window:beforeunload)': 'preventDraftLoss($event)' },
+})
+export class GameModesPage implements OnInit {
+  protected readonly modes = inject(GameModesFacade);
+  private readonly modal = inject(ModalService);
+  private readonly view = inject(ViewContainerRef);
+  private readonly i18n = inject(TranslocoService);
+  private readonly notifications = inject(NotificationService);
+  private readonly draft = signal(createGameModeDraft());
+  private readonly submitted = signal(false);
+  private readonly confirmation = signal(false);
+  protected readonly active = signal<GameMode | undefined>(undefined);
+  protected readonly selection = signal<string | undefined>(undefined);
+  protected readonly overlap = signal<ReadonlyArray<GameModeField>>([]);
+  protected readonly fields = form(this.draft);
+  protected readonly settingKeys = GAME_MODE_FIELDS;
+  protected readonly limits = GAME_MODE_LIMITS;
+  protected readonly choices = computed(
+    () => this.modes.data.snapshot()?.map(({ id, title }) => ({ value: id, label: title })) ?? [],
+  );
+  protected readonly busy = computed(
+    () => this.modes.requests.read.isLoading() || this.modes.requests.save.isLoading(),
+  );
+  protected readonly conflict = computed(
+    () => this.modes.requests.save.error()?.code === RequestErrorCode.Conflict,
+  );
+  protected readonly requiresReload = computed(() => {
+    const code = this.modes.requests.save.error()?.code;
+    return (
+      code === RequestErrorCode.Conflict ||
+      code === RequestErrorCode.Network ||
+      code === RequestErrorCode.Server ||
+      code === RequestErrorCode.Unknown
+    );
+  });
+  protected readonly missing = computed(() => {
+    const active = this.active();
+    return !!active && !this.choices().some(({ value }) => value === active.id);
+  });
+  private readonly assessment = computed(() => assessGameMode(this.draft()));
+  protected readonly dirty = computed(
+    () => !sameGameModeDraft(this.draft(), createGameModeDraft(this.active())),
+  );
+
+  constructor() {
+    effect(() => {
+      const modes = this.modes.data.snapshot();
+      if (modes)
+        untracked(() => {
+          this.applySnapshot(modes);
+        });
+    });
+    effect(() => {
+      if (this.modes.requests.save.isSuccess())
+        untracked(() => {
+          this.notifications.success(this.i18n.translate('gameModes.editor.feedback.saved'));
+        });
+    });
+  }
+
+  ngOnInit(): void {
+    this.modes.actions.read();
+  }
+
+  canLeave(): boolean | Observable<boolean> {
+    if (this.modes.requests.save.isLoading() || this.confirmation()) return false;
+    return this.dirty() ? this.openConfirmation(GameModeConfirmationKind.Discard) : true;
+  }
+
+  protected preventDraftLoss(event: BeforeUnloadEvent): void {
+    if (this.dirty() || this.modes.requests.save.isLoading()) event.preventDefault();
+  }
+
+  protected messages(field: GameModeField): ReadonlyArray<string> {
+    return this.submitted() && this.assessment().invalid.includes(field)
+      ? [this.i18n.translate('gameModes.editor.validation.range', GAME_MODE_LIMITS[field])]
+      : [];
+  }
+
+  protected selectMode(id: string): void {
+    const mode = this.modes.data.snapshot()?.find((candidate) => candidate.id === id);
+    if (!mode || mode.id === this.active()?.id || this.busy() || this.confirmation()) return;
+    const switchMode = (): void => {
+      this.modes.actions.clearSaveError();
+      this.select(mode);
+    };
+    if (!this.dirty()) {
+      switchMode();
+      return;
+    }
+    // Spartan updates its selected value optimistically; restore the controlled value on cancel.
+    this.selection.set(id);
+    this.openConfirmation(GameModeConfirmationKind.Discard).subscribe((confirmed) => {
+      if (confirmed) switchMode();
+      else this.selection.set(this.active()?.id);
+    });
+  }
+
+  protected reload(): void {
+    if (!this.busy()) this.modes.actions.read();
+  }
+
+  protected reset(): void {
+    if (!this.busy() && this.dirty()) {
+      this.confirm(GameModeConfirmationKind.Discard, () => {
+        this.select(this.missing() ? this.modes.data.snapshot()?.at(0) : this.active());
+      });
+    }
+  }
+
+  protected save(): void {
+    if (
+      this.busy() ||
+      this.requiresReload() ||
+      this.missing() ||
+      this.overlap().length ||
+      !this.dirty()
+    )
+      return;
+    this.submitted.set(true);
+    const mode = this.active();
+    const settings = this.assessment().settings;
+    if (mode && settings)
+      this.confirm(GameModeConfirmationKind.Save, () => {
+        this.modes.actions.save({ id: mode.id, expectedRevision: mode.revision, settings });
+      });
+  }
+
+  protected keepLocal(): void {
+    this.overlap.set([]);
+  }
+
+  private applySnapshot(modes: ReadonlyArray<GameMode>): void {
+    const previous = this.active();
+    if (!previous) {
+      this.select(modes.at(0));
+      return;
+    }
+    const current = modes.find(({ id }) => id === previous.id);
+    if (!current) {
+      if (!this.dirty()) this.select(modes.at(0));
+      return;
+    }
+    if (!this.dirty() || this.modes.requests.save.isSuccess()) {
+      this.select(current);
+      return;
+    }
+    // A canceled/failed write may already have reached the server; identical fields resolve cleanly.
+    const rebase = rebaseGameModeDraft(
+      createGameModeDraft(previous),
+      this.draft(),
+      createGameModeDraft(current),
+    );
+    this.active.set(current);
+    this.fields().reset(rebase.draft);
+    const unresolved = this.overlap().filter(
+      (field) => rebase.draft[field] !== String(current[field]),
+    );
+    this.overlap.set([...new Set([...unresolved, ...rebase.overlap])]);
+  }
+
+  private select(mode?: GameMode): void {
+    this.active.set(mode);
+    this.selection.set(mode?.id);
+    this.fields().reset(createGameModeDraft(mode));
+    this.submitted.set(false);
+    this.overlap.set([]);
+  }
+
+  private confirm(kind: GameModeConfirmationKind, accepted: () => void): void {
+    if (this.confirmation()) return;
+    this.openConfirmation(kind).subscribe((confirmed) => {
+      if (confirmed) accepted();
+    });
+  }
+
+  private openConfirmation(kind: GameModeConfirmationKind): Observable<boolean> {
+    this.confirmation.set(true);
+    return this.modal
+      .open(GameModeConfirmation, kind, {
+        viewContainerRef: this.view,
+        size: ModalSize.Compact,
+      })
+      .closed$.pipe(
+        map((confirmed) => confirmed === true),
+        finalize(() => {
+          this.confirmation.set(false);
+        }),
+      );
+  }
+}

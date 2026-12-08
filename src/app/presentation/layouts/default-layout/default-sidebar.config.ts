@@ -1,3 +1,4 @@
+import { GAME_MODES_NAVIGATION } from '@features/game-modes';
 import { MAINTENANCE_NAVIGATION } from '@features/maintenance';
 import { GAMEPLAY_RULES_NAVIGATION } from '@features/gameplay-rules';
 import { CONSUMABLES_NAVIGATION } from '@features/consumables';
@@ -59,6 +60,12 @@ export const DEFAULT_SIDEBAR_GROUPS: ReadonlyArray<SidebarGroup> = [
     id: 'game-settings',
     labelKey: 'sidebar.menu.gameSettings',
     items: [
+      {
+        id: 'game-modes',
+        labelKey: 'sidebar.menu.gameModes',
+        icon: 'lucideGamepad2',
+        commands: GAME_MODES_NAVIGATION.root(),
+      },
       {
         id: 'gameplay-rules',
         labelKey: 'sidebar.menu.gameplayRules',

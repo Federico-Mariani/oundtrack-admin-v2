@@ -1,0 +1,54 @@
+import {
+  GAME_MODE_FIELDS,
+  isGameModeValue,
+  type GameMode,
+} from '../../domain/models/game-modes.model';
+
+function isRecord(input: unknown): input is Record<string, unknown> {
+  return typeof input === 'object' && input !== null && !Array.isArray(input);
+}
+
+function decodeMode(input: unknown): GameMode {
+  if (
+    !isRecord(input) ||
+    typeof input['id'] !== 'string' ||
+    !input['id'].trim() ||
+    typeof input['title'] !== 'string' ||
+    !input['title'].trim() ||
+    typeof input['revision'] !== 'number' ||
+    !Number.isSafeInteger(input['revision']) ||
+    input['revision'] < 0 ||
+    !GAME_MODE_FIELDS.every((field) => isGameModeValue(field, input[field]))
+  )
+    throw new TypeError('Invalid game mode response');
+  return {
+    id: input['id'],
+    title: input['title'],
+    revision: input['revision'],
+    totalRounds: input['totalRounds'] as number,
+    totalHintsForRound: input['totalHintsForRound'] as number,
+    totalSecondsForRespond: input['totalSecondsForRespond'] as number,
+    maxPoints: input['maxPoints'] as number,
+    percentageOfSimilarity: input['percentageOfSimilarity'] as number,
+  };
+}
+
+export function decodeGameModes(input: unknown): ReadonlyArray<GameMode> {
+  if (!isRecord(input) || !Array.isArray(input['data']))
+    throw new TypeError('Invalid game modes list');
+  const modes = input['data'].map(decodeMode);
+  if (new Set(modes.map((mode) => mode.id)).size !== modes.length)
+    throw new TypeError('Duplicate game mode identity');
+  return modes;
+}
+
+export function decodeSavedGameMode(
+  input: unknown,
+  id: string,
+  expectedRevision: number,
+): GameMode {
+  const mode = decodeMode(isRecord(input) ? input['data'] : undefined);
+  if (mode.id !== id || mode.revision < expectedRevision)
+    throw new TypeError('Invalid game mode save response');
+  return mode;
+}
