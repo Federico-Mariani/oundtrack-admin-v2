@@ -1,4 +1,5 @@
 import {
+  GAME_MODE_EDITABLE_FIELDS,
   GAME_MODE_FIELDS,
   isGameModeValue,
   type GameModeField,
@@ -30,9 +31,10 @@ export function assessGameMode(draft: GameModeDraft): {
     totalHintsForRound: Number(draft.totalHintsForRound),
     totalSecondsForRespond: Number(draft.totalSecondsForRespond),
     maxPoints: Number(draft.maxPoints),
-    percentageOfSimilarity: Number(draft.percentageOfSimilarity),
+    percentageOfSimilarity:
+      draft.percentageOfSimilarity === '' ? null : Number(draft.percentageOfSimilarity),
   };
-  const invalid = GAME_MODE_FIELDS.filter(
+  const invalid = GAME_MODE_EDITABLE_FIELDS.filter(
     (field) => !/^\d+$/.test(draft[field]) || !isGameModeValue(field, values[field]),
   );
   return { invalid, settings: invalid.length ? null : values };
@@ -52,4 +54,15 @@ export function rebaseGameModeDraft(
     }
   }
   return { draft, overlap };
+}
+
+export function gameModeUpdateSettings(
+  active: GameModeSettings,
+  settings: GameModeSettings,
+): Omit<GameModeSettings, 'percentageOfSimilarity'> &
+  Partial<Pick<GameModeSettings, 'percentageOfSimilarity'>> {
+  const { percentageOfSimilarity, ...editable } = settings;
+  return active.percentageOfSimilarity === percentageOfSimilarity
+    ? editable
+    : { ...editable, percentageOfSimilarity };
 }

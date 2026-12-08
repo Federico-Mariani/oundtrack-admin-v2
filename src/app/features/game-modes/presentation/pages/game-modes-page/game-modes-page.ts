@@ -13,7 +13,13 @@ import {
 import { form } from '@angular/forms/signals';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { provideIcons } from '@ng-icons/core';
-import { lucideGamepad2, lucideRefreshCw, lucideSave, lucideSettings2 } from '@ng-icons/lucide';
+import {
+  lucideGamepad2,
+  lucidePlus,
+  lucideRefreshCw,
+  lucideSave,
+  lucideSettings2,
+} from '@ng-icons/lucide';
 import { finalize, map, type Observable } from 'rxjs';
 import { NotificationService } from '@app/core/notifications/notification.service';
 import { RequestErrorCode } from '@shared/state/request/request-error';
@@ -30,11 +36,12 @@ import { Select } from '@shared/ui/select/select';
 import { Shimmer } from '@shared/ui/shimmer/shimmer';
 import { GameModesFacade } from '../../../application/state/facades/game-modes.facade';
 import {
-  GAME_MODE_FIELDS,
+  GAME_MODE_EDITABLE_FIELDS,
   GAME_MODE_LIMITS,
   type GameMode,
   type GameModeField,
 } from '../../../domain/models/game-modes.model';
+import { GameModeCreate } from '../../components/game-mode-create/game-mode-create';
 import {
   GameModeConfirmation,
   GameModeConfirmationKind,
@@ -42,6 +49,7 @@ import {
 import {
   assessGameMode,
   createGameModeDraft,
+  gameModeUpdateSettings,
   rebaseGameModeDraft,
   sameGameModeDraft,
 } from '../../forms/game-mode-draft.form';
@@ -61,7 +69,9 @@ import {
     Select,
     Shimmer,
   ],
-  providers: [provideIcons({ lucideGamepad2, lucideRefreshCw, lucideSave, lucideSettings2 })],
+  providers: [
+    provideIcons({ lucideGamepad2, lucidePlus, lucideRefreshCw, lucideSave, lucideSettings2 }),
+  ],
   templateUrl: './game-modes-page.html',
   host: { '(window:beforeunload)': 'preventDraftLoss($event)' },
 })
@@ -75,17 +85,22 @@ export class GameModesPage implements OnInit {
   private readonly draft = signal(createGameModeDraft());
   private readonly submitted = signal(false);
   private readonly confirmation = signal(false);
+  private readonly createOpen = signal(false);
+  protected readonly similarityCleared = computed(() => this.draft().percentageOfSimilarity === '');
   protected readonly active = signal<GameMode | undefined>(undefined);
   protected readonly selection = signal<string | undefined>(undefined);
   protected readonly overlap = signal<ReadonlyArray<GameModeField>>([]);
   protected readonly fields = form(this.draft);
-  protected readonly settingKeys = GAME_MODE_FIELDS;
+  protected readonly settingKeys = GAME_MODE_EDITABLE_FIELDS;
   protected readonly limits = GAME_MODE_LIMITS;
   protected readonly choices = computed(
     () => this.modes.data.snapshot()?.map(({ id, title }) => ({ value: id, label: title })) ?? [],
   );
   protected readonly busy = computed(
-    () => this.modes.requests.read.isLoading() || this.modes.requests.save.isLoading(),
+    () =>
+      this.modes.requests.read.isLoading() ||
+      this.modes.requests.save.isLoading() ||
+      this.createOpen(),
   );
   protected readonly conflict = computed(
     () => this.modes.requests.save.error()?.code === RequestErrorCode.Conflict,
@@ -133,12 +148,14 @@ export class GameModesPage implements OnInit {
   }
 
   canLeave(): boolean | Observable<boolean> {
-    if (this.modes.requests.save.isLoading() || this.confirmation()) return false;
+    if (this.modes.requests.save.isLoading() || this.confirmation() || this.createOpen())
+      return false;
     return this.dirty() ? this.openConfirmation(GameModeConfirmationKind.Discard) : true;
   }
 
   protected preventDraftLoss(event: BeforeUnloadEvent): void {
-    if (this.dirty() || this.modes.requests.save.isLoading()) event.preventDefault();
+    if (this.dirty() || this.modes.requests.save.isLoading() || this.createOpen())
+      event.preventDefault();
   }
 
   protected messages(field: GameModeField): ReadonlyArray<string> {
@@ -167,6 +184,38 @@ export class GameModesPage implements OnInit {
     });
   }
 
+  protected openCreate(): void {
+    if (this.busy() || this.confirmation()) return;
+    this.modes.actions.clearCreate();
+    if (this.modes.requests.save.isSuccess()) this.modes.actions.clearSaveError();
+    this.createOpen.set(true);
+    const dialog = this.modal.open(GameModeCreate, undefined, {
+      viewContainerRef: this.view,
+      size: ModalSize.Form,
+      disableClose: true,
+    });
+    dialog.closing$.subscribe(() => {
+      this.changeDetector.markForCheck();
+    });
+    dialog.closed$.subscribe((newMode) => {
+      const attempted = this.modes.requests.create.isError();
+      this.createOpen.set(false);
+      if (newMode) {
+        this.notifications.success(this.i18n.translate('gameModes.editor.create.saved'));
+        if (!this.dirty()) this.select(newMode);
+      }
+      this.modes.actions.clearCreate();
+      // POST does not compare the cached revision: refresh instead of importing it to other modes.
+      if (newMode || attempted) this.modes.actions.read();
+    });
+  }
+
+  protected toggleLegacySimilarity(): void {
+    const value = this.active()?.percentageOfSimilarity;
+    if (value === null || value === undefined || this.busy()) return;
+    this.fields.percentageOfSimilarity().value.set(this.similarityCleared() ? String(value) : '');
+  }
+
   protected reload(): void {
     if (!this.busy()) this.modes.actions.read();
   }
@@ -193,7 +242,11 @@ export class GameModesPage implements OnInit {
     const settings = this.assessment().settings;
     if (mode && settings)
       this.confirm(GameModeConfirmationKind.Save, () => {
-        this.modes.actions.save({ id: mode.id, expectedRevision: mode.revision, settings });
+        this.modes.actions.save({
+          id: mode.id,
+          expectedRevision: mode.revision,
+          settings: gameModeUpdateSettings(mode, settings),
+        });
       });
   }
 
@@ -212,6 +265,7 @@ export class GameModesPage implements OnInit {
       if (!this.dirty()) this.select(modes.at(0));
       return;
     }
+    if (current === previous) return;
     if (!this.dirty() || this.modes.requests.save.isSuccess()) {
       this.select(current);
       return;
@@ -225,7 +279,7 @@ export class GameModesPage implements OnInit {
     this.active.set(current);
     this.fields().reset(rebase.draft);
     const unresolved = this.overlap().filter(
-      (field) => rebase.draft[field] !== String(current[field]),
+      (field) => rebase.draft[field] !== String(current[field] ?? ''),
     );
     this.overlap.set([...new Set([...unresolved, ...rebase.overlap])]);
   }

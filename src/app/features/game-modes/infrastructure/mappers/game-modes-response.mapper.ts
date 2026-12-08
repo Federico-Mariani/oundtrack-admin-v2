@@ -1,5 +1,5 @@
 import {
-  GAME_MODE_FIELDS,
+  GAME_MODE_EDITABLE_FIELDS,
   isGameModeValue,
   type GameMode,
 } from '../../domain/models/game-modes.model';
@@ -18,7 +18,9 @@ function decodeMode(input: unknown): GameMode {
     typeof input['revision'] !== 'number' ||
     !Number.isSafeInteger(input['revision']) ||
     input['revision'] < 0 ||
-    !GAME_MODE_FIELDS.every((field) => Number.isSafeInteger(input[field]))
+    !GAME_MODE_EDITABLE_FIELDS.every((field) => Number.isSafeInteger(input[field])) ||
+    (input['percentageOfSimilarity'] !== null &&
+      !Number.isSafeInteger(input['percentageOfSimilarity']))
   )
     throw new TypeError('Invalid game mode response');
   return {
@@ -29,7 +31,7 @@ function decodeMode(input: unknown): GameMode {
     totalHintsForRound: input['totalHintsForRound'] as number,
     totalSecondsForRespond: input['totalSecondsForRespond'] as number,
     maxPoints: input['maxPoints'] as number,
-    percentageOfSimilarity: input['percentageOfSimilarity'] as number,
+    percentageOfSimilarity: input['percentageOfSimilarity'] as number | null,
   };
 }
 
@@ -52,8 +54,18 @@ export function decodeSavedGameMode(
   if (
     mode.id !== id ||
     mode.revision < expectedRevision ||
-    !GAME_MODE_FIELDS.every((field) => isGameModeValue(field, mode[field]))
+    !GAME_MODE_EDITABLE_FIELDS.every((field) => isGameModeValue(field, mode[field]))
   )
     throw new TypeError('Invalid game mode save response');
+  return mode;
+}
+
+export function decodeCreatedGameMode(input: unknown): GameMode {
+  const mode = decodeMode(isRecord(input) ? input['data'] : undefined);
+  if (
+    mode.percentageOfSimilarity !== null ||
+    !GAME_MODE_EDITABLE_FIELDS.every((field) => isGameModeValue(field, mode[field]))
+  )
+    throw new TypeError('Invalid game mode creation response');
   return mode;
 }

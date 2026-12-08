@@ -7,5 +7,8 @@ import { gameModesFeature } from '../game-modes.feature';
 export class GameModesStoreRequestsFacade {
   private readonly store = inject(Store);
   readonly read = createRequestSignals(this.store.selectSignal(gameModesFeature.selectReadRequest));
+  readonly create = createRequestSignals(
+    this.store.selectSignal(gameModesFeature.selectCreateRequest),
+  );
   readonly save = createRequestSignals(this.store.selectSignal(gameModesFeature.selectSaveRequest));
 }

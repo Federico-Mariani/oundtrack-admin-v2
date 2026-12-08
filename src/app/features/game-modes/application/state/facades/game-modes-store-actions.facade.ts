@@ -1,3 +1,5 @@
+import type { CreateGameModeCommand } from '../../commands/create-game-mode.command';
+import { CreateGameModeActions } from '../actions/game-modes-create.actions';
 import { Injectable, inject } from '@angular/core';
 import { Store } from '@ngrx/store';
 import type { SaveGameModeCommand } from '../../commands/save-game-mode.command';
@@ -21,7 +23,19 @@ export class GameModesStoreActionsFacade {
     if (!this.isBusy()) this.store.dispatch(SaveGameModeActions.reset());
   }
 
+  create(command: CreateGameModeCommand): void {
+    if (!this.isBusy()) this.store.dispatch(CreateGameModeActions.requested({ command }));
+  }
+
+  clearCreate(): void {
+    if (!this.isBusy()) this.store.dispatch(CreateGameModeActions.reset());
+  }
+
   private isBusy(): boolean {
-    return this.requests.read.isLoading() || this.requests.save.isLoading();
+    return (
+      this.requests.read.isLoading() ||
+      this.requests.save.isLoading() ||
+      this.requests.create.isLoading()
+    );
   }
 }

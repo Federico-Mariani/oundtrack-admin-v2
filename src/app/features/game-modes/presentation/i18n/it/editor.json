@@ -9,8 +9,9 @@
   "settings": {
     "title": "Impostazioni delle regole",
     "description": "Le modifiche valgono solo per le sessioni create dopo il salvataggio.",
-    "similarityHelp": "Una soglia di somiglianza più alta richiede risposte scritte più vicine al titolo corretto.",
-    "scoringOverride": "Il massimo dei punti è il punteggio base per round della modalità. Se in Punti e XP è attivo un punteggio base globale, prevale il valore globale; i bonus tempo globali continuano ad applicarsi."
+    "scoringOverride": "Il massimo dei punti è il punteggio base per round della modalità. Se in Punti e XP è attivo un punteggio base globale, prevale il valore globale; i bonus tempo globali continuano ad applicarsi.",
+    "legacySimilarity": "Soglia di somiglianza precedente: {{value}}%. Non è più configurabile per le nuove modalità.",
+    "legacyCleared": "La soglia di somiglianza precedente verrà rimossa al salvataggio."
   },
   "fields": {
     "totalRounds": "Numero di round",
@@ -24,7 +25,9 @@
     "reset": "Ripristina bozza",
     "reload": "Ricarica",
     "cancel": "Annulla",
-    "keepLocal": "Usa i miei valori per questi campi"
+    "keepLocal": "Usa i miei valori per questi campi",
+    "clearSimilarity": "Rimuovi soglia precedente",
+    "restoreSimilarity": "Annulla rimozione soglia"
   },
   "feedback": {
     "legacyValues": "Questa modalità contiene valori precedenti ai limiti attuali. Correggi i campi segnalati prima di salvare.",
@@ -53,6 +56,25 @@
       "title": "Scartare la bozza?",
       "description": "Le modifiche non salvate a questa modalità andranno perse.",
       "action": "Scarta bozza"
+    }
+  },
+  "create": {
+    "title": "Crea modalità di gioco",
+    "description": "Scegli un nome, una lingua e le impostazioni della nuova modalità.",
+    "identity": "Informazioni sulla modalità",
+    "name": "Nome",
+    "language": "Lingua",
+    "italian": "Italiano",
+    "english": "Inglese",
+    "optionalDescription": "Descrizione (facoltativa)",
+    "action": "Crea modalità",
+    "saved": "Modalità di gioco creata.",
+    "uncertain": "Non è stato possibile confermare la creazione. Chiudi la finestra e controlla l’elenco aggiornato prima di riprovare.",
+    "failed": "La modalità non è stata creata. Controlla i valori inseriti e riprova.",
+    "validation": {
+      "name": "Inserisci un nome di massimo {{name}} caratteri.",
+      "description": "Inserisci al massimo {{description}} caratteri.",
+      "language": "Scegli italiano o inglese."
     }
   }
 }

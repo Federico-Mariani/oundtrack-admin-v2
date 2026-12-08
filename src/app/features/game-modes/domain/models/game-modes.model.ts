@@ -8,7 +8,14 @@ export const GAME_MODE_LIMITS = {
 
 export type GameModeField = keyof typeof GAME_MODE_LIMITS;
 export const GAME_MODE_FIELDS = Object.keys(GAME_MODE_LIMITS) as Array<GameModeField>;
-export type GameModeSettings = Readonly<Record<GameModeField, number>>;
+export const GAME_MODE_EDITABLE_FIELDS = GAME_MODE_FIELDS.filter(
+  (field) => field !== 'percentageOfSimilarity',
+);
+export type GameModeSettings = Readonly<
+  Record<(typeof GAME_MODE_EDITABLE_FIELDS)[number], number>
+> & {
+  readonly percentageOfSimilarity: number | null;
+};
 export interface GameMode extends GameModeSettings {
   readonly id: string;
   readonly title: string;

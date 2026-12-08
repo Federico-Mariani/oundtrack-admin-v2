@@ -44,6 +44,29 @@ describe('Game mode HTTP contract', () => {
     expect(next).toHaveBeenCalledWith([legacy, initial]);
   });
 
+  it('creates a localized mode with no similarity override', () => {
+    const received = vi.fn();
+    const command = {
+      ...settings,
+      name: 'Quick play',
+      language: 'en-EN',
+      description: 'Short rounds',
+      percentageOfSimilarity: null,
+    } as const;
+    repository.create(command).subscribe(received);
+    const req = http.expectOne({ method: 'POST', url });
+    expect(req.request.body).toEqual(command);
+    const created = {
+      ...initial,
+      id: 'new-mode',
+      title: command.name,
+      percentageOfSimilarity: null,
+      revision: 3,
+    };
+    req.flush({ data: created });
+    expect(received).toHaveBeenCalledWith(created);
+  });
+
   it('keeps strict range checks for the response to a save', () => {
     const error = vi.fn();
     repository.save({ id: initial.id, expectedRevision: 1, settings }).subscribe({ error });

@@ -9,8 +9,9 @@
   "settings": {
     "title": "Rule settings",
     "description": "Changes only apply to new sessions created after saving.",
-    "similarityHelp": "A higher similarity threshold requires written answers to match the correct title more closely.",
-    "scoringOverride": "Maximum points is the mode’s base score per round. If a global base-score override is enabled in Scoring and XP, the global value takes precedence; global time bonuses still apply."
+    "scoringOverride": "Maximum points is the mode’s base score per round. If a global base-score override is enabled in Scoring and XP, the global value takes precedence; global time bonuses still apply.",
+    "legacySimilarity": "Legacy text-similarity threshold: {{value}}%. It is no longer configurable for new modes.",
+    "legacyCleared": "The legacy similarity threshold will be removed when you save."
   },
   "fields": {
     "totalRounds": "Total rounds",
@@ -24,7 +25,9 @@
     "reset": "Reset draft",
     "reload": "Reload",
     "cancel": "Cancel",
-    "keepLocal": "Use my values for these fields"
+    "keepLocal": "Use my values for these fields",
+    "clearSimilarity": "Clear legacy threshold",
+    "restoreSimilarity": "Undo threshold removal"
   },
   "feedback": {
     "legacyValues": "This mode has stored values outside the current limits. Correct the marked fields before saving.",
@@ -53,6 +56,25 @@
       "title": "Discard your draft?",
       "description": "Your unsaved changes to this mode will be lost.",
       "action": "Discard draft"
+    }
+  },
+  "create": {
+    "title": "Create game mode",
+    "description": "Choose a name, language and settings for the new mode.",
+    "identity": "Mode information",
+    "name": "Name",
+    "language": "Language",
+    "italian": "Italian",
+    "english": "English",
+    "optionalDescription": "Description (optional)",
+    "action": "Create mode",
+    "saved": "Game mode created.",
+    "uncertain": "Creation could not be confirmed. Close this dialog and check the refreshed list before trying again.",
+    "failed": "The mode was not created. Check your entries and try again.",
+    "validation": {
+      "name": "Enter a name of at most {{name}} characters.",
+      "description": "Enter up to {{description}} characters.",
+      "language": "Choose Italian or English."
     }
   }
 }

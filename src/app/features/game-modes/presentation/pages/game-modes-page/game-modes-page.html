@@ -1,5 +1,13 @@
 <div *transloco="let t; prefix: 'gameModes.editor'" class="grid min-w-0 gap-(--layout-gutter)">
   <app-page-header icon="lucideGamepad2" [title]="t('title')" [description]="t('description')">
+    <app-button
+      catalogAction
+      icon="lucidePlus"
+      buttonClass="h-11"
+      [text]="t('create.action')"
+      [disabled]="busy() || !modes.data.snapshot()"
+      (click)="openCreate()"
+    />
     @if (modes.data.snapshot() || modes.requests.read.isError()) {
       <app-button
         catalogAction
@@ -8,7 +16,7 @@
         buttonClass="h-11"
         [text]="t('actions.reload')"
         [loading]="modes.requests.read.isLoading()"
-        [disabled]="modes.requests.save.isLoading()"
+        [disabled]="busy()"
         (click)="reload()"
       />
     }
@@ -79,7 +87,29 @@
                 />
               }
             </div>
-            <p class="text-sm text-muted-foreground">{{ t('settings.similarityHelp') }}</p>
+            @if (mode.percentageOfSimilarity !== null) {
+              <div
+                class="grid justify-items-start gap-(--layout-gap) rounded-md bg-tile p-(--layout-detail) text-sm"
+              >
+                <p>
+                  {{
+                    t(
+                      similarityCleared() ? 'settings.legacyCleared' : 'settings.legacySimilarity',
+                      { value: mode.percentageOfSimilarity }
+                    )
+                  }}
+                </p>
+                <app-button
+                  variant="outline"
+                  type="button"
+                  [disabled]="busy()"
+                  [text]="
+                    t(similarityCleared() ? 'actions.restoreSimilarity' : 'actions.clearSimilarity')
+                  "
+                  (click)="toggleLegacySimilarity()"
+                />
+              </div>
+            }
             <p class="text-sm text-muted-foreground">{{ t('settings.scoringOverride') }}</p>
           </app-form-section>
         </fieldset>

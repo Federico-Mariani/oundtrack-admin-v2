@@ -1,4 +1,9 @@
-import { assessGameMode, createGameModeDraft, rebaseGameModeDraft } from './game-mode-draft.form';
+import {
+  assessGameMode,
+  createGameModeDraft,
+  gameModeUpdateSettings,
+  rebaseGameModeDraft,
+} from './game-mode-draft.form';
 
 const initial = {
   totalRounds: 10,
@@ -39,7 +44,27 @@ describe('Game mode draft', () => {
       maxPoints: '10001',
       percentageOfSimilarity: '-1',
     };
-    expect(assessGameMode(invalid)).toEqual({ settings: null, invalid: Object.keys(invalid) });
+    expect(assessGameMode(invalid)).toEqual({
+      settings: null,
+      invalid: ['totalRounds', 'totalHintsForRound', 'totalSecondsForRespond', 'maxPoints'],
+    });
+  });
+
+  it('omits unchanged similarity and emits null only for explicit clearing', () => {
+    const legacy = { ...initial, percentageOfSimilarity: 0 };
+    const next = assessGameMode(createGameModeDraft({ ...legacy, totalRounds: 12 })).settings;
+    const cleared = assessGameMode(
+      createGameModeDraft({ ...legacy, percentageOfSimilarity: null }),
+    ).settings;
+    expect(next).not.toBeNull();
+    expect(cleared).not.toBeNull();
+    if (next && cleared) {
+      expect(gameModeUpdateSettings(legacy, next)).not.toHaveProperty('percentageOfSimilarity');
+      expect(gameModeUpdateSettings(legacy, cleared)).toHaveProperty(
+        'percentageOfSimilarity',
+        null,
+      );
+    }
   });
 
   it('retains the changed local value, takes unrelated remote changes, and names overlaps', () => {
