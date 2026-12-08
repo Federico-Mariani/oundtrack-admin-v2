@@ -48,7 +48,8 @@ export function assessGameplayRules(draft: GameplayRulesDraft): GameplayRulesAss
   const errors: Partial<Record<string, GameplayRuleIssue>> = {};
   const violations = validateGameplayRules(rules);
   for (const { field, issue, tierIndex } of violations) {
-    const key = tierIndex === undefined ? field : `tier.${String(draft.tiers[tierIndex].id)}.${field}`;
+    const key =
+      tierIndex === undefined ? field : `tier.${String(draft.tiers[tierIndex].id)}.${field}`;
     errors[key] = issue;
   }
   return { errors, rules: violations.length ? null : rules };

@@ -66,7 +66,16 @@ describe('Localized poster HTTP contract', () => {
 
   it.each([
     { currentStored: 'false' },
-    { options: [{ path: '/test.jpg', previewUrl: 'https://image.tmdb.org/test.jpg', width: '100', height: 150 }] },
+    {
+      options: [
+        {
+          path: '/test.jpg',
+          previewUrl: 'https://image.tmdb.org/test.jpg',
+          width: '100',
+          height: 150,
+        },
+      ],
+    },
   ])('does not silently accept malformed poster options: %j', (overrides) => {
     const target = { id: 'm', type: CatalogPosterOwnerType.Movie, locale: SupportedLocale.English };
     const seen = vi.fn();

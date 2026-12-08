@@ -23,12 +23,10 @@ export class HttpCatalogPosterRepository implements CatalogPosterRepositoryPort 
   private readonly options = { timeout: 15_000 };
 
   getOptions(target: CatalogPosterTargetQuery): Observable<CatalogPosterOptionsModel> {
-    return this.http
-      .get<unknown>(this.endpoint(target), this.options)
-      .pipe(
-        map(toCatalogPosterOptions),
-        catchError((error: unknown) => this.failure(error)),
-      );
+    return this.http.get<unknown>(this.endpoint(target), this.options).pipe(
+      map(toCatalogPosterOptions),
+      catchError((error: unknown) => this.failure(error)),
+    );
   }
 
   selectPoster(command: SelectCatalogPosterCommand): Observable<void> {

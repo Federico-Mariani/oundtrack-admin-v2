@@ -19,9 +19,12 @@ interface GameplayRulesViolation {
 }
 
 export function validateGameplayRules(rules: GameplayRules): ReadonlyArray<GameplayRulesViolation> {
-  const violations: GameplayRulesViolation[] = [];
+  const violations: Array<GameplayRulesViolation> = [];
   const { maxPoints, timeBonusTiers } = rules.roundScoring;
-  if (maxPoints !== null && (!isRuleInteger(maxPoints, GAMEPLAY_RULE_LIMITS.reward) || maxPoints < 1)) {
+  if (
+    maxPoints !== null &&
+    (!isRuleInteger(maxPoints, GAMEPLAY_RULE_LIMITS.reward) || maxPoints < 1)
+  ) {
     violations.push({ field: 'maxPoints', issue: GameplayRuleIssue.Maximum });
   }
   if (timeBonusTiers.length > GAMEPLAY_RULE_LIMITS.tiers) {
