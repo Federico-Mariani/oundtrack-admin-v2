@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   ViewContainerRef,
   computed,
@@ -67,6 +68,7 @@ import {
 export class GameModesPage implements OnInit {
   protected readonly modes = inject(GameModesFacade);
   private readonly modal = inject(ModalService);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly view = inject(ViewContainerRef);
   private readonly i18n = inject(TranslocoService);
   private readonly notifications = inject(NotificationService);
@@ -102,6 +104,10 @@ export class GameModesPage implements OnInit {
     return !!active && !this.choices().some(({ value }) => value === active.id);
   });
   private readonly assessment = computed(() => assessGameMode(this.draft()));
+  protected readonly needsLegacyCorrection = computed(() => {
+    const mode = this.active();
+    return !!mode && assessGameMode(createGameModeDraft(mode)).invalid.length > 0;
+  });
   protected readonly dirty = computed(
     () => !sameGameModeDraft(this.draft(), createGameModeDraft(this.active())),
   );
@@ -136,7 +142,8 @@ export class GameModesPage implements OnInit {
   }
 
   protected messages(field: GameModeField): ReadonlyArray<string> {
-    return this.submitted() && this.assessment().invalid.includes(field)
+    return (this.submitted() || this.needsLegacyCorrection()) &&
+      this.assessment().invalid.includes(field)
       ? [this.i18n.translate('gameModes.editor.validation.range', GAME_MODE_LIMITS[field])]
       : [];
   }
@@ -240,16 +247,19 @@ export class GameModesPage implements OnInit {
 
   private openConfirmation(kind: GameModeConfirmationKind): Observable<boolean> {
     this.confirmation.set(true);
-    return this.modal
-      .open(GameModeConfirmation, kind, {
-        viewContainerRef: this.view,
-        size: ModalSize.Compact,
-      })
-      .closed$.pipe(
-        map((confirmed) => confirmed === true),
-        finalize(() => {
-          this.confirmation.set(false);
-        }),
-      );
+    const dialog = this.modal.open(GameModeConfirmation, kind, {
+      viewContainerRef: this.view,
+      size: ModalSize.Compact,
+    });
+    // Backdrop events are outside this view; Spartan waits for an Angular render to close.
+    dialog.closing$.subscribe(() => {
+      this.changeDetector.markForCheck();
+    });
+    return dialog.closed$.pipe(
+      map((confirmed) => confirmed === true),
+      finalize(() => {
+        this.confirmation.set(false);
+      }),
+    );
   }
 }

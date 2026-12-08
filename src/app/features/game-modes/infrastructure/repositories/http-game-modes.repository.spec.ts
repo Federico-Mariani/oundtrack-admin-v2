@@ -36,6 +36,23 @@ describe('Game mode HTTP contract', () => {
     expect(next).toHaveBeenCalledWith([initial]);
   });
 
+  it('loads the full list even if a stored mode predates the current editor limits', () => {
+    const next = vi.fn();
+    const legacy = { ...initial, id: 'legacy', totalHintsForRound: 6, percentageOfSimilarity: 0 };
+    repository.read().subscribe(next);
+    http.expectOne({ method: 'GET', url }).flush({ data: [legacy, initial] });
+    expect(next).toHaveBeenCalledWith([legacy, initial]);
+  });
+
+  it('keeps strict range checks for the response to a save', () => {
+    const error = vi.fn();
+    repository.save({ id: initial.id, expectedRevision: 1, settings }).subscribe({ error });
+    http.expectOne(url + '/ranked').flush({
+      data: { ...initial, revision: 2, totalHintsForRound: 6 },
+    });
+    expect(error).toHaveBeenCalledOnce();
+  });
+
   it('passes only the revision and the settings into the PUT request', () => {
     const next = vi.fn();
     const id = 'ranked-2026';
@@ -63,7 +80,7 @@ describe('Game mode HTTP contract', () => {
     repository.read().subscribe({ error });
     http.expectOne(url).flush({ data: [initial, initial] });
     repository.read().subscribe({ error });
-    http.expectOne(url).flush({ data: [{ ...initial, totalHintsForRound: 6 }] });
+    http.expectOne(url).flush({ data: [{ ...initial, totalHintsForRound: '6' }] });
     repository.save({ id: initial.id, expectedRevision: 1, settings }).subscribe({ error });
     http.expectOne(url + '/ranked').flush({ data: { ...initial, id: 'local' } });
     expect(error).toHaveBeenCalledTimes(3);

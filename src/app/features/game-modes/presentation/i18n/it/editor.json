@@ -27,6 +27,7 @@
     "keepLocal": "Usa i miei valori per questi campi"
   },
   "feedback": {
+    "legacyValues": "Questa modalità contiene valori precedenti ai limiti attuali. Correggi i campi segnalati prima di salvare.",
     "loading": "Caricamento delle modalità di gioco",
     "empty": "Non ci sono modalità di gioco disponibili.",
     "readFailed": "Impossibile caricare le modalità di gioco. Prova a ricaricare.",

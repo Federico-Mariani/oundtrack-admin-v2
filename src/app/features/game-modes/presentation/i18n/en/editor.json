@@ -27,6 +27,7 @@
     "keepLocal": "Use my values for these fields"
   },
   "feedback": {
+    "legacyValues": "This mode has stored values outside the current limits. Correct the marked fields before saving.",
     "loading": "Loading game modes",
     "empty": "No game modes are available.",
     "readFailed": "Game modes couldn’t be loaded. Try reloading.",

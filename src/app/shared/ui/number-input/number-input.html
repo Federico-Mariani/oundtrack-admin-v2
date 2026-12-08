@@ -20,8 +20,8 @@
     [required]="formField()().required()"
     (input)="change($event)"
     (blur)="formField()().markAsTouched()"
-    [attr.aria-invalid]="errors().length > 0"
-    [attr.aria-describedby]="errors().length ? id + '-errors' : null"
+    [forceInvalid]="errors().length > 0"
+    [aria-describedby]="errors().length ? id + '-errors' : null"
   />
   @if (errors().length) {
     <app-field-error [id]="id + '-errors'" [errors]="errors()" />

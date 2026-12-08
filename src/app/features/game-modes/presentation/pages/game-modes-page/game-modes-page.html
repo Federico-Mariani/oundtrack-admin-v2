@@ -59,6 +59,14 @@
             [title]="t('settings.title')"
             [description]="t('settings.description')"
           >
+            @if (needsLegacyCorrection()) {
+              <p
+                role="status"
+                class="rounded-md border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm"
+              >
+                {{ t('feedback.legacyValues') }}
+              </p>
+            }
             <div class="grid min-w-0 gap-(--layout-detail) @sm/modes:grid-cols-2">
               @for (key of settingKeys; track key) {
                 <app-number-input

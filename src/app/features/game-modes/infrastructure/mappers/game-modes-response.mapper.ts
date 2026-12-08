@@ -18,7 +18,7 @@ function decodeMode(input: unknown): GameMode {
     typeof input['revision'] !== 'number' ||
     !Number.isSafeInteger(input['revision']) ||
     input['revision'] < 0 ||
-    !GAME_MODE_FIELDS.every((field) => isGameModeValue(field, input[field]))
+    !GAME_MODE_FIELDS.every((field) => Number.isSafeInteger(input[field]))
   )
     throw new TypeError('Invalid game mode response');
   return {
@@ -36,6 +36,7 @@ function decodeMode(input: unknown): GameMode {
 export function decodeGameModes(input: unknown): ReadonlyArray<GameMode> {
   if (!isRecord(input) || !Array.isArray(input['data']))
     throw new TypeError('Invalid game modes list');
+  // Stored values may predate the editor limits. Keep them visible so an admin can correct them.
   const modes = input['data'].map(decodeMode);
   if (new Set(modes.map((mode) => mode.id)).size !== modes.length)
     throw new TypeError('Duplicate game mode identity');
@@ -48,7 +49,11 @@ export function decodeSavedGameMode(
   expectedRevision: number,
 ): GameMode {
   const mode = decodeMode(isRecord(input) ? input['data'] : undefined);
-  if (mode.id !== id || mode.revision < expectedRevision)
+  if (
+    mode.id !== id ||
+    mode.revision < expectedRevision ||
+    !GAME_MODE_FIELDS.every((field) => isGameModeValue(field, mode[field]))
+  )
     throw new TypeError('Invalid game mode save response');
   return mode;
 }
