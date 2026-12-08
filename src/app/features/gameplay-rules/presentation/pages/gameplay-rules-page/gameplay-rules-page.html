@@ -75,6 +75,20 @@
         appReveal="panel"
         class="grid min-w-0 gap-(--layout-detail) rounded-md border bg-glass p-(--layout-panel) shadow-sm"
       >
+        @if (overlapCount() > 0) {
+          <div
+            role="alert"
+            class="grid justify-items-start gap-(--layout-detail) rounded-md border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm"
+          >
+            <p>{{ t('feedback.overlap', { count: overlapCount() }) }}</p>
+            <app-button
+              variant="outline"
+              [text]="t('actions.keepLocal')"
+              [disabled]="busy()"
+              (click)="confirmOverlap()"
+            />
+          </div>
+        }
         @if (conflict()) {
           <p
             role="alert"
@@ -108,7 +122,7 @@
             icon="lucideUpload"
             buttonClass="h-11"
             [text]="t('actions.publish')"
-            [disabled]="busy() || !dirty() || conflict()"
+            [disabled]="busy() || !dirty() || conflict() || overlapCount() > 0"
             [loading]="rules.requests.publish.isLoading()"
           />
         </div>

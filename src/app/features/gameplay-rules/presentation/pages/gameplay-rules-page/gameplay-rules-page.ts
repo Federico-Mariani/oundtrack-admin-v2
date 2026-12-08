@@ -35,8 +35,10 @@ import {
 import {
   createGameplayRulesDraft,
   sameGameplayRulesDraft,
+  type GameplayRulesDraft,
 } from '../../forms/gameplay-rules-draft.form';
 import { assessGameplayRules } from '../../forms/gameplay-rules-validation.form';
+import { rebaseGameplayRulesDraft } from '../../forms/rebase-gameplay-rules-draft.form';
 
 @Component({
   selector: 'app-gameplay-rules-page',
@@ -65,6 +67,8 @@ export class GameplayRulesPage implements OnInit {
   private readonly draft = signal(createGameplayRulesDraft());
   private readonly submitted = signal(false);
   private readonly confirmation = signal(false);
+  protected readonly overlapCount = signal(0);
+  private rebaseFrom: GameplayRulesDraft | null = null;
   private readonly assessment = computed(() => assessGameplayRules(this.draft()));
   private nextTierId = 0;
   protected readonly fields = form(this.draft);
@@ -98,7 +102,7 @@ export class GameplayRulesPage implements OnInit {
       const current = this.rules.data.snapshot();
       if (current)
         untracked(() => {
-          this.restore();
+          this.restoreOrRebase();
         });
     });
     effect(() => {
@@ -128,11 +132,28 @@ export class GameplayRulesPage implements OnInit {
 
   protected reload(): void {
     if (this.busy()) return;
+    if (this.conflict()) {
+      this.rebaseDraft();
+      return;
+    }
     if (this.dirty())
       this.confirm(RulesConfirmationKind.Reload, () => {
         this.rules.actions.read();
       });
     else this.rules.actions.read();
+  }
+
+  protected rebaseDraft(): void {
+    const snapshot = this.rules.data.snapshot();
+    if (!snapshot || this.busy() || !this.conflict()) return;
+    this.rebaseFrom = createGameplayRulesDraft(snapshot);
+    this.rules.actions.read();
+  }
+
+  protected confirmOverlap(): void {
+    this.confirm(RulesConfirmationKind.KeepLocal, () => {
+      this.overlapCount.set(0);
+    });
   }
 
   protected reset(): void {
@@ -143,7 +164,7 @@ export class GameplayRulesPage implements OnInit {
   }
 
   protected publish(): void {
-    if (this.busy() || this.conflict() || !this.dirty()) return;
+    if (this.busy() || this.conflict() || this.overlapCount() > 0 || !this.dirty()) return;
     this.submitted.set(true);
     const snapshot = this.rules.data.snapshot();
     const validated = this.assessment().rules;
@@ -176,11 +197,36 @@ export class GameplayRulesPage implements OnInit {
     return this.format.timestamp(Date.parse(value));
   }
 
+  private restoreOrRebase(): void {
+    const original = this.rebaseFrom;
+    if (!original) {
+      this.restore();
+      return;
+    }
+    const snapshot = this.rules.data.snapshot();
+    if (!snapshot) return;
+    this.rebaseFrom = null;
+    const result = rebaseGameplayRulesDraft(
+      original,
+      this.draft(),
+      createGameplayRulesDraft(snapshot),
+    );
+    this.resetFields(result.draft);
+    this.overlapCount.set(result.overlapCount);
+    this.notifications.success(this.i18n.translate('gameplayRules.editor.feedback.rebased'));
+  }
+
   private restore(): void {
     const snapshot = this.rules.data.snapshot();
     if (!snapshot) return;
-    this.fields().reset(createGameplayRulesDraft(snapshot));
-    this.nextTierId = snapshot.roundScoring.timeBonusTiers.length;
+    this.rebaseFrom = null;
+    this.overlapCount.set(0);
+    this.resetFields(createGameplayRulesDraft(snapshot));
+  }
+
+  private resetFields(draft: GameplayRulesDraft): void {
+    this.fields().reset(draft);
+    this.nextTierId = Math.max(-1, ...draft.tiers.map((tier) => tier.id)) + 1;
     this.submitted.set(false);
   }
 

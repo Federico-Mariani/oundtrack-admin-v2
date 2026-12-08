@@ -14,6 +14,7 @@
   "emptyTitle": "No posters in this language",
   "emptyDescription": "TMDB has no posters tagged with this language. The current poster is unchanged.",
   "saveError": "Couldn’t save the poster. Your current poster is unchanged; try reloading if the problem persists.",
+  "uncertainWrite": "The save was not confirmed. Reload the posters to check the result before retrying.",
   "conflict": "This poster was changed elsewhere. Reload the list before choosing again.",
   "reload": "Reload posters",
   "more": "Show more posters"

@@ -10,6 +10,7 @@ export const RulesConfirmationKind = {
   Reload: 'reload',
   Reset: 'reset',
   Leave: 'leave',
+  KeepLocal: 'keepLocal',
 } as const;
 export type RulesConfirmationKind =
   (typeof RulesConfirmationKind)[keyof typeof RulesConfirmationKind];

@@ -30,6 +30,7 @@ import type { TvSeriesDetailModalParams } from './tv-series-detail-modal-params'
       [error]="facade.requests.getById.error()"
       [(selectedLocale)]="selectedLocale"
       (refresh)="reload()"
+      (posterChanged)="params.onPosterChanged?.()"
       (createTranslation)="addLanguage($event)"
     />
   `,

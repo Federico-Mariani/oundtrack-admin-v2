@@ -41,7 +41,7 @@
       }
       @if (data.options.length) {
         <fieldset
-          [disabled]="facade.requests.select.isLoading() || conflicted()"
+          [disabled]="facade.requests.select.isLoading() || needsReconciliation()"
           class="grid min-w-0 gap-(--layout-detail)"
         >
           <legend class="pb-(--layout-detail) text-sm font-medium">
@@ -98,8 +98,8 @@
         class="flex flex-wrap items-center justify-between gap-(--layout-detail) rounded-md border border-destructive/25 bg-destructive/5 p-(--layout-panel) motion-safe:animate-arrive"
         role="alert"
       >
-        <p class="text-sm">{{ t(conflicted() ? 'conflict' : 'saveError') }}</p>
-        @if (conflicted()) {
+        <p class="text-sm">{{ t(conflicted() ? 'conflict' : needsReconciliation() ? 'uncertainWrite' : 'saveError') }}</p>
+        @if (needsReconciliation()) {
           <app-button type="button" variant="outline" [text]="t('reload')" (click)="reload()" />
         }
       </div>

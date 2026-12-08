@@ -39,6 +39,7 @@ describe('Localized poster HTTP contract', () => {
       ],
     };
     expect(get.request.method).toBe('GET');
+    expect(get.request.timeout).toBe(15_000);
     get.flush({ data });
     expect(next).toHaveBeenCalledWith(data);
   });
@@ -57,6 +58,7 @@ describe('Localized poster HTTP contract', () => {
       environment.apiUrl + '/tv-series/t/posters/it-IT',
     );
     expect(put.request.method).toBe('PUT');
+    expect(put.request.timeout).toBe(15_000);
     expect(put.request.body).toEqual({ path: '/test.jpg', expectedRevision: 'x' });
     put.flush(null, { status: 204, statusText: 'No Content' });
     expect(next).toHaveBeenCalledOnce();

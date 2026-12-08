@@ -17,8 +17,9 @@ export class CatalogDetailNavigation {
   }
   synchronize(
     id: string | null,
-    component: Type<ModalContent<{ id: string }, void>>,
+    component: Type<ModalContent<{ id: string; onPosterChanged?: () => void }, void>>,
     closed: (id: string) => void,
+    onPosterChanged?: () => void,
   ): void {
     if (id === this.id) return;
     const previous = this.ref;
@@ -28,7 +29,7 @@ export class CatalogDetailNavigation {
     if (!id || this.destroyRef.destroyed) return;
     const ref = this.modals.open(
       component,
-      { id },
+      { id, ...(onPosterChanged ? { onPosterChanged } : {}) },
       {
         viewContainerRef: this.viewContainerRef,
         size: ModalSize.Detail,

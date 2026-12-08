@@ -59,7 +59,8 @@
     "reload": "Ricarica regole",
     "reset": "Ripristina bozza",
     "publish": "Pubblica regole",
-    "cancel": "Annulla"
+    "cancel": "Annulla",
+    "keepLocal": "Conferma i miei valori"
   },
   "feedback": {
     "loading": "Caricamento delle regole in corso.",
@@ -68,8 +69,10 @@
     "draft": "Le modifiche sono una bozza fino alla pubblicazione.",
     "published": "Non ci sono modifiche da pubblicare.",
     "saved": "Regole pubblicate per le nuove partite.",
-    "conflict": "Nel frattempo è stata pubblicata un’altra versione. La bozza è ancora qui, ma non può essere pubblicata. Ricarica le regole prima di riprovare.",
-    "publishFailed": "Non è stato possibile confermare la pubblicazione. La bozza è ancora qui; puoi riprovare o ricaricare le regole."
+    "conflict": "Nel frattempo è stata pubblicata un’altra versione. Ricarica le regole per aggiornare la bozza senza perdere le tue modifiche.",
+    "publishFailed": "Non è stato possibile confermare la pubblicazione. La bozza è ancora qui; puoi riprovare o ricaricare le regole.",
+    "rebased": "Regole aggiornate. Le tue modifiche sono ancora nella bozza.",
+    "overlap": "Modifiche sovrapposte: {{count}}. Nella bozza trovi i tuoi valori. Controllali e confermali, oppure annulla la bozza prima di pubblicare."
   },
   "validation": {
     "amount": "Inserisci un numero intero tra 0 e {{reward}}.",
@@ -99,6 +102,11 @@
       "title": "Uscire senza pubblicare?",
       "description": "Uscendo da questa schermata perderai le modifiche della bozza non pubblicata.",
       "action": "Esci senza salvare"
+    },
+    "keepLocal": {
+      "title": "Mantenere i tuoi valori?",
+      "description": "Hai modificato alcuni degli stessi valori già cambiati da un’altra sessione. Conferma solo dopo aver verificato la bozza. La pubblicazione richiede ancora una conferma separata.",
+      "action": "Conferma i miei valori"
     }
   }
 }

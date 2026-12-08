@@ -59,7 +59,8 @@
     "reload": "Reload rules",
     "reset": "Reset draft",
     "publish": "Publish rules",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "keepLocal": "Confirm my values"
   },
   "feedback": {
     "loading": "Loading rules.",
@@ -68,8 +69,10 @@
     "draft": "These changes remain a draft until you publish them.",
     "published": "There are no changes to publish.",
     "saved": "Rules published for new games.",
-    "conflict": "A newer version was published in the meantime. Your draft is still here, but it cannot be published. Reload the rules before trying again.",
-    "publishFailed": "Could not confirm publication. Your draft is still here; you can retry or reload the rules."
+    "conflict": "Another version was published in the meantime. Reload the rules to update the draft without losing your edits.",
+    "publishFailed": "Could not confirm publication. Your draft is still here; you can retry or reload the rules.",
+    "rebased": "Rules refreshed. Your edits are still in the draft.",
+    "overlap": "Overlapping changes: {{count}}. The draft keeps your values. Review and confirm them, or reset the draft before publishing."
   },
   "validation": {
     "amount": "Enter a whole number between 0 and {{reward}}.",
@@ -99,6 +102,11 @@
       "title": "Leave without publishing?",
       "description": "Leaving this page will discard the unpublished changes in your draft.",
       "action": "Discard and leave"
+    },
+    "keepLocal": {
+      "title": "Keep your values?",
+      "description": "Some of your changes revise values another session already changed. Confirm only after reviewing the draft. Publishing still requires a separate confirmation.",
+      "action": "Confirm my values"
     }
   }
 }

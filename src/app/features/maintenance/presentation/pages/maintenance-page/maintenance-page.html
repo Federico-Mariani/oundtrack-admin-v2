@@ -4,6 +4,7 @@
 >
   @let snapshot = maintenance.data.snapshot();
   @let readError = maintenance.requests.read.isError();
+  @let pollError = maintenance.requests.poll.isError();
   <app-page-header icon="lucideWrench" [title]="t('title')" [description]="t('description')">
     @if (snapshot || readError) {
       <app-button
@@ -19,7 +20,7 @@
     }
   </app-page-header>
 
-  @if (readError) {
+  @if (readError || (pollError && snapshot?.phase !== phases.Draining)) {
     <p
       role="status"
       class="rounded-md border border-warning/25 bg-warning/10 p-(--layout-detail) text-sm"
@@ -98,7 +99,7 @@
           buttonClass="h-11"
           [variant]="snapshot.phase === phases.Draining ? 'outline' : 'default'"
           [text]="t('actions.' + intents[snapshot.phase])"
-          [disabled]="busy() || conflict() || readError || maintenance.requests.update.isError()"
+          [disabled]="busy() || conflict() || readError || pollError || maintenance.requests.update.isError()"
           [loading]="maintenance.requests.update.isLoading()"
           (click)="changeState()"
         />

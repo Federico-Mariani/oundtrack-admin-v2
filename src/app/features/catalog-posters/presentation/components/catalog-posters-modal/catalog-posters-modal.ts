@@ -42,11 +42,21 @@ export class CatalogPostersModal implements ModalContent<CatalogPostersModalPara
   readonly ref = inject<BrnDialogRef<boolean>>(BrnDialogRef);
   protected readonly facade = inject(CatalogPostersFacade);
   protected readonly selected = signal<string | null>(null);
+  private readonly reconcilingPath = signal<string | null>(null);
   protected readonly visibleCount = signal(PAGE_SIZE);
   protected readonly placeholders = [0, 1, 2, 3];
   protected readonly conflicted = computed(
     () => this.facade.requests.select.error()?.code === RequestErrorCode.Conflict,
   );
+  protected readonly needsReconciliation = computed(() => {
+    const code = this.facade.requests.select.error()?.code;
+    return (
+      code === RequestErrorCode.Conflict ||
+      code === RequestErrorCode.Network ||
+      code === RequestErrorCode.Server ||
+      code === RequestErrorCode.Unknown
+    );
+  });
 
   protected readonly canSave = computed(() => {
     const current = this.facade.data.options();
@@ -54,7 +64,7 @@ export class CatalogPostersModal implements ModalContent<CatalogPostersModalPara
     return (
       !!current &&
       !!selected &&
-      !this.conflicted() &&
+      !this.needsReconciliation() &&
       !(selected === current.currentSourcePath && current.currentStored) &&
       !this.facade.requests.select.isLoading()
     );
@@ -68,12 +78,27 @@ export class CatalogPostersModal implements ModalContent<CatalogPostersModalPara
           this.ref.close(true);
         });
     });
+    effect(() => {
+      const path = this.reconcilingPath();
+      if (!path || !this.facade.requests.load.isSuccess()) return;
+      const current = this.facade.data.options();
+      if (!current) return;
+      untracked(() => {
+        this.reconcilingPath.set(null);
+        if (current.currentSourcePath === path && current.currentStored) {
+          this.ref.close(true);
+        } else if (current.options.some((option) => option.path === path)) {
+          this.selected.set(path);
+        }
+      });
+    });
     inject(DestroyRef).onDestroy(() => {
       this.facade.actions.reset();
     });
   }
 
   protected reload(): void {
+    if (this.needsReconciliation()) this.reconcilingPath.set(this.selected());
     this.selected.set(null);
     this.visibleCount.set(PAGE_SIZE);
     this.facade.actions.reset();

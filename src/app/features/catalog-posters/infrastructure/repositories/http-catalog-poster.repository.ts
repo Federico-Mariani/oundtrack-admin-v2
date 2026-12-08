@@ -16,20 +16,24 @@ import { toCatalogPosterOptions } from '../mappers/catalog-poster-options.mapper
 @Injectable()
 export class HttpCatalogPosterRepository implements CatalogPosterRepositoryPort {
   private readonly http = inject(HttpClient);
+  private readonly options = { timeout: 15_000 };
 
   getOptions(target: CatalogPosterTargetQuery): Observable<CatalogPosterOptionsModel> {
-    return this.http.get<ApiResponse<CatalogPosterOptionsResponseDto>>(this.endpoint(target)).pipe(
-      map(({ data }) => toCatalogPosterOptions(data)),
-      catchError((error: unknown) => this.failure(error)),
-    );
+    return this.http
+      .get<ApiResponse<CatalogPosterOptionsResponseDto>>(this.endpoint(target), this.options)
+      .pipe(
+        map(({ data }) => toCatalogPosterOptions(data)),
+        catchError((error: unknown) => this.failure(error)),
+      );
   }
 
   selectPoster(command: SelectCatalogPosterCommand): Observable<void> {
     return this.http
-      .put<null>(this.endpoint(command.target), {
-        path: command.path,
-        expectedRevision: command.expectedRevision,
-      })
+      .put<null>(
+        this.endpoint(command.target),
+        { path: command.path, expectedRevision: command.expectedRevision },
+        this.options,
+      )
       .pipe(
         map(() => undefined),
         catchError((error: unknown) => this.failure(error)),

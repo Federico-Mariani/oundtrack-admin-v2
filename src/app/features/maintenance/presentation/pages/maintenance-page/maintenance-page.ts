@@ -40,6 +40,7 @@ import {
 } from '../../components/maintenance-confirmation/maintenance-confirmation';
 
 const MAINTENANCE_POLL_MS = 5_000;
+const MAINTENANCE_IDLE_POLL_MS = 30_000;
 const STATUS_ICON = {
   [MaintenancePhase.Open]: 'lucideShieldCheck',
   [MaintenancePhase.Draining]: 'lucideHourglass',
@@ -108,17 +109,27 @@ export class MaintenancePage implements OnInit {
         if (phase) this.notify('feedback.published.' + phase);
       });
     });
+    effect(() => {
+      if (this.maintenance.requests.update.isError()) {
+        untracked(() => this.maintenance.actions.poll());
+      }
+    });
     effect((onCleanup) => {
-      if (this.phase() !== MaintenancePhase.Draining) return;
+      const phase = this.phase();
+      if (!phase) return;
       const window = this.document.defaultView;
       if (!window) return;
       const pollWhenVisible = () => {
         if (!this.document.hidden) this.maintenance.actions.poll();
       };
-      const timer = window.setInterval(pollWhenVisible, MAINTENANCE_POLL_MS);
+      const interval =
+        phase === MaintenancePhase.Draining ? MAINTENANCE_POLL_MS : MAINTENANCE_IDLE_POLL_MS;
+      const timer = window.setInterval(pollWhenVisible, interval);
+      window.addEventListener('focus', pollWhenVisible);
       this.document.addEventListener('visibilitychange', pollWhenVisible);
       onCleanup(() => {
         window.clearInterval(timer);
+        window.removeEventListener('focus', pollWhenVisible);
         this.document.removeEventListener('visibilitychange', pollWhenVisible);
       });
     });
@@ -139,6 +150,7 @@ export class MaintenancePage implements OnInit {
       this.busy() ||
       this.conflict() ||
       this.maintenance.requests.read.isError() ||
+      this.maintenance.requests.poll.isError() ||
       this.confirmation()
     ) {
       return;

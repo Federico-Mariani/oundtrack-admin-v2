@@ -100,6 +100,8 @@ export class TvSeriesPage {
           if (readCatalogDetailId(this.route.snapshot.queryParamMap) === closedId) {
             void this.navigation.updateCatalogQuery({ [CatalogQueryKey.Detail]: null });
           }
+        }, () => {
+          this.reload();
         });
       });
     });

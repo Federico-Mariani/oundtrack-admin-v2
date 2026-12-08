@@ -4,6 +4,7 @@ import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { TranslocoService } from '@jsverse/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { MoviesPage } from './movies-page';
+import type { MovieDetailModalParams } from '../../components/movie-detail-modal/movie-detail-modal-params';
 import { MoviesFacade } from '../../../application/state/facades/movies.facade';
 import { MoviesNavigationService } from '../../routing/movies-navigation.service';
 import { LanguageService } from '@app/core/i18n/language/language.service';
@@ -23,7 +24,10 @@ describe('Movies URL restoration', () => {
       navigate = vi.fn(),
       closed = new Subject<void>(),
       forceClose = vi.fn();
-    const open = vi.fn(() => ({ closed$: closed.asObservable(), forceClose }));
+    const open = vi.fn((_component: unknown, _context: MovieDetailModalParams) => ({
+      closed$: closed.asObservable(),
+      forceClose,
+    }));
     TestBed.configureTestingModule({
       providers: [
         { provide: ActivatedRoute, useValue: { queryParamMap: params, snapshot } },
@@ -53,7 +57,15 @@ describe('Movies URL restoration', () => {
       }),
       true,
     );
-    expect(open).toHaveBeenCalledWith(expect.anything(), { id: 'movie-1' }, expect.anything());
+    expect(open).toHaveBeenCalledWith(
+      expect.anything(),
+      { id: 'movie-1', onPosterChanged: expect.any(Function) },
+      expect.anything(),
+    );
+    open.mock.calls[0][1].onPosterChanged?.();
+    expect(loadMovies).toHaveBeenLastCalledWith(
+      expect.objectContaining({ page: 2, search: 'Dune' }),
+    );
     snapshot.queryParamMap = convertToParamMap({
       search: 'Dune',
       releaseYearFrom: '2020',
@@ -61,7 +73,7 @@ describe('Movies URL restoration', () => {
     });
     params.next(snapshot.queryParamMap);
     fixture.detectChanges();
-    expect(loadMovies).toHaveBeenCalledTimes(1);
+    expect(loadMovies).toHaveBeenCalledTimes(2);
     expect(forceClose).toHaveBeenCalledTimes(1);
     closed.next();
     expect(navigate).not.toHaveBeenCalled();

@@ -94,6 +94,7 @@ export class CatalogDetail {
   readonly error = input<RequestError | null>(null);
   readonly selectedLocale = model<SupportedLocale | null>(null);
   readonly refresh = output();
+  readonly posterChanged = output();
   readonly createTranslation = output<ReadonlyArray<SupportedLocale>>();
   private readonly clipboard = inject(Clipboard);
   private readonly notifications = inject(NotificationService);
@@ -192,7 +193,10 @@ export class CatalogDetail {
       );
       this.postersRef.closed$.subscribe((changed) => {
         this.postersRef = undefined;
-        if (changed) this.reload();
+        if (changed) {
+          this.posterChanged.emit();
+          this.reload();
+        }
       });
     } catch {
       this.notifications.error(

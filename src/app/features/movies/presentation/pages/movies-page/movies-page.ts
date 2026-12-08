@@ -102,6 +102,8 @@ export class MoviesPage {
           if (readCatalogDetailId(this.route.snapshot.queryParamMap) === closedId) {
             void this.navigation.updateCatalogQuery({ [CatalogQueryKey.Detail]: null });
           }
+        }, () => {
+          this.reload();
         });
       });
     });

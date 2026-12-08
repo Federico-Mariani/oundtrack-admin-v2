@@ -44,6 +44,24 @@ describe('Maintenance polling state', () => {
     );
   });
 
+  it('clears a cancelled observation when a write begins and reconciles ambiguous results', () => {
+    const initial = reduce(undefined, ReadMaintenanceActions.succeeded({ result: opened }));
+    const polling = reduce(initial, PollMaintenanceActions.requested());
+    const writing = reduce(
+      polling,
+      UpdateMaintenanceActions.requested({ command: { active: true, expectedRevision: 0 } }),
+    );
+    expect(polling.pollRequest.status).toBe(RequestStatus.Pending);
+    expect(writing.pollRequest.status).toBe(RequestStatus.Idle);
+    const failed = reduce(
+      writing,
+      UpdateMaintenanceActions.failed({ error: { code: RequestErrorCode.Network } }),
+    );
+    const observed = reduce(failed, PollMaintenanceActions.succeeded({ result: draining }));
+    expect(observed.snapshot).toEqual(draining);
+    expect(observed.updateRequest.status).toBe(RequestStatus.Error);
+  });
+
   it('keeps the previous status if observation fails without conflating it with a write', () => {
     const state = reduce(undefined, ReadMaintenanceActions.succeeded({ result: draining }));
     const failed = reduce(
