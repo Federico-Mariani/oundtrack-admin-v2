@@ -79,7 +79,7 @@ export class CatalogPostersModal implements ModalContent<CatalogPostersModalPara
     effect(() => {
       if (this.facade.requests.select.isSuccess())
         untracked(() => {
-          this.ref.close(true);
+          this.finishSave();
         });
     });
     effect(() => {
@@ -90,7 +90,7 @@ export class CatalogPostersModal implements ModalContent<CatalogPostersModalPara
       untracked(() => {
         this.reconcilingPath.set(null);
         if (current.currentSourcePath === path && current.currentStored) {
-          this.ref.close(true);
+          this.finishSave();
         } else if (current.options.some((option) => option.path === path)) {
           this.selected.set(path);
         }
@@ -99,6 +99,11 @@ export class CatalogPostersModal implements ModalContent<CatalogPostersModalPara
     inject(DestroyRef).onDestroy(() => {
       this.facade.actions.reset();
     });
+  }
+
+  private finishSave(): void {
+    // Finish the confirmed write even when no further render is scheduled.
+    this.ref.forceClose(true);
   }
 
   protected reload(): void {

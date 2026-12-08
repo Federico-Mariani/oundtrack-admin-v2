@@ -23,53 +23,59 @@ class CatalogPostersTestOwner {
 
 describe('CatalogPostersModal', () => {
   it.each([
-    [null, false],
-    [RequestErrorCode.Network, true],
-  ])('refreshes caller only after an uncertain dismissal (%s)', async (errorCode, refresh) => {
-    const selectError = signal<{ code: RequestErrorCode } | null>(null);
-    TestBed.configureTestingModule({
-      imports: [CatalogPostersTestOwner, CatalogPostersModal],
-      providers: [
-        {
-          provide: CatalogPostersFacade,
-          useValue: {
-            requests: {
-              load: { isSuccess: signal(false) },
-              select: { error: selectError, isSuccess: signal(false) },
+    [null, false, false],
+    [RequestErrorCode.Network, true, false],
+    [null, true, true],
+  ])(
+    'closes with the correct refresh result (error %s, refresh %s, saved %s)',
+    async (errorCode, refresh, saved) => {
+      const selectError = signal<{ code: RequestErrorCode } | null>(null);
+      const selectSucceeded = signal(false);
+      TestBed.configureTestingModule({
+        imports: [CatalogPostersTestOwner, CatalogPostersModal],
+        providers: [
+          {
+            provide: CatalogPostersFacade,
+            useValue: {
+              requests: {
+                load: { isSuccess: signal(false) },
+                select: { error: selectError, isSuccess: selectSucceeded },
+              },
+              actions: { reset: vi.fn(), load: vi.fn() },
             },
-            actions: { reset: vi.fn(), load: vi.fn() },
           },
+        ],
+      });
+      TestBed.overrideComponent(CatalogPostersModal, {
+        set: {
+          imports: [],
+          providers: [],
+          template: '<button type="button" (click)="ref.close(refreshOnDismiss())">Close</button>',
         },
-      ],
-    });
-    TestBed.overrideComponent(CatalogPostersModal, {
-      set: {
-        imports: [],
-        providers: [],
-        template: '<button type="button" (click)="ref.close(refreshOnDismiss())">Close</button>',
-      },
-    });
-    const owner = TestBed.createComponent(CatalogPostersTestOwner);
-    const ref = TestBed.inject(ModalService).open(
-      CatalogPostersModal,
-      {
-        target: { type: CatalogPosterOwnerType.Movie, id: 'm1', locale: 'en-US' },
-        title: 'Film',
-        languageLabel: 'English',
-      },
-      { viewContainerRef: owner.componentInstance.view, disableClose: true },
-    );
-    const closed = vi.fn();
-    ref.closed$.subscribe(closed);
-    selectError.set(errorCode === null ? null : { code: errorCode });
-    await owner.whenStable();
-    const button = document.querySelector<HTMLButtonElement>('app-catalog-posters-modal button');
+      });
+      const owner = TestBed.createComponent(CatalogPostersTestOwner);
+      const ref = TestBed.inject(ModalService).open(
+        CatalogPostersModal,
+        {
+          target: { type: CatalogPosterOwnerType.Movie, id: 'm1', locale: 'en-US' },
+          title: 'Film',
+          languageLabel: 'English',
+        },
+        { viewContainerRef: owner.componentInstance.view, disableClose: true },
+      );
+      const closed = vi.fn();
+      ref.closed$.subscribe(closed);
+      selectError.set(errorCode === null ? null : { code: errorCode });
+      await owner.whenStable();
+      const button = document.querySelector<HTMLButtonElement>('app-catalog-posters-modal button');
 
-    expect(button).not.toBeNull();
-    button?.click();
-    await vi.waitFor(() => {
-      expect(closed).toHaveBeenCalledExactlyOnceWith(refresh);
-    });
-    owner.destroy();
-  });
+      expect(button).not.toBeNull();
+      if (saved) selectSucceeded.set(true);
+      else button?.click();
+      await vi.waitFor(() => {
+        expect(closed).toHaveBeenCalledExactlyOnceWith(refresh);
+      });
+      owner.destroy();
+    },
+  );
 });
