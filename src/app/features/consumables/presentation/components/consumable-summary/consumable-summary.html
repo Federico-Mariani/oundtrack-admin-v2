@@ -1,0 +1,29 @@
+<section
+  *transloco="let t; prefix: 'consumables'"
+  class="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-(--layout-detail) rounded-md border bg-card p-(--layout-panel) shadow-sm @xl:grid-cols-[auto_minmax(0,1fr)_auto]"
+>
+  <app-consumable-artwork [src]="item().iconUrl" [prominent]="true" />
+  <div class="min-w-0 space-y-1">
+    <h3 class="text-lg font-semibold tracking-tight wrap-anywhere sm:text-xl">{{ name() }}</h3>
+    <p class="font-mono text-sm wrap-anywhere text-muted-foreground">
+      <span class="sr-only">{{ t('table.code') }}: </span>{{ item().code }}
+    </p>
+  </div>
+  <div
+    class="col-span-2 grid min-w-0 grid-cols-2 flex-wrap gap-2 @xs:flex @xs:items-center @xl:col-span-1"
+  >
+    <app-metadata-tag
+      [appearance]="statuses[item().status]"
+      [label]="t('table.statuses.' + item().status)"
+    />
+    <app-metadata-tag
+      [appearance]="rarities[item().rarity]"
+      [label]="t('table.rarities.' + item().rarity)"
+    />
+    <app-metadata-tag
+      class="col-span-2"
+      [appearance]="revision"
+      [label]="t('catalog.revision', { version: item().version })"
+    />
+  </div>
+</section>

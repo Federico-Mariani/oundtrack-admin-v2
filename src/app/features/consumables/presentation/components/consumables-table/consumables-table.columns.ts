@@ -1,3 +1,5 @@
+import { MetadataTag } from '@shared/ui/metadata-tag/metadata-tag';
+import { catalogRarityTags, catalogStatusTags } from '../../view-models/catalog-tags.view-model';
 import { ACTION_COLUMN } from '@shared/ui/data-table/action-column';
 import { createColumnHelper, flexRenderComponent, type ColumnDef } from '@tanstack/angular-table';
 import type { SupportedLocale } from '@shared/localization/supported-locale';
@@ -41,7 +43,8 @@ export function catalogColumns(
     column.display({
       id: 'name',
       header: labels.name,
-      minSize: 165,
+      size: 240,
+      minSize: 180,
       enableHiding: false,
       cell: ({ row: { original } }) =>
         flexRenderComponent(ConsumableNameCell, {
@@ -56,13 +59,25 @@ export function catalogColumns(
     }),
     column.accessor('status', {
       header: labels.state,
-      minSize: 95,
-      cell: (c) => labels.statuses[c.getValue()],
+      minSize: 132,
+      cell: (cell) =>
+        flexRenderComponent(MetadataTag, {
+          inputs: {
+            label: labels.statuses[cell.getValue()],
+            appearance: catalogStatusTags[cell.getValue()],
+          },
+        }),
     }),
     column.accessor('rarity', {
       header: labels.rarity,
-      minSize: 90,
-      cell: (c) => labels.rarities[c.getValue()],
+      minSize: 122,
+      cell: (cell) =>
+        flexRenderComponent(MetadataTag, {
+          inputs: {
+            label: labels.rarities[cell.getValue()],
+            appearance: catalogRarityTags[cell.getValue()],
+          },
+        }),
     }),
     column.display({
       id: 'languages',

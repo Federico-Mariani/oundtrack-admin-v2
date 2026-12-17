@@ -18,15 +18,14 @@
     >
       <div [attr.data-editor-section]="sections.Languages">
         <h3 data-offer-step-heading tabindex="-1" class="sr-only">{{ t('sections.languages') }}</h3>
-        <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-5">
+        <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-(--layout-panel)">
           <p class="max-w-prose text-sm leading-relaxed text-muted-foreground">
             {{ t('playerCopyHelp') }}
           </p>
-          <div
-            class="grid min-w-0 gap-(--layout-panel) lg:grid-cols-2 lg:[&_[data-slot=field-description]]:min-h-[2lh]"
-          >
+          <div class="grid min-w-0 gap-(--layout-panel) lg:grid-cols-2">
             <app-form-section
               class="rounded-md border bg-card p-(--layout-panel) shadow-sm"
+              [paired]="true"
               [title]="t('english')"
               [description]="t('englishHelp')"
             >
@@ -45,6 +44,7 @@
             </app-form-section>
             <app-form-section
               class="rounded-md border bg-card p-(--layout-panel) shadow-sm"
+              [paired]="true"
               [title]="t('italian')"
               [description]="t('italianHelp')"
             >
@@ -95,13 +95,10 @@
     >
       <div [attr.data-editor-section]="sections.Offer">
         <h3 data-offer-step-heading tabindex="-1" class="sr-only">{{ t('sections.offer') }}</h3>
-        <fieldset
-          [disabled]="busy() || blocked()"
-          class="grid min-w-0 items-start gap-(--layout-panel) md:grid-cols-2 xl:grid-cols-12"
-        >
+        <fieldset [disabled]="busy() || blocked()" class="min-w-0 space-y-(--layout-panel)">
           @if (!item()) {
             <app-form-section
-              class="rounded-md border bg-card p-(--layout-panel) shadow-sm md:col-span-2 xl:col-span-12"
+              class="rounded-md border bg-card p-(--layout-panel) shadow-sm"
               [title]="t('identity')"
               [description]="t('identityHelp')"
             >
@@ -115,53 +112,58 @@
               />
             </app-form-section>
           }
-          <app-form-section
-            class="rounded-md border bg-card p-(--layout-panel) shadow-sm xl:col-span-7"
-            [title]="t('offer')"
-            [description]="t('offerHelp')"
-          >
-            <div class="grid gap-x-6 gap-y-5 sm:grid-cols-2">
-              <app-number-input
-                [comfortable]="true"
-                [formField]="fields.coinPrice"
-                [label]="t('price')"
-                [min]="0"
-                [max]="limit"
-                [messages]="messages('coinPrice')"
-              />
-              <app-number-input
-                [comfortable]="true"
-                [formField]="fields.displayOrder"
-                [label]="t('order')"
-                [min]="0"
-                [max]="limit"
-                [messages]="messages('displayOrder')"
-              />
-              <app-select-field
-                [comfortable]="true"
-                [formField]="fields.rarity"
-                [messages]="messages('rarity')"
-                [label]="t('rarity')"
-                [items]="rarities()"
-                [disabled]="busy() || blocked()"
-              />
-              <app-select-field
-                [comfortable]="true"
-                [formField]="fields.status"
-                [messages]="messages('status')"
-                [label]="t('status')"
-                [items]="statuses()"
-                [disabled]="busy() || blocked() || statuses().length < 2"
-              />
-            </div>
-          </app-form-section>
-          <app-form-section
-            class="rounded-md border bg-card p-(--layout-panel) shadow-sm xl:col-span-5"
-            [title]="t('workflow.rules')"
-            [description]="t('workflow.rulesHelp')"
-          >
-            <div class="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+          <div class="grid min-w-0 gap-(--layout-panel) lg:grid-cols-2">
+            <app-form-section
+              class="rounded-md border bg-card p-(--layout-panel) shadow-sm"
+              [paired]="true"
+              [title]="t('offer')"
+              [description]="t('offerHelp')"
+            >
+              <div class="grid min-w-0 gap-(--layout-panel) sm:grid-cols-2">
+                <app-number-input
+                  [comfortable]="true"
+                  [formField]="fields.coinPrice"
+                  [label]="t('price')"
+                  [min]="0"
+                  [max]="limit"
+                  [messages]="messages('coinPrice')"
+                />
+                <app-number-input
+                  [comfortable]="true"
+                  [formField]="fields.displayOrder"
+                  [label]="t('order')"
+                  [min]="0"
+                  [max]="limit"
+                  [messages]="messages('displayOrder')"
+                />
+              </div>
+              <div class="grid min-w-0 gap-(--layout-panel) sm:grid-cols-2">
+                <app-select-field
+                  [comfortable]="true"
+                  [formField]="fields.rarity"
+                  [messages]="messages('rarity')"
+                  [label]="t('rarity')"
+                  [items]="rarities()"
+                  [disabled]="busy() || blocked()"
+                />
+                <app-select-field
+                  [comfortable]="true"
+                  [formField]="fields.status"
+                  [messages]="messages('status')"
+                  [label]="t('status')"
+                  [items]="statuses()"
+                  [disabled]="busy() || blocked() || statuses().length < 2"
+                />
+              </div>
+            </app-form-section>
+            <app-form-section
+              class="rounded-md border bg-card p-(--layout-panel) shadow-sm"
+              [paired]="true"
+              [title]="t('workflow.rules')"
+              [description]="t('workflow.rulesHelp')"
+            >
               <app-effect-program-field
+                [inlineHint]="true"
                 [root]="definitions().schema"
                 [schema]="draftProgramFields()['category']"
                 [label]="t('workflow.category')"
@@ -172,6 +174,7 @@
                 (valueChange)="setCategory($event)"
               />
               <app-effect-program-field
+                [inlineHint]="true"
                 [root]="definitions().schema"
                 [schema]="draftProgramFields()['priority']"
                 [label]="t('workflow.priority')"
@@ -181,14 +184,14 @@
                 [submitted]="showTechnicalErrors()"
                 (valueChange)="setPriority($event)"
               />
-            </div>
-          </app-form-section>
+            </app-form-section>
+          </div>
           <app-form-section
-            class="rounded-md border bg-card p-(--layout-panel) shadow-sm md:col-span-2 xl:col-span-12"
+            class="rounded-md border bg-card p-(--layout-panel) shadow-sm"
             [title]="t('availability')"
             [description]="t('windowHelp', { zone: timeZone })"
           >
-            <div class="grid gap-x-6 gap-y-5 sm:grid-cols-2">
+            <div class="grid min-w-0 gap-(--layout-panel) sm:grid-cols-2">
               <app-text-input
                 [comfortable]="true"
                 type="datetime-local"
@@ -207,7 +210,7 @@
           </app-form-section>
           @if (item(); as record) {
             <app-form-section
-              class="rounded-md border bg-card p-(--layout-panel) shadow-sm md:col-span-2 xl:col-span-12"
+              class="rounded-md border bg-card p-(--layout-panel) shadow-sm"
               [title]="'consumables.catalog.record' | transloco"
             >
               <app-detail-list

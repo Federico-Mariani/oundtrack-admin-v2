@@ -19,7 +19,11 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [HlmInput, HlmSlider, Select, TranslocoDirective],
   templateUrl: './effect-program-field.html',
-  host: { class: 'block min-w-0' },
+  host: {
+    class: 'block min-w-0',
+    '[class]':
+      "inlineHint() ? 'sm:grid sm:grid-cols-2 sm:content-start sm:gap-x-(--layout-panel)' : ''",
+  },
 })
 export class EffectProgramField {
   private static nextId = 0;
@@ -27,6 +31,7 @@ export class EffectProgramField {
   readonly root = input.required<ProgramSchema>();
   readonly schema = input.required<ProgramSchema>();
   readonly fieldKey = input('');
+  readonly inlineHint = input(false);
   readonly hint = input('');
   readonly label = input.required<string>();
   readonly value = input<ProgramValue>();

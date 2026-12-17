@@ -48,6 +48,9 @@ loading states and responsive variants. The user does not need to repeat these r
 - Start from the closest existing screen. Reuse the app's Spartan wrappers, Tailwind utilities and
   shared theme and layout tokens. Fix recurring issues at their shared source. Preserve the content
   and approved assets unless the task explicitly changes them.
+- Separate record identity from metadata. Reuse labeled semantic tags and their colors across
+  lists, dialogs and editors. Keep peer cards equal in size with aligned headings, fields and actions.
+  Stack them when space is tight. Verify long translations and validation errors.
 - Measure rendered alignment, symmetric insets and the common squircle profile. Check both themes.
 - Animate individual content as well as surfaces, including text, table cells and overlays. Use the
   shared motion and loading behavior. Avoid flashes, layout jumps and delays to interaction.

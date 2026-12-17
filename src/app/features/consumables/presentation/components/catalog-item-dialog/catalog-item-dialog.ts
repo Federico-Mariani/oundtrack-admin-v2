@@ -16,8 +16,6 @@ import { UploadProgress } from '@shared/ui/upload-progress/upload-progress';
 import { CONSUMABLE_ICON_POLICY } from '../../../domain/policies/consumable-icon-policy';
 import { IconUploadPhase } from '../../../application/workflows/icon-upload.phase';
 import { Shimmer } from '@shared/ui/shimmer/shimmer';
-import { LanguageService } from '@app/core/i18n/language/language.service';
-import { consumableName } from '../../view-models/consumable-name.view-model';
 import { BrnDialogRef, injectBrnDialogContext } from '@spartan-ng/brain/dialog';
 import { TranslocoDirective, TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { ModalFrame } from '@shared/ui/modal/modal-frame';
@@ -37,7 +35,7 @@ import {
   type CatalogDialogParams,
 } from '../../view-models/catalog-dialog-mode.view-model';
 import { operationErrorKey } from '../../view-models/operation-error.view-model';
-import { ConsumableArtwork } from '../consumable-artwork/consumable-artwork';
+import { ConsumableSummary } from '../consumable-summary/consumable-summary';
 import { OfferEditor } from '../offer-editor/offer-editor';
 import { ConsumableIconEditor } from '../consumable-icon-editor/consumable-icon-editor';
 @Component({
@@ -50,7 +48,7 @@ import { ConsumableIconEditor } from '../consumable-icon-editor/consumable-icon-
     ModalFrame,
     Button,
     OfferEditor,
-    ConsumableArtwork,
+    ConsumableSummary,
     ConsumableIconEditor,
     UploadProgress,
   ],
@@ -71,12 +69,7 @@ export class CatalogItemDialog implements ModalContent<CatalogDialogParams, bool
   protected readonly errorKey = operationErrorKey;
   protected readonly conflict = RequestErrorCode.Conflict;
   protected readonly item = this.facade.data.item;
-  private readonly language = inject(LanguageService);
   private readonly failureSummary = viewChild<ElementRef<HTMLElement>>('failureSummary');
-  protected readonly name = computed(() => {
-    const item = this.item();
-    return item ? consumableName(item, this.language.activeLocale()) : '';
-  });
   protected readonly req = this.facade.requests;
   protected readonly artwork = inject(ImageSelection);
   protected readonly preparingIcon = IconUploadPhase.Preparing;
