@@ -96,7 +96,7 @@ describe('Consumable editor workspace', () => {
     expect(tabs[0].textContent).toContain('Needs attention');
     expect(saved).not.toHaveBeenCalled();
   });
-  it('edits the selected nested effect from the event sequence inspector', async () => {
+  it('edits the selected nested effect directly on its track', async () => {
     TestBed.overrideProvider(BreakpointObserver, {
       useValue: { isMatched: () => true, observe: () => of({ matches: true, breakpoints: {} }) },
     });
@@ -118,11 +118,7 @@ describe('Consumable editor workspace', () => {
     const clip = root.querySelector<HTMLButtonElement>('[data-timeline-clip="1"]')!;
     await click(clip);
     expect(clip.getAttribute('aria-pressed')).toBe('true');
-    await click(
-      root.querySelector<HTMLButtonElement>('[data-timeline-panel-control="structure"] button')!,
-    );
-    expect(root.querySelector('app-timing-choice')?.textContent).toContain('1.2 s');
-    await click(root.querySelector<HTMLButtonElement>('button[data-edit-block="1"]')!);
+    expect(root.querySelector('[data-timeline-readouts]')?.textContent).toContain('1.2 s');
 
     const fields = Array.from(root.querySelectorAll<HTMLLabelElement>('aside label')).filter(
       (label) => label.textContent.trim() === 'Duration (s)',
@@ -142,6 +138,60 @@ describe('Consumable editor workspace', () => {
       sequence: [timeline.sequence[0], { ...timeline.sequence[1], durationMs: 1500 }],
     });
   });
+  it('copies across events, edits the independent copy and leaves native field shortcuts alone', async () => {
+    TestBed.overrideProvider(BreakpointObserver, {
+      useValue: { isMatched: () => true, observe: () => of({ matches: true, breakpoints: {} }) },
+    });
+    const offer = consumableFixture();
+    const source = offer.program.cues[0];
+    const blur = { op: 'poster.blur', durationMs: 500, params: { value: 0.6 } };
+    const target = { trigger: 'hint.unlocked', timeline: blur };
+    const { fixture, root, submit, saved } = await setup({
+      ...offer,
+      program: { ...offer.program, cues: [source, target] },
+    });
+    const click = async (selector: string) => {
+      root.querySelector<HTMLButtonElement>(selector)!.click();
+      await fixture.whenStable();
+    };
+    const shortcut = async (element: Element, key: string) => {
+      const event = new KeyboardEvent('keydown', {
+        key,
+        ctrlKey: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      element.dispatchEvent(event);
+      await fixture.whenStable();
+      return event.defaultPrevented;
+    };
+    const clip = '[data-timeline-clip="root"]';
+    await click(clip);
+    expect(await shortcut(root.querySelector(clip)!, 'c')).toBe(true);
+    await click('[data-timeline-stage="1"]');
+    await click(clip);
+    expect(await shortcut(root.querySelector(clip)!, 'v')).toBe(true);
+    const duration = Array.from(root.querySelectorAll<HTMLLabelElement>('aside label')).find(
+      (label) => label.textContent.trim() === 'Duration (s)',
+    )!.control as HTMLInputElement;
+    expect(await shortcut(duration, 'v')).toBe(false);
+    duration.value = '1.25';
+    duration.dispatchEvent(new Event('input', { bubbles: true }));
+    await fixture.whenStable();
+    await submit();
+    const command = saved.mock.calls.at(0)?.[0];
+    if (command?.kind !== CatalogChange.Edit) throw new Error('Expected a versioned edit');
+    expect(command.revision.program?.cues).toEqual([
+      source,
+      {
+        ...target,
+        timeline: {
+          sequence: [blur, { op: 'audio.lowPass', durationMs: 1250, params: { value: 700 } }],
+        },
+      },
+    ]);
+  });
+
   it('retains the selected cue and focuses an invalid nested parameter rather than editing its twin', async () => {
     TestBed.overrideProvider(BreakpointObserver, {
       useValue: { isMatched: () => true, observe: () => of({ matches: true, breakpoints: {} }) },

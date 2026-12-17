@@ -21,9 +21,31 @@ export const TimelineKind = {
 export const TimelineGroups = [TimelineKind.Sequence, TimelineKind.Parallel] as const;
 export type TimelinePath = ReadonlyArray<number>;
 
+export function groupTiming(entry: ProgramObject): (typeof TimelineGroups)[number] | undefined {
+  return TimelineGroups.find((group) => Array.isArray(entry[group]));
+}
+
 export function timelineChildren(node: ProgramObject): ReadonlyArray<ProgramObject> {
   const values = node[TimelineKind.Sequence] ?? node[TimelineKind.Parallel];
   return Array.isArray(values) ? values.filter(isProgramObject) : [];
+}
+
+export function delayedStep(
+  entry: ProgramObject,
+): { delay: number; node: ProgramObject } | undefined {
+  if (!Array.isArray(entry[TimelineKind.Sequence])) return;
+  const children = timelineChildren(entry);
+  if (children.length !== 2) return;
+  const [delay, node] = children;
+  const ms = delay[TimelineKind.Wait];
+  if (
+    typeof ms !== 'number' ||
+    !Number.isSafeInteger(ms) ||
+    ms <= 0 ||
+    (!Object.hasOwn(node, 'op') && !Object.hasOwn(node, TimelineKind.Wait))
+  )
+    return;
+  return { delay: ms, node };
 }
 
 export function timelineNode(value: ProgramValue | undefined): ProgramObject {
@@ -47,7 +69,7 @@ export function editTimeline(
 ): ProgramObject {
   if (!path.length) return edit(node);
   const [index, ...tail] = path;
-  const group = TimelineGroups.find((key) => Array.isArray(node[key]));
+  const group = groupTiming(node);
   if (!group || !timelineChildren(node)[index]) return node;
   return {
     ...node,
@@ -96,7 +118,12 @@ export function insertTimelineStep(
   timing: (typeof TimelineGroups)[number],
 ): ReturnType<typeof appendTimelineStep> | undefined {
   const selected = timelineEntryAt(root, anchor);
-  if (!selected || (!Object.hasOwn(selected, 'op') && !Object.hasOwn(selected, TimelineKind.Wait)))
+  if (
+    !selected ||
+    (!Object.hasOwn(selected, 'op') &&
+      !Object.hasOwn(selected, TimelineKind.Wait) &&
+      !(timing === TimelineKind.Sequence && delayedStep(selected)))
+  )
     return;
   const parentPath = anchor.slice(0, -1);
   const parent = anchor.length ? timelineEntryAt(root, parentPath) : undefined;
@@ -121,8 +148,12 @@ export function removeTimelineStep(root: ProgramObject, path: TimelinePath): Pro
   if (!timelineEntryAt(root, path)) return root;
   if (!path.length) return { sequence: [] };
   const last = path[path.length - 1];
-  return editTimeline(root, path.slice(0, -1), (parent) => {
-    const group = TimelineGroups.find((key) => Array.isArray(parent[key]));
+  const parentPath = path.slice(0, -1);
+  const container = timelineEntryAt(root, parentPath);
+  if (container && timelineChildren(container).length === 1)
+    return removeTimelineStep(root, parentPath);
+  return editTimeline(root, parentPath, (parent) => {
+    const group = groupTiming(parent);
     return group
       ? { ...parent, [group]: timelineChildren(parent).filter((_, index) => index !== last) }
       : parent;

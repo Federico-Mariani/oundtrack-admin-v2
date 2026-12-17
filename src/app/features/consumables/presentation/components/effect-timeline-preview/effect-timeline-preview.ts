@@ -1,171 +1,231 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  output,
-  signal,
-} from '@angular/core';
+  lucideZoomIn,
+  lucideZoomOut,
+  lucideScan,
+  lucideClock,
+  lucideArrowLeft,
+  lucideArrowRight,
+  lucideArrowUp,
+  lucideArrowDown,
+  lucideCopy,
+  lucideCopyPlus,
+  lucideClipboardPaste,
+  lucidePencil,
+} from '@ng-icons/lucide';
 import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
 import { HlmContextMenuTrigger } from '@spartan-ng/helm/context-menu';
 import { ActionMenu } from '@shared/ui/action-menu/action-menu';
 import type { ActionMenuItem } from '@shared/ui/action-menu/action-menu-item';
+import { IconButton } from '@shared/ui/icon-button/icon-button';
 import { TranslocoDirective } from '@jsverse/transloco';
-import {
-  parameterSummary,
-  type EffectParameter,
-} from '../../view-models/effect-parameters.view-model';
-import { effectWarning, translatedOperation } from '../../view-models/effect-feedback.view-model';
+import { translatedOperation } from '../../view-models/effect-feedback.view-model';
+import type { EffectParameter } from '../../view-models/effect-parameters.view-model';
 import type { TimelinePath } from '../../forms/effect-timeline.form';
-import {
-  type EffectTimelineViewModel,
-  TimelineClipKind,
+import type { ClipPosition } from '../../forms/timeline-tracks.form';
+import type {
+  EffectTimelineViewModel,
+  TimelineClip,
 } from '../../view-models/effect-timeline.view-model';
 import {
   fitTimelineDuration,
   type TimelineDurationBounds,
 } from '../../view-models/timeline-duration.view-model';
-import { TimelineDurationGesture, type ClipDurationChange } from './timeline-duration-gesture';
-
-import { RULER_SNAP_DIVISIONS, snapTimelinePosition } from './timeline-snap';
-
-const ClipAction = { Edit: 'edit', Remove: 'remove' } as const;
-type ClipAction = (typeof ClipAction)[keyof typeof ClipAction];
-
-const EffectFamily = {
-  Audio: 'audio',
-  Poster: 'poster',
-  Hints: 'hints',
-  Rules: 'rules',
-  Defense: 'defense',
-  Wait: 'wait',
-  Other: 'other',
-} as const;
-type EffectFamily = (typeof EffectFamily)[keyof typeof EffectFamily];
-
-const clipTones: Readonly<Record<EffectFamily, string>> = {
-  audio:
-    'bg-[color-mix(in_oklab,var(--chart-2)_22%,var(--background))] dark:bg-[color-mix(in_oklab,var(--chart-2)_38%,var(--background))]',
-  poster:
-    'bg-[color-mix(in_oklab,var(--chart-1)_22%,var(--background))] dark:bg-[color-mix(in_oklab,var(--chart-1)_38%,var(--background))]',
-  hints:
-    'bg-[color-mix(in_oklab,var(--chart-3)_22%,var(--background))] dark:bg-[color-mix(in_oklab,var(--chart-3)_38%,var(--background))]',
-  rules:
-    'bg-[color-mix(in_oklab,var(--chart-4)_22%,var(--background))] dark:bg-[color-mix(in_oklab,var(--chart-4)_38%,var(--background))]',
-  defense:
-    'bg-[color-mix(in_oklab,var(--chart-5)_22%,var(--background))] dark:bg-[color-mix(in_oklab,var(--chart-5)_38%,var(--background))]',
-  wait: 'bg-accent',
-  other: 'bg-muted',
-};
+import {
+  END_SPACE_PX,
+  MAX_CANVAS_PX,
+  type TimelineScale,
+} from '../../view-models/timeline-scale.view-model';
+import { TimelineGesture, type ClipDrag, type ClipDurationChange } from './timeline-gesture';
+import { TimelineViewport } from './timeline-viewport';
+import { TimelineSummary } from './timeline-summary';
+import { clipTones, family } from './timeline-colors';
+import { ClipAction, type ClipCommand, clipTools } from './clip-action';
 
 @Component({
   selector: 'app-effect-timeline-preview',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, HlmContextMenuTrigger, ActionMenu],
-  providers: [TimelineDurationGesture],
+  imports: [
+    TranslocoDirective,
+    HlmContextMenuTrigger,
+    ActionMenu,
+    IconButton,
+    NgIcon,
+    TimelineViewport,
+    TimelineSummary,
+  ],
+  providers: [
+    TimelineGesture,
+    provideIcons({
+      lucideZoomIn,
+      lucideZoomOut,
+      lucideScan,
+      lucideClock,
+      lucideArrowLeft,
+      lucideArrowRight,
+      lucideArrowUp,
+      lucideArrowDown,
+      lucideCopy,
+      lucideCopyPlus,
+      lucideClipboardPaste,
+      lucidePencil,
+    }),
+  ],
+  host: { class: 'block min-w-0', '(keydown.escape)': 'cancelDrag($event)' },
   templateUrl: './effect-timeline-preview.html',
 })
 export class EffectTimelinePreview {
   readonly view = input.required<EffectTimelineViewModel>();
   readonly parameters = input.required<ReadonlyMap<string, ReadonlyArray<EffectParameter>>>();
-  readonly playbackMs = input<number | null>(null);
   readonly selectedKey = input<string | null>(null);
+  readonly canPaste = input(false);
   readonly disabled = input(false);
-  readonly clipSelected = output<TimelinePath>();
-  readonly clipEditRequested = output<TimelinePath>();
-  readonly clipRemoved = output<TimelinePath>();
-  readonly durationChanged = output<ClipDurationChange>();
   readonly durationLimits = input<ReadonlyMap<string, TimelineDurationBounds>>(new Map());
-  protected readonly gesture = inject(TimelineDurationGesture);
-  protected readonly clipKinds = TimelineClipKind;
-  protected readonly summary = parameterSummary;
-  protected readonly decimal = (value: number): string => this.format.decimal(value);
-  protected readonly feedback = effectWarning;
-  protected readonly clipLabel = translatedOperation;
-  protected readonly activeEffects = computed(() =>
-    this.view().clips.filter(
-      (clip) =>
-        clip.kind !== TimelineClipKind.Wait &&
-        this.cursorMs() >= clip.start &&
-        (this.cursorMs() < clip.end ||
-          (clip.kind === TimelineClipKind.Instant && this.cursorMs() === clip.start)),
-    ),
+  readonly clipSelected = output<TimelinePath>();
+  readonly clipTargeted = output<TimelinePath>();
+  readonly clipCommand = output<ClipCommand>();
+  readonly moved = output<ClipPosition>();
+  readonly durationChanged = output<ClipDurationChange>();
+  protected readonly selected = computed(() =>
+    this.view().clips.find((clip) => clip.key === this.selectedKey()),
   );
+  protected readonly gesture = inject(TimelineGesture);
   protected readonly format = inject(LocaleFormatService);
-  private readonly playheadMs = signal(0);
-  protected readonly cursorMs = computed(() =>
-    Math.min(this.playbackMs() ?? this.playheadMs(), this.view().duration),
-  );
-  protected readonly cursorPercent = computed(() => (this.cursorMs() / this.view().duration) * 100);
-  protected readonly snapDivisions = RULER_SNAP_DIVISIONS;
-  protected readonly minorTicks = Array.from({ length: RULER_SNAP_DIVISIONS }, (_, index) => index);
-  private readonly snapGrid = computed(() => this.view().duration / RULER_SNAP_DIVISIONS);
-  protected readonly cursor = computed(() => Math.round(this.cursorMs() / this.snapGrid()));
+  protected readonly actions = ClipAction;
+  protected readonly tools = clipTools;
+  protected readonly label = translatedOperation;
+  protected readonly family = family;
+  protected readonly tones = clipTones;
+  protected readonly families = computed(() => [
+    ...new Set(this.view().clips.map((clip) => family(clip.label))),
+  ]);
+  protected readonly seconds = (ms: number): string => this.format.decimal(ms / 1000);
+  protected readonly dragging = computed(() => {
+    const draft = this.gesture.preview();
+    return draft && this.view().clips.some((clip) => clip.key === draft.key) ? draft : null;
+  });
 
-  protected moveCursor(event: Event): void {
-    if (event.target instanceof HTMLInputElement && !this.disabled())
-      this.playheadMs.set(
-        snapTimelinePosition(event.target.valueAsNumber * this.snapGrid(), this.snapGrid()),
-      );
+  protected draftWidth(scale: TimelineScale, drag: ClipDrag): number {
+    return Math.min(
+      MAX_CANVAS_PX,
+      Math.max(
+        scale.width,
+        Math.ceil((drag.start + drag.durationMs) * scale.pixelsPerMs) + END_SPACE_PX,
+      ),
+    );
   }
 
-  protected selectClip(path: TimelinePath, start: number): void {
-    if (this.disabled()) return;
-    this.playheadMs.set(start);
-    this.clipSelected.emit(path);
+  protected unavailable(action: ClipAction, clip: TimelineClip): boolean {
+    if (this.disabled() || this.dragging()) return true;
+    const track = this.view().rails[clip.rail];
+    switch (action) {
+      case ClipAction.Paste:
+        return !this.canPaste();
+      case ClipAction.Earlier:
+        return track.at(0) === clip;
+      case ClipAction.Later:
+        return track.at(-1) === clip;
+      case ClipAction.Up:
+        return track.length === 1 && clip.rail === 0;
+      case ClipAction.Down:
+        return track.length === 1 && clip.rail === this.view().rails.length - 1;
+      case ClipAction.Edit:
+      case ClipAction.Copy:
+      case ClipAction.Duplicate:
+      case ClipAction.Remove:
+        return false;
+    }
   }
 
-  protected clipActions(t: (key: string) => string): ReadonlyArray<ActionMenuItem<ClipAction>> {
+  protected clipActions(
+    t: (key: string) => string,
+    clip: TimelineClip,
+  ): ReadonlyArray<ActionMenuItem<ClipAction>> {
     return [
-      { value: ClipAction.Edit, label: t('workspace.editParameters') },
+      ...clipTools.map(({ action, icon }) => ({
+        value: action,
+        icon,
+        label: t('tools.' + action),
+        disabled: this.unavailable(action, clip),
+      })),
       { value: ClipAction.Remove, label: t('workspace.removeClip'), destructive: true },
     ];
   }
 
-  protected chooseClipAction(action: ClipAction, path: TimelinePath, start: number): void {
-    if (this.disabled()) return;
-    if (action === ClipAction.Edit) {
-      this.selectClip(path, start);
-      this.clipEditRequested.emit(path);
-    } else this.clipRemoved.emit(path);
-  }
-
-  protected durationAt(key: string, durationMs: number): number {
-    const preview = this.gesture.preview();
-    return preview?.key === key ? preview.durationMs : durationMs;
-  }
-
-  protected previewWidth(key: string, durationMs: number, left: number, width: number): number {
-    if (this.gesture.preview()?.key !== key) return width;
-    return Math.min(100 - left, Math.max(4, (durationMs / this.view().duration) * 100));
-  }
-
-  protected startResize(
+  protected start(
     event: PointerEvent,
-    key: string,
-    durationMs: number,
-    startMs: number,
+    clip: TimelineClip,
+    viewport: TimelineViewport,
     track: HTMLElement,
-    bounds: TimelineDurationBounds,
+    limits?: TimelineDurationBounds,
   ): void {
-    if (!this.disabled()) {
-      this.gesture.begin(
-        event,
-        key,
-        durationMs,
-        this.view().duration / track.getBoundingClientRect().width,
-        bounds,
-        startMs,
-        this.snapGrid(),
-      );
-    }
+    this.gesture.resetClick();
+    if (
+      this.disabled() ||
+      (!limits && event.pointerType === 'touch' && clip.key !== this.selectedKey())
+    )
+      return;
+    const view = this.view();
+    this.gesture.begin(event, {
+      clip,
+      viewport: viewport.element,
+      scale: viewport.scale(),
+      height: track.offsetHeight,
+      rails: view.rails.length,
+      edges: [
+        view.offset,
+        ...view.clips
+          .filter((item) => item.key !== clip.key)
+          .flatMap((item) => [item.start, item.end]),
+      ],
+      offset: view.offset,
+      limits,
+    });
   }
 
-  protected finishResize(event: PointerEvent, path: TimelinePath): void {
-    const durationMs = this.gesture.finish(event);
-    if (!this.disabled() && durationMs !== undefined)
-      this.durationChanged.emit({ path, durationMs });
+  protected finish(event: PointerEvent, clip: TimelineClip): void {
+    const drag = this.gesture.finish(event);
+    if (!drag || this.disabled() || drag.key !== clip.key) return;
+    if (drag.resizing) {
+      if (drag.durationMs !== clip.end - clip.start)
+        this.durationChanged.emit({ path: clip.path, durationMs: drag.durationMs });
+    } else this.moved.emit(drag);
+  }
+
+  protected cancelDrag(event: Event): void {
+    if (!this.gesture.preview()) return;
+    event.stopPropagation();
+    event.preventDefault();
+    this.gesture.cancel();
+  }
+
+  protected nudge(event: KeyboardEvent, clip: TimelineClip, viewport: TimelineViewport): void {
+    if (
+      this.disabled() ||
+      event.ctrlKey ||
+      event.metaKey ||
+      !['ArrowRight', 'ArrowLeft'].includes(event.key)
+    )
+      return;
+    event.preventDefault();
+    const step = event.altKey ? 1 : event.shiftKey ? 1000 : viewport.scale().gridMs;
+    this.moved.emit({
+      key: clip.key,
+      rail: clip.rail,
+      start: clip.start + (event.key === 'ArrowRight' ? step : -step),
+    });
+  }
+
+  protected select(event: MouseEvent, clip: TimelineClip): void {
+    if (this.disabled() || this.gesture.suppressClick(event)) return;
+    if (
+      event instanceof PointerEvent &&
+      event.pointerType === 'touch' &&
+      clip.key !== this.selectedKey()
+    ) {
+      this.clipTargeted.emit(clip.path);
+    } else this.clipSelected.emit(clip.path);
   }
 
   protected resizeFromKeyboard(
@@ -198,34 +258,5 @@ export class EffectTimelinePreview {
     event.preventDefault();
     const next = fitTimelineDuration(value, bounds);
     if (next !== durationMs) this.durationChanged.emit({ path, durationMs: next });
-  }
-
-  protected readonly families = computed(() => [
-    ...new Set(
-      this.view()
-        .rails.flat()
-        .map((clip) => this.family(clip.label)),
-    ),
-  ]);
-  protected readonly tones = clipTones;
-
-  protected family(operation: string): EffectFamily {
-    switch (operation.split('.')[0]) {
-      case 'audio':
-        return EffectFamily.Audio;
-      case 'poster':
-        return EffectFamily.Poster;
-      case 'hints':
-        return EffectFamily.Hints;
-      case 'timer':
-      case 'choices':
-        return EffectFamily.Rules;
-      case 'defense':
-        return EffectFamily.Defense;
-      case '':
-        return EffectFamily.Wait;
-      default:
-        return EffectFamily.Other;
-    }
   }
 }

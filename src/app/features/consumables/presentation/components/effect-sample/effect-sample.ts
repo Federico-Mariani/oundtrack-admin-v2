@@ -5,7 +5,6 @@ import {
   effect,
   inject,
   input,
-  output,
   signal,
   untracked,
 } from '@angular/core';
@@ -46,7 +45,6 @@ export class EffectSample {
   readonly entry = input<ProgramObject>({});
   readonly view = input<EffectTimelineViewModel>();
   readonly enabled = input(true);
-  readonly timeChanged = output<number | null>();
   private readonly format = inject(LocaleFormatService);
   protected readonly player = inject(RehearsalPlayer);
   protected readonly original = signal(false);
@@ -95,7 +93,6 @@ export class EffectSample {
     effect(() => {
       const now = this.player.position();
       if (now > 0 && now >= this.duration()) this.player.stop();
-      if (this.view()) this.timeChanged.emit(this.player.playing() || now > 0 ? now : null);
     });
   }
 

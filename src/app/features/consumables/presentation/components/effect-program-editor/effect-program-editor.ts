@@ -18,7 +18,6 @@ import {
   lucideArrowLeft,
   lucideArrowRight,
   lucidePlus,
-  lucideListOrdered,
   lucidePlay,
   lucideSettings2,
   lucideSlidersHorizontal,
@@ -26,7 +25,7 @@ import {
   lucideUndo2,
   lucideX,
 } from '@ng-icons/lucide';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Button } from '@shared/ui/button/button';
 import { EditorInspectorSheet } from '@shared/ui/editor-inspector-sheet/editor-inspector-sheet';
 import { InspectorAction } from '@shared/ui/inspector-action/inspector-action';
@@ -49,6 +48,7 @@ import {
 } from '../../view-models/effect-parameters.view-model';
 import {
   insertTimelineStep,
+  groupTiming,
   appendTimelineStep,
   changeTimelineTrigger,
   editTimeline,
@@ -81,9 +81,18 @@ import {
 import { effectTimelineView, timelinePathKey } from '../../view-models/effect-timeline.view-model';
 import { EffectPicker, type EffectPickerItem } from '../effect-picker/effect-picker';
 import { EffectProgramField } from '../effect-program-field/effect-program-field';
-import { TimingChoice, type GroupTiming } from '../timing-choice/timing-choice';
-import { groupTiming } from '../../view-models/timeline-order.view-model';
-import { TimelineStructure } from '../timeline-structure/timeline-structure';
+import { ClipAction, clipShortcut, type ClipCommand } from '../effect-timeline-preview/clip-action';
+import {
+  reorderTrackClip,
+  moveTimelineClip,
+  type ClipPosition,
+  type TimelineEdit,
+} from '../../forms/timeline-tracks.form';
+import {
+  programIssue,
+  TimelineLimitIssue,
+} from '../../../domain/policies/effect-program-validation.policy';
+import { NotificationService } from '@app/core/notifications/notification.service';
 import { TimelineWorkspace } from './timeline-workspace';
 import { timelineEventIcon } from '../../view-models/timeline-icons.view-model';
 import {
@@ -91,7 +100,7 @@ import {
   type TimelineEventRailEntry,
 } from '../timeline-event-rail/timeline-event-rail';
 import { EffectTimelinePreview } from '../effect-timeline-preview/effect-timeline-preview';
-import type { ClipDurationChange } from '../effect-timeline-preview/timeline-duration-gesture';
+import type { ClipDurationChange } from '../effect-timeline-preview/timeline-gesture';
 import {
   fitTimelineDuration,
   timelineDurationBounds,
@@ -109,7 +118,7 @@ const EditorPanel = {
 } as const;
 type EditorPanel = (typeof EditorPanel)[keyof typeof EditorPanel];
 
-interface RemovedTimelineStep {
+interface TimelineChange {
   readonly index: number;
   readonly path: TimelinePath;
   readonly before: ProgramObject;
@@ -118,6 +127,7 @@ interface RemovedTimelineStep {
 
 @Component({
   selector: 'app-effect-program-editor',
+  host: { '(keydown)': 'shortcut($event)' },
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet,
@@ -125,8 +135,6 @@ interface RemovedTimelineStep {
     IconButton,
     EditorInspectorSheet,
     TimelineEventRail,
-    TimelineStructure,
-    TimingChoice,
     InspectorAction,
     Button,
     CueActivation,
@@ -141,7 +149,6 @@ interface RemovedTimelineStep {
       lucideArrowLeft,
       lucideArrowRight,
       lucidePlus,
-      lucideListOrdered,
       lucidePlay,
       lucideSettings2,
       lucideSlidersHorizontal,
@@ -178,9 +185,9 @@ export class EffectProgramEditor {
       ? this.workspace.selectedNode(this.workspace.activeCue(), timelineNode(active['timeline']))
       : undefined;
   });
-  private readonly lastRemoved = signal<RemovedTimelineStep | null>(null);
-  protected readonly removableDraft = computed(() => {
-    const removal = this.lastRemoved();
+  private readonly lastChange = signal<TimelineChange | null>(null);
+  protected readonly undoableEdit = computed(() => {
+    const removal = this.lastChange();
     return this.workspace.activeCue() === removal?.index &&
       this.active()?.['timeline'] === removal.after
       ? removal
@@ -217,23 +224,23 @@ export class EffectProgramEditor {
   protected readonly seconds = (ms: number): string => this.format.decimal(ms / 1000);
   protected readonly summary = cueSummary;
   protected readonly feedback = effectWarning;
-  protected readonly insertion = signal<GroupTiming | null>(null);
-  protected readonly kinds = TimelineKind;
-  protected readonly anchor = computed(
-    () =>
-      this.selectedClip() ?? (this.view().clips.length === 1 ? this.view().clips[0] : undefined),
-  );
-  protected readonly separateEnd = computed(() => {
-    const anchor = this.anchor();
-    if (!anchor?.path.length) return false;
-    const root = timelineNode(this.active()?.['timeline']);
+  private readonly notifications = inject(NotificationService);
+  private readonly i18n = inject(TranslocoService);
+  private readonly clipboard = signal<ProgramObject | null>(null);
+  protected readonly canPaste = computed(() => {
+    const entry = this.clipboard();
+    const trigger = this.value(this.active()?.['trigger']);
     return (
-      anchor.path.length > 1 ||
-      groupTiming(root) === TimelineKind.Parallel ||
-      anchor.path[0] !== timelineChildren(root).length - 1
+      !!entry &&
+      !!trigger &&
+      trigger !== EffectTrigger.Assignment &&
+      this.selectable(trigger, this.kind(entry))
     );
   });
-  protected readonly previewTime = signal<number | null>(null);
+  private readonly alongside = signal(false);
+  protected readonly parallelAnchor = computed(() =>
+    this.alongside() ? this.selectedClip() : undefined,
+  );
   readonly visible = input(true);
   protected readonly view = computed(() =>
     effectTimelineView(
@@ -353,9 +360,7 @@ export class EffectProgramEditor {
   protected openPanel(panel: EditorPanel): void {
     if (this.disabled()) return;
     this.pendingTrigger.set(null);
-    if (panel === EditorPanel.Picker)
-      this.insertion.set(this.separateEnd() ? null : TimelineKind.Sequence);
-    this.previewTime.set(null);
+    this.alongside.set(false);
     this.panel.set(panel);
     if (!this.wideInspector()) this.mobileInspector.set(true);
     if (panel === EditorPanel.Remove) this.workspace.focusRemovalConfirmation();
@@ -365,7 +370,7 @@ export class EffectProgramEditor {
   protected openParallelPicker(): void {
     if (!this.selectedClip() || this.disabled()) return;
     this.openPanel(EditorPanel.Picker);
-    this.insertion.set(TimelineKind.Parallel);
+    this.alongside.set(true);
   }
 
   protected moveCue(offset: -1 | 1): void {
@@ -404,7 +409,13 @@ export class EffectProgramEditor {
     const path =
       panel === EditorPanel.Structure ? invalidClipPath(program, definition, index) : undefined;
     if (path) this.editClip(index, path);
-    else if (panel) this.openPanel(panel);
+    else if (
+      panel === EditorPanel.Structure &&
+      this.active()?.['trigger'] !== EffectTrigger.Assignment
+    ) {
+      if (!this.view().clips.length) this.openPanel(EditorPanel.Picker);
+      else this.closePanel(false);
+    } else if (panel) this.openPanel(panel);
     this.workspace.focusInvalidCue(panel === EditorPanel.Program ? -1 : index);
   }
   protected readonly group = groupTiming;
@@ -452,9 +463,6 @@ export class EffectProgramEditor {
       this.view().clips.map((clip) => [clip.key, this.nodeFields(clip.node, trigger)]),
     );
   });
-  protected readonly blocks = computed(
-    () => new Map(this.view().clips.map((clip) => [clip.key, clip])),
-  );
   protected chooseCategory(value: ProgramValue | undefined): void {
     if (typeof value === 'string') this.programChange.emit({ ...this.program(), category: value });
   }
@@ -496,21 +504,108 @@ export class EffectProgramEditor {
         : undefined;
     if (!cue || !step) return;
     const root = timelineNode(cue['timeline']);
-    const anchor = this.anchor();
-    const timing = this.insertion();
-    const placement =
-      timing && anchor
-        ? insertTimelineStep(root, anchor.path, step, timing)
-        : appendTimelineStep(root, step);
+    const anchor = this.parallelAnchor();
+    const placement = anchor
+      ? insertTimelineStep(root, anchor.path, step, TimelineKind.Parallel)
+      : appendTimelineStep(root, step);
     if (!placement) return;
     const { timeline, path } = placement;
-    this.updateCue(index, (current) => ({ ...current, timeline }));
-    this.editClip(index, allGroups ? [...path, 0] : path);
+    const selection = allGroups ? [...path, 0] : path;
+    if (!this.commitLayout({ timeline, path: selection })) return;
+    if (!this.wideInspector()) this.openPanel(EditorPanel.Clip);
   }
+  protected shortcut(event: KeyboardEvent): void {
+    if (this.disabled() || !this.visible() || this.mobileInspector()) return;
+    const action = clipShortcut(event);
+    const key =
+      event.target instanceof HTMLElement ? event.target.dataset['timelineClip'] : undefined;
+    const clip = key ? this.view().clips.find((item) => item.key === key) : this.selectedClip();
+    if (!action || (action === ClipAction.Paste ? !this.canPaste() : !clip)) return;
+    event.preventDefault();
+    event.stopPropagation();
+    this.runCommand({ action, clip });
+  }
+
+  protected runCommand({ action, clip }: ClipCommand): void {
+    if (this.disabled() || this.active()?.['trigger'] === EffectTrigger.Assignment) return;
+    const index = this.workspace.activeCue();
+    if (action === ClipAction.Paste) {
+      const entry = this.clipboard();
+      if (entry && this.canPaste()) this.insertCopy(entry, clip?.slot);
+      return;
+    }
+    if (!clip) return;
+    switch (action) {
+      case ClipAction.Edit:
+        this.editClip(index, clip.path);
+        break;
+      case ClipAction.Copy:
+        this.clipboard.set(structuredClone(clip.node));
+        this.notifications.success(this.i18n.translate('consumables.timeline.tools.copied'));
+        break;
+      case ClipAction.Duplicate:
+        this.insertCopy(clip.node, clip.slot);
+        break;
+      case ClipAction.Earlier:
+      case ClipAction.Later: {
+        const edit = reorderTrackClip(this.view(), clip, action === ClipAction.Earlier ? -1 : 1);
+        if (edit) this.commitLayout(edit);
+        break;
+      }
+      case ClipAction.Up:
+      case ClipAction.Down:
+        this.moveClip({
+          key: clip.key,
+          start: clip.start,
+          rail: clip.rail + (action === ClipAction.Up ? -1 : 1),
+        });
+        break;
+      case ClipAction.Remove:
+        this.removeClip(index, clip.path);
+    }
+  }
+
+  private insertCopy(entry: ProgramObject, anchor?: TimelinePath): void {
+    const root = timelineNode(this.active()?.['timeline']);
+    const copy = structuredClone(entry);
+    const edit = anchor
+      ? insertTimelineStep(root, anchor, copy, TimelineKind.Sequence)
+      : appendTimelineStep(root, copy);
+    if (edit) this.commitLayout(edit);
+  }
+
+  protected moveClip(position: ClipPosition): void {
+    const edit = moveTimelineClip(this.view(), position);
+    if (edit) this.commitLayout(edit);
+  }
+
+  private commitLayout(edit: TimelineEdit, focus = true): boolean {
+    const index = this.workspace.activeCue();
+    const cue = this.active();
+    if (this.disabled() || !cue || cue['trigger'] === EffectTrigger.Assignment) return false;
+    const before = timelineNode(cue['timeline']);
+    const after = edit.timeline;
+    const cues = this.program().cues.map((item, i) =>
+      i === index ? { ...cue, timeline: after } : item,
+    );
+    const issue = programIssue({ ...this.program(), cues }, this.definition());
+    if (issue === TimelineLimitIssue.Budget || issue === TimelineLimitIssue.Overflow) {
+      this.notifications.error(this.i18n.translate('consumables.editor.validation.' + issue));
+      return false;
+    }
+    this.lastChange.set({ index, path: this.selectedClip()?.path ?? [], before, after });
+    this.setCues(cues);
+    if (focus) {
+      this.selectBlock(index, edit.path);
+      this.workspace.focusClip(index, timelinePathKey(edit.path));
+    }
+    return true;
+  }
+
   protected changeClipDuration(index: number, change: ClipDurationChange): void {
     const root = timelineNode(this.program().cues.at(index)?.['timeline']);
     if (this.disabled() || !timelineEntryAt(root, change.path)) return;
-    this.editNode(index, change.path, (node) => {
+    const timeline = editTimeline(root, change.path, (node) => {
       const wait = this.kind(node) === TimelineKind.Wait;
       const bounds = this.durationLimits().get(wait ? '' : this.value(node['op']));
       return bounds
@@ -523,28 +618,36 @@ export class EffectProgramEditor {
           }
         : node;
     });
+    this.commitLayout({ timeline, path: change.path }, false);
   }
 
   protected removeClip(index: number, path: TimelinePath): void {
     if (this.disabled()) return;
     const before = timelineNode(this.program().cues.at(index)?.['timeline']);
-    const after = removeTimelineStep(before, path);
+    const clip = this.view().clips.find((item) => item.key === timelinePathKey(path));
+    const after = removeTimelineStep(before, clip?.slot ?? path);
     if (before === after) return;
     this.workspace.clear();
     this.closePanel(false);
-    this.lastRemoved.set({ index, path, before, after });
+    this.lastChange.set({ index, path, before, after });
     this.updateCue(index, (cue) => ({ ...cue, timeline: after }));
     this.workspace.focusRemovalUndo();
   }
 
-  protected undoRemoveClip(): void {
-    const removal = this.removableDraft();
+  protected undoEdit(): void {
+    const removal = this.undoableEdit();
     if (this.disabled() || !removal) return;
-    this.lastRemoved.set(null);
+    this.lastChange.set(null);
     this.updateCue(removal.index, (cue) => ({ ...cue, timeline: removal.before }));
     const restored = timelineEntryAt(removal.before, removal.path);
-    if (restored && !this.group(restored)) this.selectBlock(removal.index, removal.path);
-    this.workspace.focusClip(removal.index, timelinePathKey(removal.path));
+    if (restored && !this.group(restored)) {
+      this.selectBlock(removal.index, removal.path);
+      this.workspace.focusClip(removal.index, timelinePathKey(removal.path));
+    } else {
+      this.workspace.clear();
+      this.closePanel(false);
+      this.workspace.focusNavigation(removal.index);
+    }
   }
 
   protected stepLabel(node: ProgramObject, t: (key: string) => string): string {
@@ -647,33 +750,6 @@ export class EffectProgramEditor {
         ? { ...node, params: withOptionalField(timelineNode(node['params']), key, value) }
         : withOptionalField(node, key, value),
     );
-  }
-  protected appendChild(
-    index: number,
-    trigger: string,
-    change: { path: TimelinePath; group: string; kind: string },
-  ): void {
-    if (this.disabled() || !this.selectable(trigger, change.kind)) return;
-    const step = newTimelineNode(this.definition(), trigger, change.kind);
-    const parent = timelineEntryAt(timelineNode(this.active()?.['timeline']), change.path);
-    if (!parent || this.group(parent) !== change.group) return;
-    const children = timelineChildren(parent);
-    this.editNode(index, change.path, (node) => ({ ...node, [change.group]: [...children, step] }));
-    if (!this.group(step)) this.editClip(index, [...change.path, children.length]);
-  }
-  protected reorderChildren(
-    index: number,
-    change: { path: TimelinePath; node: ProgramObject },
-  ): void {
-    if (this.disabled()) return;
-    const selected = this.selectedNode();
-    const before = timelineNode(this.active()?.['timeline']);
-    const timeline = editTimeline(before, change.path, () => change.node);
-    this.updateCue(index, (cue) => ({ ...cue, timeline }));
-    const moved =
-      selected && effectTimelineView(timeline, 0).clips.find((clip) => clip.node === selected);
-    if (moved) this.workspace.select(index, moved.path);
-    else this.workspace.clear();
   }
   private label(path: string, fallback: string, t: (key: string) => string): string {
     const translated = t(path);

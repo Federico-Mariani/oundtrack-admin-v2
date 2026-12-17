@@ -9,6 +9,11 @@ import {
 } from '../models/effect-program.model';
 import { satisfiesSchema } from './effect-program-schema.policy';
 
+export const TimelineLimitIssue = {
+  Budget: 'programBudget',
+  Overflow: 'timelineOverflow',
+} as const;
+
 const MAX_ENTRIES = 508;
 const MAX_DEPTH = 32;
 const MAX_FIELDS = 32768;
@@ -33,7 +38,7 @@ function withinParserBudget(program: EffectProgram): boolean {
 
 export function programIssue(program: EffectProgram, definition: EffectDefinition): string | null {
   if (definition.schemaVersion !== SUPPORTED_EFFECT_SCHEMA) return 'unsupportedProgram';
-  if (!withinParserBudget(program)) return 'programBudget';
+  if (!withinParserBudget(program)) return TimelineLimitIssue.Budget;
   let elements =
     1 + program.cues.filter((cue) => cue['trigger'] !== EffectTrigger.Assignment).length;
   let operations = 0;
@@ -79,8 +84,8 @@ export function programIssue(program: EffectProgram, definition: EffectDefinitio
       visit(cue['timeline'], 1);
     }
   }
-  if (exceeded) return 'programBudget';
-  if (timeline.overflow) return 'timelineOverflow';
+  if (exceeded) return TimelineLimitIssue.Budget;
+  if (timeline.overflow) return TimelineLimitIssue.Overflow;
   if (!operations) return 'emptyProgram';
   return satisfiesSchema(definition.schema, definition.schema, program) ? null : 'invalidProgram';
 }

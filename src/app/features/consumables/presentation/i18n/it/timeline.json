@@ -101,10 +101,9 @@
   },
   "preview": {
     "title": "Timeline interattiva",
-    "help": "Seleziona un effetto per modificarlo. Trascina il bordo destro per regolarne la durata.",
-    "length": "Fine · {{seconds}} s",
-    "cursor": "Cursore · {{seconds}} s",
-    "scrub": "Sposta il cursore della timeline",
+    "help": "Trascina un effetto per spostarlo o sovrapporlo. Per cambiare la durata trascina il bordo destro della selezione.",
+    "touchHelp": "Tocca una clip per selezionarla, poi trascinala o toccala di nuovo per modificarla. Scorri sul righello per muoverti nel tempo.",
+    "length": "Durata totale",
     "empty": "Aggiungi un effetto o un’attesa per vederli sulla timeline.",
     "legend": "Colori degli effetti",
     "families": {
@@ -125,7 +124,6 @@
     "inspector": "Passaggio selezionato",
     "closeInspector": "Chiudi parametri",
     "cueSettings": "Attivazione e condizioni",
-    "structure": "Ordina effetti",
     "programSettings": "Categoria e priorità",
     "events": "Eventi della timeline",
     "noEvents": "Nessun evento",
@@ -142,7 +140,6 @@
     "resizeClip": "Durata: {{effect}}",
     "resizeHelp": "Trascina per agganciare la durata alla griglia. Tieni premuto Alt per muovere liberamente. Puoi usare anche le frecce.",
     "durationPreview": "Durata · {{duration}} s",
-    "undoRemoval": "Annulla rimozione",
     "eventsHelp": "Ogni evento ha un’attivazione indipendente. Seleziona un effetto sulla timeline per modificarlo.",
     "selectedActions": "Comandi dell’evento selezionato",
     "triggerButton": "Attivazione",
@@ -234,21 +231,15 @@
     "advancedHelp": "Tutti i filtri scelti devono essere rispettati.",
     "hintWarning": "Cambiando attivazione perderai il filtro sul tipo di indizio. Gli effetti resteranno invariati.",
     "clip": "Effetto #{{number}}",
-    "placement": "Rispetto a #{{number}} · {{effect}}",
-    "parallelAt": "Parte con «{{effect}}». Il passaggio successivo aspetta che finiscano entrambi.",
+    "parallelAt": "Parte con «{{effect}}» a {{start}} s. Puoi poi spostarlo sulla timeline.",
     "appendAt": "Il nuovo effetto parte a {{start}} s dall’attivazione.",
     "addParallel": "Aggiungi insieme a questo",
     "summary": "Riepilogo dell’evento",
     "overlap": "Fino a {{count}} effetti simultanei",
-    "atCursor": "A {{time}} s:",
-    "none": "nessun effetto attivo",
     "all": "Tutti",
     "family": "Filtra per categoria",
     "effectHintType": "Seleziona il tipo di indizio su cui agisce l’effetto.",
-    "changeRule": "Scegli o modifica regola",
-    "groupTiming": "Come partono gli effetti?",
-    "oneAfter": "Uno dopo l’altro",
-    "sameTime": "Insieme"
+    "changeRule": "Scegli o modifica regola"
   },
   "warnings": {
     "neutral": "Il valore attuale non produce alcun cambiamento.",
@@ -300,19 +291,7 @@
     "noHints": "Un round senza indizi non può attivare questo evento. Cambia il filtro sugli indizi."
   },
   "order": {
-    "total": "{{time}} s totali",
-    "start": "Da {{time}} s",
-    "end": "In fondo all’evento · {{time}} s",
-    "after": "Parte appena finisce «{{effect}}». Gli effetti successivi in questa sequenza slittano in avanti.",
-    "parallel": "Partono insieme. Il più lungo decide quando si prosegue. Le frecce cambiano l’ordine, non l’orario.",
-    "sequence": "Ogni effetto aspetta che finisca il precedente. Usa le frecce per cambiare l’ordine.",
-    "single": "Aggiungi un secondo effetto per scegliere se farli partire insieme o uno dopo l’altro.",
-    "back": "Torna al livello precedente",
-    "group": "Gruppo {{number}}",
-    "addTogether": "Aggiungi al gruppo",
-    "addLast": "Aggiungi alla fine",
-    "eventHelp": "Spostare un evento cambia l’ordine di valutazione, non il momento in cui si attiva.",
-    "selectFirst": "Per affiancarlo a un altro, seleziona prima l’effetto sulla timeline."
+    "eventHelp": "Spostare un evento cambia l’ordine di valutazione, non il momento in cui si attiva."
   },
   "sample": {
     "tryEvent": "Prova evento",
@@ -336,5 +315,22 @@
     "protected": "Protezione attiva · {{target}}",
     "counter": "Attacco annullato · {{code}}",
     "shield": "Primo attacco idoneo → annullato"
+  },
+  "tools": {
+    "edit": "Modifica effetto",
+    "earlier": "Scambia con il precedente",
+    "later": "Scambia con il successivo",
+    "up": "Sposta sulla traccia sopra",
+    "down": "Sposta sulla traccia sotto",
+    "copy": "Copia effetto",
+    "paste": "Incolla effetto",
+    "duplicate": "Duplica effetto",
+    "copied": "Effetto copiato. Seleziona dove incollarlo.",
+    "undo": "Annulla ultima modifica alla timeline",
+    "in": "Aumenta zoom",
+    "out": "Riduci zoom",
+    "zoom": "Zoom della timeline",
+    "fit": "Adatta alla finestra",
+    "delay": "Ritardo · {{time}} s"
   }
 }

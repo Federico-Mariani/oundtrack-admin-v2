@@ -88,15 +88,6 @@
                   (click)="togglePanel(panels.Picker)"
                 />
                 <app-inspector-action
-                  [attr.data-timeline-panel-control]="panels.Structure"
-                  icon="lucideListOrdered"
-                  [active]="panelActive(panels.Structure)"
-                  [controls]="workspace.inspectorId"
-                  [text]="t('workspace.structure')"
-                  [disabled]="disabled() || !view().clips.length"
-                  (click)="togglePanel(panels.Structure)"
-                />
-                <app-inspector-action
                   [attr.data-timeline-panel-control]="panels.Preview"
                   icon="lucidePlay"
                   [active]="panelActive(panels.Preview)"
@@ -105,15 +96,15 @@
                   [disabled]="disabled() || !view().clips.length"
                   (click)="togglePanel(panels.Preview)"
                 />
-                @if (removableDraft()) {
+                @if (undoableEdit()) {
                   <app-icon-button
                     data-timeline-undo
                     size="icon-sm"
                     icon="lucideUndo2"
-                    [ariaLabel]="t('workspace.undoRemoval')"
-                    [title]="t('workspace.undoRemoval')"
+                    [ariaLabel]="t('tools.undo')"
+                    [title]="t('tools.undo')"
                     [disabled]="disabled()"
-                    (click)="undoRemoveClip()"
+                    (click)="undoEdit()"
                   />
                 }
               </div>
@@ -149,17 +140,18 @@
               @if (trigger !== triggers.Assignment) {
                 <app-effect-timeline-preview
                   [view]="view()"
-                  [playbackMs]="panelActive(panels.Preview) ? previewTime() : null"
+                  [canPaste]="canPaste()"
                   [parameters]="clipParameters()"
                   [selectedKey]="workspace.selectedKey(index)"
                   [durationLimits]="durationLimits()"
                   [disabled]="disabled()"
-                  (clipRemoved)="removeClip(index, $event)"
+                  (clipCommand)="runCommand($event)"
+                  (moved)="moveClip($event)"
                   (durationChanged)="changeClipDuration(index, $event)"
+                  (clipTargeted)="selectBlock(index, $event)"
                   (clipSelected)="
                     wideInspector() ? selectBlock(index, $event) : editClip(index, $event)
                   "
-                  (clipEditRequested)="editClip(index, $event)"
                 />
               } @else {
                 <div class="grid min-w-0 gap-(--layout-gap)">
@@ -257,7 +249,7 @@
                   {{ t('guide.question') }}
                 }
                 @case (panels.Structure) {
-                  {{ t(trigger === triggers.Assignment ? 'rule' : 'workspace.structure') }}
+                  {{ t('rule') }}
                 }
                 @case (panels.Preview) {
                   {{ t('sample.tryEvent') }}
@@ -289,56 +281,22 @@
           @case (panels.Preview) {
             @if (cue) {
               <p class="text-sm text-muted-foreground">{{ summary(cue, seconds, t) }}</p>
-              <app-effect-sample
-                [view]="view()"
-                [enabled]="visible() && !disabled()"
-                (timeChanged)="previewTime.set($event)"
-              />
+              <app-effect-sample [view]="view()" [enabled]="visible() && !disabled()" />
             }
           }
           @case (panels.Picker) {
-            @if (anchor(); as target) {
-              @let together = insertion() === kinds.Parallel;
-              @let atEnd = !insertion();
-              <div class="grid min-w-0 gap-2">
-                <app-timing-choice
-                  [selected]="insertion()"
-                  [disabled]="disabled()"
-                  (chosen)="insertion.set($event)"
-                  [label]="
-                    t('guide.placement', {
-                      number: target.number,
-                      effect: stepLabel(target.node, t),
-                    })
-                  "
-                  [after]="t('order.start', { time: seconds(target.end) })"
-                  [together]="t('order.start', { time: seconds(target.start) })"
-                />
-                @if (separateEnd()) {
-                  <app-inspector-action
-                    [text]="t('order.end', { time: seconds(view().end) })"
-                    [active]="atEnd"
-                    [disabled]="disabled()"
-                    (click)="insertion.set(null)"
-                  />
-                }
-                <p data-live-value class="text-xs leading-relaxed text-muted-foreground">
-                  {{
-                    t(atEnd ? 'guide.appendAt' : together ? 'guide.parallelAt' : 'order.after', {
-                      effect: stepLabel(target.node, t),
-                      start: seconds(atEnd ? view().end : together ? target.start : target.end),
-                    })
-                  }}
-                </p>
-              </div>
-            } @else {
-              <p class="text-sm text-muted-foreground">
+            <p class="text-sm text-muted-foreground">
+              @if (parallelAnchor(); as target) {
+                {{
+                  t('guide.parallelAt', {
+                    effect: stepLabel(target.node, t),
+                    start: seconds(target.start),
+                  })
+                }}
+              } @else {
                 {{ t('guide.appendAt', { start: seconds(view().end) }) }}
-                @if (view().clips.length) {
-                  {{ t('order.selectFirst') }}
-                }
-              </p>
-            }
+              }
+            </p>
             <app-effect-picker
               [embedded]="true"
               [allLabel]="t('guide.all')"
@@ -492,22 +450,6 @@
                     "
                   />
                 </div>
-              } @else {
-                <app-timeline-structure
-                  [root]="root"
-                  [clips]="blocks()"
-                  [selectedKey]="workspace.selectedKey(index)"
-                  [options]="options(trigger, t)"
-                  [categories]="pickerCategories"
-                  [disabled]="disabled()"
-                  [submitted]="submitted()"
-                  (add)="openPanel(panels.Picker)"
-                  (edit)="editClip(index, $event)"
-                  (removed)="removeClip(index, $event)"
-                  (replace)="replaceNode(index, $event.path, trigger, $event.kind)"
-                  (reordered)="reorderChildren(index, $event)"
-                  (append)="appendChild(index, trigger, $event)"
-                />
               }
             }
           }

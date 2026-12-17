@@ -1,5 +1,3 @@
-export const RULER_SNAP_DIVISIONS = 16;
-
 export function snapTimelinePosition(positionMs: number, gridMs: number): number {
   return Math.round(Math.round(positionMs / gridMs) * gridMs);
 }

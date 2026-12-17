@@ -1,5 +1,11 @@
 import type { ProgramObject } from '../../domain/models/effect-program.model';
-import { numberOrZero, timelineChildren, type TimelinePath } from '../forms/effect-timeline.form';
+import {
+  numberOrZero,
+  timelineChildren,
+  type TimelinePath,
+  TimelineKind,
+  delayedStep,
+} from '../forms/effect-timeline.form';
 
 import { protectedGroup } from '../forms/timeline-defense.form';
 
@@ -12,6 +18,8 @@ export type TimelineClipKind = (typeof TimelineClipKind)[keyof typeof TimelineCl
 
 export interface TimelineClip {
   readonly number: number;
+  readonly rail: number;
+  readonly slot: TimelinePath;
   readonly node: ProgramObject;
   readonly path: TimelinePath;
   readonly key: string;
@@ -22,18 +30,12 @@ export interface TimelineClip {
   readonly kind: TimelineClipKind;
 }
 
-interface TimelineRailClip extends TimelineClip {
-  readonly left: number;
-  readonly width: number;
-}
-
 export interface EffectTimelineViewModel {
   readonly clips: ReadonlyArray<TimelineClip>;
   readonly concurrent: number;
-  readonly duration: number;
+  readonly offset: number;
   readonly end: number;
-  readonly ticks: ReadonlyArray<number>;
-  readonly rails: ReadonlyArray<ReadonlyArray<TimelineRailClip>>;
+  readonly rails: ReadonlyArray<ReadonlyArray<TimelineClip>>;
 }
 
 export function timelinePathKey(path: TimelinePath): string {
@@ -42,32 +44,50 @@ export function timelinePathKey(path: TimelinePath): string {
 
 export function effectTimelineView(node: ProgramObject, offset: number): EffectTimelineViewModel {
   const clips: Array<TimelineClip> = [];
-  // Drafts can temporarily exceed the save limit. Keep preview work bounded anyway.
+  const rails: Array<Array<TimelineClip>> = [];
   let visits = 0;
-  function walk(entry: ProgramObject, start: number, path: TimelinePath): number {
+  function walk(
+    entry: ProgramObject,
+    start: number,
+    path: TimelinePath,
+    rail: number,
+    slot = path,
+  ): number {
     if (++visits > 508 || path.length > 31) return start;
     const children = timelineChildren(entry);
-    if (Array.isArray(entry['sequence'])) {
-      return children.reduce(
-        (cursor, child, index) => walk(child, cursor, [...path, index]),
-        start,
-      );
+    if (Array.isArray(entry[TimelineKind.Sequence])) {
+      return children.reduce((cursor, child, index) => {
+        const childPath = [...path, index];
+        const delayed = delayedStep(child);
+        return delayed
+          ? walk(delayed.node, cursor + delayed.delay, [...childPath, 1], rail, childPath)
+          : walk(child, cursor, childPath, rail);
+      }, start);
     }
-    if (Array.isArray(entry['parallel'])) {
-      return children.reduce(
-        (end, child, index) => Math.max(end, walk(child, start, [...path, index])),
-        start,
-      );
+    if (Array.isArray(entry[TimelineKind.Parallel])) {
+      let end = start;
+      let nextRail = rail;
+      for (const [index, child] of children.entries()) {
+        const first = clips.length;
+        end = Math.max(end, walk(child, start, [...path, index], nextRail));
+        for (const clip of clips.slice(first)) nextRail = Math.max(nextRail, clip.rail + 1);
+      }
+      return end;
     }
     const label = entry['op'];
-    const wait = Object.hasOwn(entry, 'waitMs');
+    const wait = Object.hasOwn(entry, TimelineKind.Wait);
     if (!wait && typeof label !== 'string') return start;
-    const duration = Math.max(0, numberOrZero(wait ? entry['waitMs'] : entry['durationMs']));
+    const duration = Math.max(
+      0,
+      numberOrZero(wait ? entry[TimelineKind.Wait] : entry['durationMs']),
+    );
     const end = start + duration;
     const group = protectedGroup(entry);
-    clips.push({
+    const clip = {
       number: clips.length + 1,
       node: entry,
+      slot,
+      rail,
       path,
       key: timelinePathKey(path),
       label: typeof label === 'string' ? label : '',
@@ -79,40 +99,16 @@ export function effectTimelineView(node: ProgramObject, offset: number): EffectT
         : duration
           ? TimelineClipKind.Effect
           : TimelineClipKind.Instant,
-    });
+    };
+    (rails[rail] ??= []).push(clip);
+    clips.push(clip);
     return end;
   }
 
-  const extent = walk(node, Math.max(0, numberOrZero(offset)), []);
-  // Reserve enough room for the hit area of an instant event without moving it earlier.
-  const minimumClipWidth = 4;
-  const targetStep = Math.max(250, extent / (4 * (1 - minimumClipWidth / 100)));
-  const magnitude = 10 ** Math.floor(Math.log10(targetStep));
-  const step =
-    ([1, 1.25, 1.5, 2, 2.5, 5, 10].find((factor) => factor * magnitude >= targetStep) ?? 10) *
-    magnitude;
-  const duration = step * 4;
-  const rails: Array<Array<TimelineRailClip>> = [];
-  const occupiedUntil: Array<number> = [];
-  const sorted = clips.sort((a, b) => a.start - b.start);
-  for (const clip of sorted) {
-    // Reserve room around instant events and very short clips so they remain selectable.
-    const left = (clip.start / duration) * 100;
-    const width = Math.max(minimumClipWidth, ((clip.end - clip.start) / duration) * 100);
-    const freeRail = occupiedUntil.findIndex((end) => end <= left);
-    const rail = freeRail < 0 ? rails.length : freeRail;
-    const rendered = { ...clip, left, width: Math.min(width, 100 - left) };
-    (rails[rail] ??= []).push(rendered);
-    occupiedUntil[rail] = left + rendered.width;
-  }
-  return {
-    clips: sorted,
-    concurrent: peakEffects(sorted),
-    duration,
-    end: extent,
-    ticks: [0, step, step * 2, step * 3, duration],
-    rails,
-  };
+  const delay = Math.max(0, numberOrZero(offset));
+  const end = walk(node, delay, [], 0);
+  clips.sort((a, b) => a.start - b.start);
+  return { clips, concurrent: peakEffects(clips), end, offset: delay, rails };
 }
 
 function peakEffects(clips: ReadonlyArray<TimelineClip>): number {

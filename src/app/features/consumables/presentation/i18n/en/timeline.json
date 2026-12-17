@@ -101,10 +101,9 @@
   },
   "preview": {
     "title": "Interactive timeline",
-    "help": "Select an effect to edit it. Drag its right edge to adjust its duration.",
-    "length": "End · {{seconds}} s",
-    "cursor": "Cursor · {{seconds}} s",
-    "scrub": "Move the timeline cursor",
+    "help": "Drag a clip to move it or overlap another. Drag the right edge of the selected clip to resize it.",
+    "touchHelp": "Tap a clip to select it, then drag it or tap again to edit it. Swipe the ruler to scroll through time.",
+    "length": "Total duration",
     "empty": "Add an effect or a wait to see it on the timeline.",
     "legend": "Effect colors",
     "families": {
@@ -125,7 +124,6 @@
     "inspector": "Selected step",
     "closeInspector": "Close parameters",
     "cueSettings": "Activation and conditions",
-    "structure": "Arrange effects",
     "programSettings": "Category and priority",
     "events": "Timeline events",
     "noEvents": "No events",
@@ -142,7 +140,6 @@
     "resizeClip": "Duration: {{effect}}",
     "resizeHelp": "Drag to snap the duration to the grid. Hold Alt to move freely. You can also use the arrow keys.",
     "durationPreview": "Duration · {{duration}} s",
-    "undoRemoval": "Undo removal",
     "eventsHelp": "Each event has its own trigger. Select an effect on the timeline to edit it.",
     "selectedActions": "Selected event controls",
     "triggerButton": "Activation",
@@ -234,21 +231,15 @@
     "advancedHelp": "All selected filters must match.",
     "hintWarning": "Changing the trigger removes the hint type filter. Effects will be kept.",
     "clip": "Effect #{{number}}",
-    "placement": "Relative to #{{number}} · {{effect}}",
-    "parallelAt": "Starts with “{{effect}}”. The next step waits for both to finish.",
+    "parallelAt": "Starts with “{{effect}}” at {{start}} s. You can then drag it along the timeline.",
     "appendAt": "The new effect starts {{start}} s after the trigger.",
     "addParallel": "Add alongside this effect",
     "summary": "Event summary",
     "overlap": "Up to {{count}} simultaneous effects",
-    "atCursor": "At {{time}} s:",
-    "none": "no active effects",
     "all": "All",
     "family": "Filter by category",
     "effectHintType": "Choose the type of hint affected by this effect.",
-    "changeRule": "Choose or edit rule",
-    "groupTiming": "How should the effects start?",
-    "oneAfter": "One after another",
-    "sameTime": "Together"
+    "changeRule": "Choose or edit rule"
   },
   "warnings": {
     "neutral": "The current value has no effect.",
@@ -300,19 +291,7 @@
     "noHints": "A round without hints cannot trigger this event. Change the hints filter."
   },
   "order": {
-    "total": "{{time}} s total",
-    "start": "Start at {{time}} s",
-    "end": "At the end of the event · {{time}} s",
-    "after": "Starts as soon as “{{effect}}” ends. Later effects in this sequence move forward.",
-    "parallel": "They start together. The longest sets the end time. The arrows change order, not start times.",
-    "sequence": "Each effect waits for the previous one to finish. Use the arrows to change the order.",
-    "single": "Add another effect to choose whether they start together or one after another.",
-    "back": "Back one level",
-    "group": "Group {{number}}",
-    "addTogether": "Add to this group",
-    "addLast": "Add at the end",
-    "eventHelp": "Moving an event changes evaluation order, not when it starts.",
-    "selectFirst": "To start it with another effect, select that effect on the timeline first."
+    "eventHelp": "Moving an event changes evaluation order, not when it starts."
   },
   "sample": {
     "tryEvent": "Preview event",
@@ -336,5 +315,22 @@
     "protected": "Protected · {{target}}",
     "counter": "Attack cancelled · {{code}}",
     "shield": "First eligible attack → cancelled"
+  },
+  "tools": {
+    "edit": "Edit effect",
+    "earlier": "Swap with previous effect",
+    "later": "Swap with next effect",
+    "up": "Move to track above",
+    "down": "Move to track below",
+    "copy": "Copy effect",
+    "paste": "Paste effect",
+    "duplicate": "Duplicate effect",
+    "copied": "Effect copied. Select where to paste it.",
+    "undo": "Undo last timeline edit",
+    "in": "Zoom in",
+    "out": "Zoom out",
+    "zoom": "Timeline zoom",
+    "fit": "Fit to window",
+    "delay": "Delay · {{time}} s"
   }
 }
