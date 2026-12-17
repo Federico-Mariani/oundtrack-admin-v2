@@ -30,7 +30,7 @@
           type="range"
           min="0"
           [max]="snapDivisions"
-          [disabled]="disabled()"
+          [disabled]="disabled() || playbackMs() !== null"
           step="1"
           [value]="cursor()"
           [attr.aria-label]="t('preview.scrub')"
@@ -112,7 +112,7 @@
                 >
                   <span
                     class="block truncate ps-2 pe-2"
-                    [class.pe-5]="adjustable"
+                    [class]="adjustable ? 'pe-5 pointer-coarse:pe-10' : ''"
                     aria-hidden="true"
                   >
                     #{{ clip.number }} · {{ clip.kind === clipKinds.Instant ? '◆ ' : ''
@@ -123,7 +123,7 @@
                   <div
                     role="slider"
                     tabindex="0"
-                    class="absolute end-0 top-0 flex h-full w-4 touch-none cursor-ew-resize items-center justify-center rounded-e-md border-s border-foreground/25 bg-background/30 hover:bg-background/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                    class="absolute end-0 top-0 flex h-full w-4 pointer-coarse:w-9 max-w-1/2 touch-none cursor-ew-resize items-center justify-center rounded-e-md border-s border-foreground/25 bg-background/30 hover:bg-background/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                     [attr.aria-label]="t('workspace.resizeClip', { effect: label })"
                     [attr.title]="t('workspace.resizeHelp')"
                     [attr.aria-valuemin]="limits.minimum"

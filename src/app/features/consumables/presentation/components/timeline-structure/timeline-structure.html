@@ -1,113 +1,137 @@
-<ng-container *transloco="let t; prefix: 'consumables.timeline'">
-  <ng-container *ngTemplateOutlet="tree; context: { entry: root(), path: [] }" />
-  <ng-template #tree let-entry="entry" let-path="path">
-    @let groupKind = group(entry);
-    @let clip = clips().get(pathKey(path));
-    @let entries = children(entry);
-    @let invalid = submitted() && !groupKind && !clip;
-    <div class="grid min-w-0 gap-(--layout-gap)">
-      @if (groupKind) {
-        <div class="grid gap-2">
-          <p class="text-sm font-medium">{{ t('guide.groupTiming') }}</p>
-          <div class="flex flex-wrap gap-2" role="group" [attr.aria-label]="t('guide.groupTiming')">
-            <app-inspector-action
-              [text]="t('guide.oneAfter')"
-              [active]="groupKind === kinds.Sequence"
+<div *transloco="let t; prefix: 'consumables.timeline'" class="grid min-w-0 gap-(--layout-detail)">
+  @let list = order();
+  @let timing = list.timing;
+  <div #heading tabindex="-1" class="grid min-w-0 gap-2 outline-none">
+    @if (path().length > initial().length) {
+      <app-button
+        icon="lucideChevronLeft"
+        size="sm"
+        variant="ghost"
+        [text]="t('order.back')"
+        (click)="visit(path().slice(0, -1), heading)"
+      />
+    }
+    @if (timing && list.rows.length > 1) {
+      <app-timing-choice
+        [selected]="timing"
+        [disabled]="disabled()"
+        [label]="t('guide.groupTiming')"
+        [after]="t('order.total', { time: seconds(list.sequence) })"
+        [together]="t('order.total', { time: seconds(list.parallel) })"
+        (chosen)="replace.emit({ path: path(), kind: $event })"
+      />
+      <p class="text-xs leading-relaxed text-muted-foreground">
+        {{ t(list.simultaneous ? 'order.parallel' : 'order.sequence') }}
+      </p>
+    } @else {
+      <p class="text-sm text-muted-foreground">
+        {{ t(list.rows.length ? 'order.single' : 'preview.empty') }}
+      </p>
+    }
+  </div>
+  <ol class="grid min-w-0 gap-(--layout-gap) empty:hidden">
+    @for (row of list.rows; track row.key) {
+      @let clip = row.clip;
+      @let name =
+        clip
+          ? '#' + clip.number + ' · ' + label(clip.label, t, clip.group)
+          : t('order.group', { number: $index + 1 });
+      <li class="grid min-w-0 gap-1">
+        <button
+          type="button"
+          hlmBtn
+          variant="ghost"
+          class="h-auto w-full min-w-0 justify-start gap-2 border border-border px-3 py-2 text-start whitespace-normal hover:bg-accent aria-pressed:border-ember/60 aria-pressed:bg-ember/10"
+          [attr.data-edit-block]="row.key"
+          [disabled]="disabled()"
+          [attr.aria-pressed]="row.key === selectedKey()"
+          (click)="row.group ? visit(row.path, heading) : edit.emit(row.path)"
+        >
+          <ng-icon
+            class="shrink-0 text-muted-foreground"
+            [name]="icon(clip?.label || row.group || 'waitMs')"
+            aria-hidden="true"
+          />
+          <span class="grid min-w-0 flex-1 gap-1">
+            <span class="text-sm">{{ name }}</span>
+            @if (row.group) {
+              <span class="text-xs font-normal text-muted-foreground">
+                @for (part of row.labels; track part.key) {
+                  {{ label(part.label, t, part.group) }}{{ $last ? '' : ' · ' }}
+                }
+                @if (row.count > 2) {
+                  +{{ row.count - 2 }}
+                }
+              </span>
+            }
+            <span class="text-xs font-normal tabular-nums text-muted-foreground" data-live-value>
+              {{
+                t('timeRange', {
+                  start: seconds(row.start),
+                  end: seconds(row.start + row.duration),
+                })
+              }}
+            </span>
+          </span>
+          <ng-icon name="lucideChevronRight" class="shrink-0" aria-hidden="true" />
+        </button>
+        @if (list.rows.length > 1) {
+          <div class="flex items-center justify-between gap-1">
+            <div class="flex gap-1">
+              <app-icon-button
+                variant="ghost"
+                size="icon-sm"
+                icon="lucideArrowUp"
+                [ariaLabel]="t('up') + ': ' + name"
+                [title]="t('up')"
+                [disabled]="disabled() || $first"
+                (click)="reorder($index, -1)"
+              />
+              <app-icon-button
+                variant="ghost"
+                size="icon-sm"
+                icon="lucideArrowDown"
+                [ariaLabel]="t('down') + ': ' + name"
+                [title]="t('down')"
+                [disabled]="disabled() || $last"
+                (click)="reorder($index, 1)"
+              />
+            </div>
+            <app-icon-button
+              variant="ghost"
+              size="icon-sm"
+              icon="lucideTrash2"
+              [ariaLabel]="t('removeStep') + ': ' + name"
+              [title]="t('removeStep')"
               [disabled]="disabled()"
-              (click)="replace.emit({ path, kind: kinds.Sequence })"
-            />
-            <app-inspector-action
-              [text]="t('guide.sameTime')"
-              [active]="groupKind === kinds.Parallel"
-              [disabled]="disabled()"
-              (click)="replace.emit({ path, kind: kinds.Parallel })"
+              (click)="removed.emit(row.path)"
             />
           </div>
-          <p class="text-xs leading-relaxed text-muted-foreground">
-            {{ t(groupKind === kinds.Sequence ? 'picker.sequenceHelp' : 'picker.parallelHelp') }}
-          </p>
-        </div>
-        <ol class="grid min-w-0 gap-(--layout-detail) empty:hidden">
-          @for (child of entries; track $index; let childIndex = $index) {
-            @let childPath = [...path, childIndex];
-            @let childClip = clips().get(pathKey(childPath));
-            @let name =
-              childClip
-                ? t('guide.clip', { number: childClip.number })
-                : t('branch', { number: childIndex + 1 });
-            <li
-              class="grid min-w-0 gap-2 border-s"
-              [class.ps-2]="path.length < 3"
-              [class.border-ember]="selectedKey() === pathKey(childPath)"
-            >
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <p class="text-xs font-medium text-muted-foreground">{{ name }}</p>
-                <div class="flex gap-1">
-                  <app-icon-button
-                    variant="ghost"
-                    size="icon-sm"
-                    icon="lucideArrowUp"
-                    [ariaLabel]="t('up') + ': ' + name"
-                    [title]="t('up')"
-                    [disabled]="disabled() || $first"
-                    (click)="reorder(entry, path, groupKind, childIndex, -1)"
-                  />
-                  <app-icon-button
-                    variant="ghost"
-                    size="icon-sm"
-                    icon="lucideArrowDown"
-                    [ariaLabel]="t('down') + ': ' + name"
-                    [title]="t('down')"
-                    [disabled]="disabled() || $last"
-                    (click)="reorder(entry, path, groupKind, childIndex, 1)"
-                  />
-                  <app-icon-button
-                    variant="ghost"
-                    size="icon-sm"
-                    icon="lucideTrash2"
-                    [ariaLabel]="t('removeStep') + ': ' + name"
-                    [title]="t('removeStep')"
-                    [disabled]="disabled()"
-                    (click)="removed.emit(childPath)"
-                  />
-                </div>
-              </div>
-              <ng-container *ngTemplateOutlet="tree; context: { entry: child, path: childPath }" />
-            </li>
-          }
-        </ol>
-      } @else if (clip) {
-        <p class="text-sm font-medium" [class.text-ember]="selectedKey() === clip.key">
-          #{{ clip.number }} · {{ label(clip.label, t, clip.group) }}
-        </p>
-        <app-button
-          size="sm"
-          variant="outline"
-          [attr.data-edit-block]="clip.key"
-          [text]="t('workspace.editParameters')"
-          [disabled]="disabled()"
-          (click)="edit.emit(path)"
-        />
-      }
-      <app-effect-picker
-        [items]="options()"
-        [disabled]="disabled() || (!!groupKind && (path.length >= 31 || entries.length >= 1024))"
-        [restoreFocusOnPick]="true"
-        [invalid]="invalid"
-        [addLabel]="t(groupKind ? 'addStep' : clip ? 'picker.replace' : 'chooseStep')"
-        [closeLabel]="t('picker.close')"
-        [searchLabel]="t('picker.search')"
-        [emptyLabel]="t('picker.empty')"
-        [categoryLabels]="categories()"
-        (picked)="
-          groupKind
-            ? append.emit({ path, group: groupKind, kind: $event })
-            : replace.emit({ path, kind: $event })
-        "
-      />
-      @if (invalid) {
-        <p class="text-xs text-destructive">{{ t('invalidField') }}</p>
-      }
-    </div>
-  </ng-template>
-</ng-container>
+        }
+      </li>
+    }
+  </ol>
+  @if (timing && (path().length || list.rows.length > 1)) {
+    <app-effect-picker
+      [items]="options()"
+      [categoryLabels]="categories()"
+      [disabled]="disabled() || path().length >= 31 || list.rows.length >= 1024"
+      [invalid]="submitted() && !list.rows.length"
+      [restoreFocusOnPick]="true"
+      [addLabel]="t(list.simultaneous ? 'order.addTogether' : 'order.addLast')"
+      [closeLabel]="t('picker.close')"
+      [searchLabel]="t('picker.search')"
+      [emptyLabel]="t('picker.empty')"
+      (picked)="append.emit({ path: path(), group: timing, kind: $event })"
+    />
+  } @else {
+    <app-button
+      icon="lucidePlus"
+      variant="outline"
+      buttonClass="w-full h-11"
+      [text]="t('workspace.addStep')"
+      [disabled]="disabled()"
+      (click)="add.emit()"
+    />
+  }
+</div>

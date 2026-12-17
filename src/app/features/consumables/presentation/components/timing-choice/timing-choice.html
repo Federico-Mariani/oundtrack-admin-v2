@@ -1,0 +1,36 @@
+<div
+  *transloco="let t; prefix: 'consumables.timeline.guide'"
+  class="grid min-w-0 gap-2"
+  role="group"
+  [attr.aria-label]="label()"
+>
+  <p class="text-sm font-medium">{{ label() }}</p>
+  <div class="grid grid-cols-2 gap-2">
+    @for (timing of timings; track timing) {
+      @let simultaneous = timing === kinds.Parallel;
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        class="h-auto min-w-0 flex-col gap-1.5 px-2 py-3 text-center text-xs whitespace-normal aria-pressed:border-ember/60 aria-pressed:bg-ember/10"
+        [disabled]="disabled()"
+        [attr.aria-pressed]="selected() === timing"
+        (click)="chosen.emit(timing)"
+      >
+        <span aria-hidden="true" class="grid w-16 grid-cols-2 gap-0.5">
+          <span class="h-1.5 rounded-xs bg-chart-2"></span>
+          <span
+            class="row-start-2 h-1.5 rounded-xs bg-chart-1"
+            [class]="simultaneous ? 'col-span-2' : 'col-start-2'"
+          ></span>
+        </span>
+        <span class="flex flex-1 items-center font-medium">{{
+          t(simultaneous ? 'sameTime' : 'oneAfter')
+        }}</span>
+        <span data-live-value class="font-normal tabular-nums text-muted-foreground">{{
+          simultaneous ? together() : after()
+        }}</span>
+      </button>
+    }
+  </div>
+</div>

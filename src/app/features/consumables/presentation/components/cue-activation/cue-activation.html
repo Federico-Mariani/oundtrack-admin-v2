@@ -19,9 +19,11 @@
         <ng-icon class="mt-0.5 shrink-0" [name]="choice.icon" aria-hidden="true" />
         <span class="min-w-0 flex-1 space-y-1">
           <span class="block font-medium">{{ t('guide.' + choice.key) }}</span>
-          <span class="block text-xs leading-relaxed font-normal text-muted-foreground">{{
-            t('guide.' + choice.key + 'Help')
-          }}</span>
+          @if (selected || choice.trigger === triggers.Assignment) {
+            <span class="block text-xs leading-relaxed font-normal text-muted-foreground">{{
+              t('guide.' + choice.key + 'Help')
+            }}</span>
+          }
         </span>
         @if (selected) {
           <ng-icon name="lucideCheck" class="mt-0.5 shrink-0" aria-hidden="true" />
@@ -55,40 +57,23 @@
       />
     </div>
   } @else if (trigger() !== triggers.Assignment) {
-    <div class="space-y-2">
-      <button
-        hlmBtn
-        type="button"
-        variant="outline"
-        class="w-full justify-between"
-        [attr.aria-expanded]="expanded()"
-        (click)="advanced.set(!expanded())"
-      >
-        {{ t('guide.advanced') }}
-        <ng-icon
-          name="lucideChevronDown"
-          class="motion-safe:transition-transform"
-          [class.rotate-180]="expanded()"
-          aria-hidden="true"
-        />
-      </button>
-      <p class="text-xs leading-relaxed text-muted-foreground">{{ t('guide.advancedHelp') }}</p>
+    <div
+      data-live-value
+      class="flex flex-wrap items-center gap-2 rounded-md bg-muted p-3 text-xs font-medium"
+    >
+      <span>{{ t(trigger() === triggers.Hint ? 'hint' : 'round') }}</span>
+      <ng-icon name="lucideArrowRight" class="shrink-0 text-muted-foreground" aria-hidden="true" />
+      <span class="text-ember">{{
+        delay() ? t('guide.after', { seconds: seconds() }) : t('activation.now')
+      }}</span>
+      <ng-icon name="lucideArrowRight" class="shrink-0 text-muted-foreground" aria-hidden="true" />
+      <span>{{ t('activation.effects') }}</span>
     </div>
-    @if (expanded()) {
-      <app-effect-program-field
-        [root]="root()"
-        [schema]="offset()"
-        [value]="cue()['atMs']"
-        fieldKey="atMs"
-        [label]="t('fields.atMs')"
-        [hint]="t('tips.atMs')"
-        [optional]="true"
-        [disabled]="disabled()"
-        [submitted]="submitted()"
-        (valueChange)="fieldChange.emit({ key: 'atMs', value: $event, condition: false })"
-      />
-      <p class="text-sm font-medium">{{ t('conditions') }}</p>
-      @for (field of conditions(); track field.key) {
+    @if (impossible(); as conflict) {
+      <p role="status" class="text-sm text-ember">{{ t('activation.' + conflict) }}</p>
+    }
+    @for (field of conditions(); track field.key) {
+      @if (field.key === 'hintType') {
         <app-effect-program-field
           [root]="root()"
           [schema]="field.schema"
@@ -101,6 +86,62 @@
           [submitted]="submitted()"
           (valueChange)="fieldChange.emit({ key: field.key, value: $event, condition: true })"
         />
+      }
+    }
+    <app-effect-program-field
+      [root]="root()"
+      [schema]="offset()"
+      [value]="cue()['atMs']"
+      fieldKey="atMs"
+      [label]="t('fields.atMs')"
+      [hint]="t('tips.atMs')"
+      [optional]="true"
+      [disabled]="disabled()"
+      [submitted]="submitted()"
+      (valueChange)="fieldChange.emit({ key: 'atMs', value: $event, condition: false })"
+    />
+    <div class="space-y-2">
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        class="w-full justify-between"
+        [attr.aria-expanded]="expanded()"
+        [disabled]="disabled()"
+        (click)="advanced.set(!expanded())"
+      >
+        {{ t('guide.advanced') }}{{ filters() ? ' · ' + filters() : '' }}
+        <ng-icon
+          name="lucideChevronDown"
+          class="motion-safe:transition-transform"
+          [class.rotate-180]="expanded()"
+          aria-hidden="true"
+        />
+      </button>
+      <p class="text-xs leading-relaxed text-muted-foreground">{{ t('guide.advancedHelp') }}</p>
+    </div>
+    @if (expanded()) {
+      @for (field of conditions(); track field.key) {
+        @if (field.key !== 'hintType') {
+          <app-effect-program-field
+            [root]="root()"
+            [schema]="field.schema"
+            [value]="when()[field.key]"
+            [fieldKey]="field.key"
+            [label]="t('fields.' + field.key)"
+            [hint]="
+              t(
+                field.key === 'remainingAtMostMs' && trigger() === triggers.Round
+                  ? 'activation.roundFilter'
+                  : 'tips.' + field.key
+              )
+            "
+            [optional]="true"
+            [disabled]="disabled()"
+            [submitted]="submitted()"
+            (valueChange)="fieldChange.emit({ key: field.key, value: $event, condition: true })"
+          />
+        }
       }
     }
   }

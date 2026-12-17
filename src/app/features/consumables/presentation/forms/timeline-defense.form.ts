@@ -15,6 +15,8 @@ import {
 
 export const DefenseOperation = {
   Protect: 'defense.protect',
+  ProtectHint: 'defense.protectHint',
+  ClearAssignment: 'defense.clearAssignment',
   ShieldNext: 'defense.shieldNext',
 } as const;
 

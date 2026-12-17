@@ -119,14 +119,10 @@ describe('Consumable editor workspace', () => {
     await click(clip);
     expect(clip.getAttribute('aria-pressed')).toBe('true');
     await click(
-      root.querySelector<HTMLButtonElement>('[data-timeline-panel-control="trigger"] button')!,
+      root.querySelector<HTMLButtonElement>('[data-timeline-panel-control="structure"] button')!,
     );
-    const sequence = Array.from(root.querySelectorAll<HTMLButtonElement>('aside button')).find(
-      (button) => button.textContent.trim() === 'Sequence',
-    );
-    expect(sequence).toBeDefined();
-    await click(sequence!);
-    await click(root.querySelector<HTMLButtonElement>('[data-edit-block="1"] button')!);
+    expect(root.querySelector('app-timing-choice')?.textContent).toContain('1.2 s');
+    await click(root.querySelector<HTMLButtonElement>('button[data-edit-block="1"]')!);
 
     const fields = Array.from(root.querySelectorAll<HTMLLabelElement>('aside label')).filter(
       (label) => label.textContent.trim() === 'Duration (s)',
@@ -171,7 +167,7 @@ describe('Consumable editor workspace', () => {
     };
     await click('[data-timeline-stage="1"]');
     await click('[data-timeline-clip="1"]');
-    expect(root.querySelector('aside')?.textContent).toContain('Block #2');
+    expect(root.querySelector('aside')?.textContent).toContain('Effect #2');
     await fill('aside app-effect-program-field:last-child input', '120');
     await click('[data-timeline-stage="0"]');
     await submit();

@@ -9,8 +9,6 @@
       defense: t('values.defense'),
       other: t('preview.families.other'),
       waitMs: t('wait'),
-      sequence: t('picker.groups'),
-      parallel: t('picker.groups'),
     };
   @if (messages().length) {
     <div
@@ -89,24 +87,33 @@
                   [disabled]="disabled()"
                   (click)="togglePanel(panels.Picker)"
                 />
-                <app-icon-button
-                  data-timeline-undo
-                  size="icon-sm"
-                  icon="lucideUndo2"
-                  [ariaLabel]="t('workspace.undoRemoval')"
-                  [title]="t('workspace.undoRemoval')"
-                  [disabled]="disabled() || !removableDraft()"
-                  (click)="undoRemoveClip()"
+                <app-inspector-action
+                  [attr.data-timeline-panel-control]="panels.Structure"
+                  icon="lucideListOrdered"
+                  [active]="panelActive(panels.Structure)"
+                  [controls]="workspace.inspectorId"
+                  [text]="t('workspace.structure')"
+                  [disabled]="disabled() || !view().clips.length"
+                  (click)="togglePanel(panels.Structure)"
                 />
-                @if (!wideInspector()) {
-                  <app-inspector-action
-                    [attr.data-timeline-panel-control]="panels.Clip"
-                    icon="lucideSlidersHorizontal"
-                    [active]="panelActive(panels.Clip)"
-                    [controls]="workspace.inspectorId"
-                    [text]="t('workspace.editParameters')"
-                    [disabled]="disabled() || !selectedNode()"
-                    (click)="togglePanel(panels.Clip)"
+                <app-inspector-action
+                  [attr.data-timeline-panel-control]="panels.Preview"
+                  icon="lucidePlay"
+                  [active]="panelActive(panels.Preview)"
+                  [controls]="workspace.inspectorId"
+                  [text]="t('sample.tryEvent')"
+                  [disabled]="disabled() || !view().clips.length"
+                  (click)="togglePanel(panels.Preview)"
+                />
+                @if (removableDraft()) {
+                  <app-icon-button
+                    data-timeline-undo
+                    size="icon-sm"
+                    icon="lucideUndo2"
+                    [ariaLabel]="t('workspace.undoRemoval')"
+                    [title]="t('workspace.undoRemoval')"
+                    [disabled]="disabled()"
+                    (click)="undoRemoveClip()"
                   />
                 }
               </div>
@@ -119,18 +126,18 @@
               <app-inspector-action
                 [attr.data-timeline-panel-control]="panels.Trigger"
                 icon="lucideSlidersHorizontal"
-                [active]="eventInspectorActive()"
+                [active]="panelActive(panels.Trigger)"
                 [controls]="workspace.inspectorId"
-                [text]="t('workspace.eventButton')"
+                [text]="t('workspace.activationTab')"
                 [disabled]="disabled()"
                 (click)="togglePanel(panels.Trigger)"
               />
-              <app-inspector-action
+              <app-icon-button
                 data-timeline-remove
+                size="icon-sm"
                 icon="lucideTrash2"
-                [active]="panelActive(panels.Remove)"
-                [controls]="workspace.inspectorId"
-                [text]="t('removeCue')"
+                [ariaLabel]="t('removeCue')"
+                [title]="t('removeCue')"
                 [disabled]="disabled()"
                 (click)="togglePanel(panels.Remove)"
               />
@@ -142,6 +149,7 @@
               @if (trigger !== triggers.Assignment) {
                 <app-effect-timeline-preview
                   [view]="view()"
+                  [playbackMs]="panelActive(panels.Preview) ? previewTime() : null"
                   [parameters]="clipParameters()"
                   [selectedKey]="workspace.selectedKey(index)"
                   [durationLimits]="durationLimits()"
@@ -160,6 +168,7 @@
                     {{ operationHelp(node(cue['timeline']), t) }}
                   </p>
                   <app-inspector-action
+                    [attr.data-timeline-panel-control]="panels.Structure"
                     [text]="t('guide.changeRule')"
                     [active]="panelActive(panels.Structure)"
                     [controls]="workspace.inspectorId"
@@ -212,7 +221,11 @@
     @let cue = active();
     @let trigger = value(cue?.['trigger']);
     @let root = node(cue?.['timeline']);
-    <div [id]="workspace.inspectorId" data-timeline-panel class="min-w-0 space-y-(--layout-detail)">
+    <div
+      [id]="workspace.inspectorId"
+      data-timeline-panel
+      class="grid min-w-0 gap-(--layout-detail)"
+    >
       @if (current) {
         <div
           class="sticky -top-(--layout-panel) z-30 -mx-(--layout-panel) -mt-(--layout-panel) flex items-start justify-between gap-2 bg-popover p-(--layout-panel)"
@@ -246,6 +259,9 @@
                 @case (panels.Structure) {
                   {{ t(trigger === triggers.Assignment ? 'rule' : 'workspace.structure') }}
                 }
+                @case (panels.Preview) {
+                  {{ t('sample.tryEvent') }}
+                }
                 @case (panels.Picker) {
                   {{ t('workspace.addStep') }}
                 }
@@ -269,59 +285,58 @@
             (click)="closePanel()"
           />
         </div>
-        @if (current === panels.Trigger || current === panels.Structure) {
-          <div
-            role="group"
-            [attr.aria-label]="t('workspace.eventButton')"
-            class="flex flex-wrap gap-2"
-          >
-            <app-inspector-action
-              [active]="panelActive(panels.Trigger)"
-              [text]="t('workspace.activationTab')"
-              [disabled]="disabled()"
-              (click)="openPanel(panels.Trigger)"
-            />
-            <app-inspector-action
-              [active]="panelActive(panels.Structure)"
-              [text]="t(trigger === triggers.Assignment ? 'rule' : 'workspace.structureTab')"
-              [disabled]="disabled()"
-              (click)="openPanel(panels.Structure)"
-            />
-          </div>
-        }
         @switch (current) {
+          @case (panels.Preview) {
+            @if (cue) {
+              <p class="text-sm text-muted-foreground">{{ summary(cue, seconds, t) }}</p>
+              <app-effect-sample
+                [view]="view()"
+                [enabled]="visible() && !disabled()"
+                (timeChanged)="previewTime.set($event)"
+              />
+            }
+          }
           @case (panels.Picker) {
-            @if (selectedClip(); as anchor) {
-              <div role="group" [attr.aria-label]="t('guide.placement')" class="grid min-w-0 gap-2">
-                <p class="text-sm font-medium">{{ t('guide.placement') }}</p>
-                <div class="flex flex-wrap gap-2">
+            @if (anchor(); as target) {
+              @let together = insertion() === kinds.Parallel;
+              @let atEnd = !insertion();
+              <div class="grid min-w-0 gap-2">
+                <app-timing-choice
+                  [selected]="insertion()"
+                  [disabled]="disabled()"
+                  (chosen)="insertion.set($event)"
+                  [label]="
+                    t('guide.placement', {
+                      number: target.number,
+                      effect: stepLabel(target.node, t),
+                    })
+                  "
+                  [after]="t('order.start', { time: seconds(target.end) })"
+                  [together]="t('order.start', { time: seconds(target.start) })"
+                />
+                @if (separateEnd()) {
                   <app-inspector-action
-                    [text]="t('guide.append')"
-                    [active]="!parallel()"
+                    [text]="t('order.end', { time: seconds(view().end) })"
+                    [active]="atEnd"
                     [disabled]="disabled()"
-                    (click)="parallel.set(false)"
+                    (click)="insertion.set(null)"
                   />
-                  <app-inspector-action
-                    [text]="t('guide.together', { number: anchor.number })"
-                    [active]="parallel()"
-                    [disabled]="disabled()"
-                    (click)="parallel.set(true)"
-                  />
-                </div>
-                <p class="text-xs leading-relaxed text-muted-foreground">
+                }
+                <p data-live-value class="text-xs leading-relaxed text-muted-foreground">
                   {{
-                    parallel()
-                      ? t('guide.parallelAt', {
-                          effect: stepLabel(anchor.node, t),
-                          start: seconds(anchor.start),
-                        })
-                      : t('guide.appendAt', { start: seconds(view().end) })
+                    t(atEnd ? 'guide.appendAt' : together ? 'guide.parallelAt' : 'order.after', {
+                      effect: stepLabel(target.node, t),
+                      start: seconds(atEnd ? view().end : together ? target.start : target.end),
+                    })
                   }}
                 </p>
               </div>
             } @else {
               <p class="text-sm text-muted-foreground">
                 {{ t('guide.appendAt', { start: seconds(view().end) }) }}
+                @if (view().clips.length) {
+                  {{ t('order.selectFirst') }}
+                }
               </p>
             }
             <app-effect-picker
@@ -356,7 +371,9 @@
                     }
                   </div>
                 }
-                <app-effect-sample [entry]="entry" />
+                @for (sample of [workspace.selectedKey(index)]; track sample) {
+                  <app-effect-sample [entry]="entry" [enabled]="visible() && !disabled()" />
+                }
                 <ng-container
                   *ngTemplateOutlet="parameters; context: { entry, trigger, index, path }"
                 />
@@ -367,6 +384,17 @@
                   [text]="t('guide.addParallel')"
                   [disabled]="disabled()"
                   (click)="openParallelPicker()"
+                />
+                <app-effect-picker
+                  [items]="options(trigger, t)"
+                  [categoryLabels]="pickerCategories"
+                  [disabled]="disabled()"
+                  [restoreFocusOnPick]="true"
+                  [addLabel]="t('picker.replace')"
+                  [closeLabel]="t('picker.close')"
+                  [searchLabel]="t('picker.search')"
+                  [emptyLabel]="t('picker.empty')"
+                  (picked)="replaceNode(index, path, trigger, $event)"
                 />
                 <app-button
                   type="button"
@@ -408,22 +436,10 @@
                   (click)="openPanel(panels.Picker)"
                 />
               }
-            }
-          }
-          @case (panels.Structure) {
-            @if (cue) {
-              <p class="text-sm leading-relaxed text-muted-foreground">
-                {{
-                  t(
-                    trigger === triggers.Assignment
-                      ? 'workspace.assignmentHelp'
-                      : 'workspace.structureHelp'
-                  )
-                }}
-              </p>
-              @if (program().cues.length > 1) {
+              @if (!pendingTrigger() && program().cues.length > 1) {
                 <div class="space-y-2" role="group" [attr.aria-label]="t('workspace.eventOrder')">
                   <p class="text-sm font-medium">{{ t('workspace.eventOrder') }}</p>
+                  <p class="text-xs text-muted-foreground">{{ t('order.eventHelp') }}</p>
                   <div class="flex flex-wrap gap-2">
                     <app-button
                       type="button"
@@ -446,12 +462,17 @@
                   </div>
                 </div>
               }
+            }
+          }
+          @case (panels.Structure) {
+            @if (cue) {
               @if (trigger === triggers.Assignment) {
                 <div class="grid gap-(--layout-gap)">
                   <p class="font-medium">{{ stepLabel(root, t) }}</p>
                   <p class="text-sm leading-relaxed text-muted-foreground">
                     {{ operationHelp(root, t) }}
                   </p>
+                  <app-effect-sample [entry]="root" [enabled]="visible() && !disabled()" />
                   <app-effect-picker
                     [items]="options(trigger, t)"
                     [disabled]="disabled()"
@@ -480,6 +501,7 @@
                   [categories]="pickerCategories"
                   [disabled]="disabled()"
                   [submitted]="submitted()"
+                  (add)="openPanel(panels.Picker)"
                   (edit)="editClip(index, $event)"
                   (removed)="removeClip(index, $event)"
                   (replace)="replaceNode(index, $event.path, trigger, $event.kind)"

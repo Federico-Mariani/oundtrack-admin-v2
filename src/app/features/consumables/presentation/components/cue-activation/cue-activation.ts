@@ -1,7 +1,16 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
+  lucideArrowRight,
   lucideCheck,
   lucideChevronDown,
   lucideLightbulb,
@@ -17,7 +26,8 @@ import {
   type ProgramValue,
 } from '../../../domain/models/effect-program.model';
 import { resolveSchema } from '../../../domain/policies/effect-program-schema.policy';
-import { timelineNode } from '../../forms/effect-timeline.form';
+import { LocaleFormatService } from '@app/core/i18n/language/locale-format.service';
+import { numberOrZero, timelineNode } from '../../forms/effect-timeline.form';
 import { EffectProgramField } from '../effect-program-field/effect-program-field';
 
 const choices = [
@@ -30,7 +40,14 @@ const choices = [
   selector: 'app-cue-activation',
   imports: [Button, EffectProgramField, HlmButton, NgIcon, TranslocoDirective],
   providers: [
-    provideIcons({ lucideCheck, lucideChevronDown, lucideLightbulb, lucidePlay, lucideSwords }),
+    provideIcons({
+      lucideArrowRight,
+      lucideCheck,
+      lucideChevronDown,
+      lucideLightbulb,
+      lucidePlay,
+      lucideSwords,
+    }),
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cue-activation.html',
@@ -71,8 +88,17 @@ export class CueActivation {
       })
       .map(([key, schema]) => ({ key, schema: resolveSchema(this.root(), schema) })),
   );
-  protected readonly filters = computed(() => Object.keys(this.when()).length);
-  protected readonly expanded = computed(
-    () => this.advanced() ?? (this.filters() > 0 || Object.hasOwn(this.cue(), 'atMs')),
+  private readonly format = inject(LocaleFormatService);
+  protected readonly filters = computed(
+    () => Object.keys(this.when()).filter((key) => key !== 'hintType').length,
   );
+  protected readonly delay = computed(() => Math.max(0, numberOrZero(this.cue()['atMs'])));
+  protected readonly seconds = computed(() => this.format.decimal(this.delay() / 1000));
+  protected readonly impossible = computed(() => {
+    const when = this.when();
+    const remaining = when['remainingAtMostMs'];
+    if (this.trigger() === EffectTrigger.Hint && when['hasHints'] === false) return 'noHints';
+    return typeof remaining === 'number' && remaining <= this.delay() ? 'late' : null;
+  });
+  protected readonly expanded = computed(() => this.advanced() ?? this.filters() > 0);
 }

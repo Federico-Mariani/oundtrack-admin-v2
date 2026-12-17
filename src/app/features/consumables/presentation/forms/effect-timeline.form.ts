@@ -86,20 +86,33 @@ export function addParallelStep(
   anchor: TimelinePath,
   step: ProgramObject,
 ): ReturnType<typeof appendTimelineStep> | undefined {
+  return insertTimelineStep(root, anchor, step, TimelineKind.Parallel);
+}
+
+export function insertTimelineStep(
+  root: ProgramObject,
+  anchor: TimelinePath,
+  step: ProgramObject,
+  timing: (typeof TimelineGroups)[number],
+): ReturnType<typeof appendTimelineStep> | undefined {
   const selected = timelineEntryAt(root, anchor);
   if (!selected || (!Object.hasOwn(selected, 'op') && !Object.hasOwn(selected, TimelineKind.Wait)))
     return;
   const parentPath = anchor.slice(0, -1);
   const parent = anchor.length ? timelineEntryAt(root, parentPath) : undefined;
-  if (parent && Array.isArray(parent[TimelineKind.Parallel])) {
+  if (parent && Array.isArray(parent[timing])) {
     const siblings = timelineChildren(parent);
+    const index =
+      timing === TimelineKind.Parallel ? siblings.length : anchor[anchor.length - 1] + 1;
     return {
-      timeline: editTimeline(root, parentPath, () => ({ parallel: [...siblings, step] })),
-      path: [...parentPath, siblings.length],
+      timeline: editTimeline(root, parentPath, () => ({
+        [timing]: [...siblings.slice(0, index), step, ...siblings.slice(index)],
+      })),
+      path: [...parentPath, index],
     };
   }
   return {
-    timeline: editTimeline(root, anchor, () => ({ parallel: [selected, step] })),
+    timeline: editTimeline(root, anchor, () => ({ [timing]: [selected, step] })),
     path: [...anchor, 1],
   };
 }

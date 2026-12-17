@@ -250,6 +250,7 @@
       <div [attr.data-editor-section]="sections.Studio">
         <h3 data-offer-step-heading tabindex="-1" class="sr-only">{{ t('sections.studio') }}</h3>
         <app-effect-program-editor
+          [visible]="section() === sections.Studio"
           [definition]="definitions()"
           [showProgramSettings]="!creating()"
           [program]="draft().program"

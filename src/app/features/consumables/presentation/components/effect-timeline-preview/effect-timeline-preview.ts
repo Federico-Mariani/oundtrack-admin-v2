@@ -69,6 +69,7 @@ const clipTones: Readonly<Record<EffectFamily, string>> = {
 export class EffectTimelinePreview {
   readonly view = input.required<EffectTimelineViewModel>();
   readonly parameters = input.required<ReadonlyMap<string, ReadonlyArray<EffectParameter>>>();
+  readonly playbackMs = input<number | null>(null);
   readonly selectedKey = input<string | null>(null);
   readonly disabled = input(false);
   readonly clipSelected = output<TimelinePath>();
@@ -93,7 +94,9 @@ export class EffectTimelinePreview {
   );
   protected readonly format = inject(LocaleFormatService);
   private readonly playheadMs = signal(0);
-  protected readonly cursorMs = computed(() => Math.min(this.playheadMs(), this.view().duration));
+  protected readonly cursorMs = computed(() =>
+    Math.min(this.playbackMs() ?? this.playheadMs(), this.view().duration),
+  );
   protected readonly cursorPercent = computed(() => (this.cursorMs() / this.view().duration) * 100);
   protected readonly snapDivisions = RULER_SNAP_DIVISIONS;
   protected readonly minorTicks = Array.from({ length: RULER_SNAP_DIVISIONS }, (_, index) => index);

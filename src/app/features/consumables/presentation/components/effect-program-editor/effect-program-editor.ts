@@ -18,6 +18,8 @@ import {
   lucideArrowLeft,
   lucideArrowRight,
   lucidePlus,
+  lucideListOrdered,
+  lucidePlay,
   lucideSettings2,
   lucideSlidersHorizontal,
   lucideTrash2,
@@ -46,7 +48,7 @@ import {
   type EffectParameter,
 } from '../../view-models/effect-parameters.view-model';
 import {
-  addParallelStep,
+  insertTimelineStep,
   appendTimelineStep,
   changeTimelineTrigger,
   editTimeline,
@@ -79,6 +81,8 @@ import {
 import { effectTimelineView, timelinePathKey } from '../../view-models/effect-timeline.view-model';
 import { EffectPicker, type EffectPickerItem } from '../effect-picker/effect-picker';
 import { EffectProgramField } from '../effect-program-field/effect-program-field';
+import { TimingChoice, type GroupTiming } from '../timing-choice/timing-choice';
+import { groupTiming } from '../../view-models/timeline-order.view-model';
 import { TimelineStructure } from '../timeline-structure/timeline-structure';
 import { TimelineWorkspace } from './timeline-workspace';
 import { timelineEventIcon } from '../../view-models/timeline-icons.view-model';
@@ -101,6 +105,7 @@ const EditorPanel = {
   Picker: 'picker',
   Clip: 'clip',
   Remove: 'remove',
+  Preview: 'preview',
 } as const;
 type EditorPanel = (typeof EditorPanel)[keyof typeof EditorPanel];
 
@@ -121,6 +126,7 @@ interface RemovedTimelineStep {
     EditorInspectorSheet,
     TimelineEventRail,
     TimelineStructure,
+    TimingChoice,
     InspectorAction,
     Button,
     CueActivation,
@@ -135,6 +141,8 @@ interface RemovedTimelineStep {
       lucideArrowLeft,
       lucideArrowRight,
       lucidePlus,
+      lucideListOrdered,
+      lucidePlay,
       lucideSettings2,
       lucideSlidersHorizontal,
       lucideTrash2,
@@ -157,11 +165,6 @@ export class EffectProgramEditor {
   protected readonly active = computed(() => this.program().cues.at(this.workspace.activeCue()));
   protected readonly inspectorVisible = computed(
     () => this.wideInspector() || this.mobileInspector(),
-  );
-  protected readonly eventInspectorActive = computed(
-    () =>
-      this.inspectorVisible() &&
-      (this.panel() === EditorPanel.Trigger || this.panel() === EditorPanel.Structure),
   );
   private readonly viewport = inject(BreakpointObserver);
   protected readonly wideInspector = toSignal(
@@ -214,7 +217,24 @@ export class EffectProgramEditor {
   protected readonly seconds = (ms: number): string => this.format.decimal(ms / 1000);
   protected readonly summary = cueSummary;
   protected readonly feedback = effectWarning;
-  protected readonly parallel = signal(false);
+  protected readonly insertion = signal<GroupTiming | null>(null);
+  protected readonly kinds = TimelineKind;
+  protected readonly anchor = computed(
+    () =>
+      this.selectedClip() ?? (this.view().clips.length === 1 ? this.view().clips[0] : undefined),
+  );
+  protected readonly separateEnd = computed(() => {
+    const anchor = this.anchor();
+    if (!anchor?.path.length) return false;
+    const root = timelineNode(this.active()?.['timeline']);
+    return (
+      anchor.path.length > 1 ||
+      groupTiming(root) === TimelineKind.Parallel ||
+      anchor.path[0] !== timelineChildren(root).length - 1
+    );
+  });
+  protected readonly previewTime = signal<number | null>(null);
+  readonly visible = input(true);
   protected readonly view = computed(() =>
     effectTimelineView(
       timelineNode(this.active()?.['timeline']),
@@ -292,10 +312,7 @@ export class EffectProgramEditor {
           this.workspace.activeCue(),
           this.workspace.selectedKey(this.workspace.activeCue()),
         );
-      else
-        this.workspace.focusPanelControl(
-          current === EditorPanel.Structure ? EditorPanel.Trigger : current,
-        );
+      else this.workspace.focusPanelControl(current);
     }
   }
 
@@ -326,7 +343,7 @@ export class EffectProgramEditor {
   }
 
   protected togglePanel(panel: EditorPanel): void {
-    if (this.panelActive(panel) || (panel === EditorPanel.Trigger && this.eventInspectorActive())) {
+    if (this.panelActive(panel)) {
       this.closePanel();
     } else {
       this.openPanel(panel);
@@ -336,7 +353,9 @@ export class EffectProgramEditor {
   protected openPanel(panel: EditorPanel): void {
     if (this.disabled()) return;
     this.pendingTrigger.set(null);
-    if (panel === EditorPanel.Picker) this.parallel.set(false);
+    if (panel === EditorPanel.Picker)
+      this.insertion.set(this.separateEnd() ? null : TimelineKind.Sequence);
+    this.previewTime.set(null);
     this.panel.set(panel);
     if (!this.wideInspector()) this.mobileInspector.set(true);
     if (panel === EditorPanel.Remove) this.workspace.focusRemovalConfirmation();
@@ -346,7 +365,7 @@ export class EffectProgramEditor {
   protected openParallelPicker(): void {
     if (!this.selectedClip() || this.disabled()) return;
     this.openPanel(EditorPanel.Picker);
-    this.parallel.set(true);
+    this.insertion.set(TimelineKind.Parallel);
   }
 
   protected moveCue(offset: -1 | 1): void {
@@ -388,9 +407,7 @@ export class EffectProgramEditor {
     else if (panel) this.openPanel(panel);
     this.workspace.focusInvalidCue(panel === EditorPanel.Program ? -1 : index);
   }
-  protected group(node: ProgramObject): (typeof TimelineGroups)[number] | undefined {
-    return TimelineGroups.find((group) => Object.hasOwn(node, group));
-  }
+  protected readonly group = groupTiming;
   protected kind(node: ProgramObject): string {
     return (
       this.group(node) ??
@@ -401,19 +418,7 @@ export class EffectProgramEditor {
     return [
       ...(trigger === EffectTrigger.Assignment
         ? []
-        : [
-            {
-              value: TimelineKind.Sequence,
-              label: t('sequence'),
-              description: t('picker.sequenceHelp'),
-            },
-            {
-              value: TimelineKind.Parallel,
-              label: t('parallel'),
-              description: t('picker.parallelHelp'),
-            },
-            { value: TimelineKind.Wait, label: t('wait'), description: t('picker.waitHelp') },
-          ]),
+        : [{ value: TimelineKind.Wait, label: t('wait'), description: t('picker.waitHelp') }]),
       ...(this.variants()[trigger] ?? []).map(({ id }) => ({
         value: id,
         label: this.label('operations.' + id.replace('.', '_'), id, t),
@@ -491,10 +496,11 @@ export class EffectProgramEditor {
         : undefined;
     if (!cue || !step) return;
     const root = timelineNode(cue['timeline']);
-    const anchor = this.selectedClip();
+    const anchor = this.anchor();
+    const timing = this.insertion();
     const placement =
-      this.parallel() && anchor
-        ? addParallelStep(root, anchor.path, step)
+      timing && anchor
+        ? insertTimelineStep(root, anchor.path, step, timing)
         : appendTimelineStep(root, step);
     if (!placement) return;
     const { timeline, path } = placement;
@@ -546,11 +552,9 @@ export class EffectProgramEditor {
     return translatedOperation(kind, t, protectedGroup(node));
   }
   protected timelineActions(trigger: string, t: (key: string) => string): Array<EffectPickerItem> {
-    const options = this.options(trigger, t).filter(
-      ({ value }) => value !== TimelineKind.Sequence && value !== TimelineKind.Parallel,
-    );
+    const options = this.options(trigger, t);
     const presets: Array<EffectPickerItem> = [];
-    if (!this.parallel() && this.nextShield())
+    if (!this.view().clips.length && this.nextShield())
       presets.push({
         value: DefenseOperation.ShieldNext,
         label: t('operations.defense_shieldNext'),
@@ -624,8 +628,7 @@ export class EffectProgramEditor {
         !TimelineGroups.some((group) => group === kind))
     )
       return;
-    if (!this.group(current) || !TimelineGroups.some((group) => group === kind))
-      this.workspace.clear();
+    if (trigger === EffectTrigger.Assignment) this.workspace.clear();
     this.editNode(index, path, (node) =>
       this.kind(node) === kind
         ? node
