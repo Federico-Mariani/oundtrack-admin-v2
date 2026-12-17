@@ -9,10 +9,8 @@ import {
   type ProgramObject,
   type ProgramValue,
 } from '../../domain/models/effect-program.model';
-import {
-  defaultProgramValue,
-  programVariants,
-} from '../../domain/policies/effect-program-schema.policy';
+import { programVariants } from '../../domain/policies/effect-program-schema.policy';
+import { initialEffect } from './effect-defaults.form';
 
 export const TimelineKind = {
   Wait: 'waitMs',
@@ -83,6 +81,29 @@ export function appendTimelineStep(
   return { timeline: { sequence: [...prior, step] }, path: [prior.length] };
 }
 
+export function addParallelStep(
+  root: ProgramObject,
+  anchor: TimelinePath,
+  step: ProgramObject,
+): ReturnType<typeof appendTimelineStep> | undefined {
+  const selected = timelineEntryAt(root, anchor);
+  if (!selected || (!Object.hasOwn(selected, 'op') && !Object.hasOwn(selected, TimelineKind.Wait)))
+    return;
+  const parentPath = anchor.slice(0, -1);
+  const parent = anchor.length ? timelineEntryAt(root, parentPath) : undefined;
+  if (parent && Array.isArray(parent[TimelineKind.Parallel])) {
+    const siblings = timelineChildren(parent);
+    return {
+      timeline: editTimeline(root, parentPath, () => ({ parallel: [...siblings, step] })),
+      path: [...parentPath, siblings.length],
+    };
+  }
+  return {
+    timeline: editTimeline(root, anchor, () => ({ parallel: [selected, step] })),
+    path: [...anchor, 1],
+  };
+}
+
 export function removeTimelineStep(root: ProgramObject, path: TimelinePath): ProgramObject {
   if (!timelineEntryAt(root, path)) return root;
   if (!path.length) return { sequence: [] };
@@ -136,10 +157,7 @@ export function newTimelineNode(
     }
   }
   const schema = programVariants(definition, trigger).find(({ id }) => id === kind)?.schema;
-  if (!schema) return {};
-  const initial = timelineNode(defaultProgramValue(definition.schema, schema));
-  const duration = schema.properties?.['durationMs'];
-  return duration && duration.const === undefined ? { ...initial, durationMs: 1000 } : initial;
+  return schema ? initialEffect(definition.schema, schema, kind) : {};
 }
 
 export function requiresTriggerConfirmation(cue: ProgramObject, trigger: string): boolean {

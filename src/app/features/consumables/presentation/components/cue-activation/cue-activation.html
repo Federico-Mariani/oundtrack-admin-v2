@@ -1,0 +1,107 @@
+<div *transloco="let t; prefix: 'consumables.timeline'" class="grid min-w-0 gap-(--layout-detail)">
+  <div
+    data-timeline-trigger
+    role="group"
+    [attr.aria-label]="t('guide.question')"
+    class="grid min-w-0 gap-2"
+  >
+    @for (choice of choices; track choice.trigger) {
+      @let selected = choice.trigger === trigger();
+      <button
+        hlmBtn
+        type="button"
+        [variant]="selected ? 'secondary' : 'outline'"
+        class="h-auto min-w-0 items-start justify-start gap-2 p-3 text-start whitespace-normal aria-pressed:border-ember/60 aria-pressed:bg-ember/10"
+        [attr.aria-pressed]="selected"
+        [disabled]="disabled() || !!pending()"
+        (click)="triggerChange.emit(choice.trigger)"
+      >
+        <ng-icon class="mt-0.5 shrink-0" [name]="choice.icon" aria-hidden="true" />
+        <span class="min-w-0 flex-1 space-y-1">
+          <span class="block font-medium">{{ t('guide.' + choice.key) }}</span>
+          <span class="block text-xs leading-relaxed font-normal text-muted-foreground">{{
+            t('guide.' + choice.key + 'Help')
+          }}</span>
+        </span>
+        @if (selected) {
+          <ng-icon name="lucideCheck" class="mt-0.5 shrink-0" aria-hidden="true" />
+        }
+      </button>
+    }
+  </div>
+  @if (pending(); as next) {
+    <div data-timeline-trigger-confirmation class="grid gap-(--layout-gap)">
+      <p role="alert" class="text-sm text-destructive">
+        {{
+          t(
+            next === triggers.Assignment || trigger() === triggers.Assignment
+              ? 'workspace.triggerWarning'
+              : 'guide.hintWarning'
+          )
+        }}
+      </p>
+      <app-button
+        variant="outline"
+        buttonClass="w-full h-11"
+        [text]="t('workspace.keepTrigger')"
+        (click)="cancelled.emit()"
+      />
+      <app-button
+        variant="destructive"
+        buttonClass="w-full h-11"
+        [disabled]="disabled()"
+        [text]="t('workspace.confirmTrigger')"
+        (click)="confirm.emit()"
+      />
+    </div>
+  } @else if (trigger() !== triggers.Assignment) {
+    <div class="space-y-2">
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        class="w-full justify-between"
+        [attr.aria-expanded]="expanded()"
+        (click)="advanced.set(!expanded())"
+      >
+        {{ t('guide.advanced') }}
+        <ng-icon
+          name="lucideChevronDown"
+          class="motion-safe:transition-transform"
+          [class.rotate-180]="expanded()"
+          aria-hidden="true"
+        />
+      </button>
+      <p class="text-xs leading-relaxed text-muted-foreground">{{ t('guide.advancedHelp') }}</p>
+    </div>
+    @if (expanded()) {
+      <app-effect-program-field
+        [root]="root()"
+        [schema]="offset()"
+        [value]="cue()['atMs']"
+        fieldKey="atMs"
+        [label]="t('fields.atMs')"
+        [hint]="t('tips.atMs')"
+        [optional]="true"
+        [disabled]="disabled()"
+        [submitted]="submitted()"
+        (valueChange)="fieldChange.emit({ key: 'atMs', value: $event, condition: false })"
+      />
+      <p class="text-sm font-medium">{{ t('conditions') }}</p>
+      @for (field of conditions(); track field.key) {
+        <app-effect-program-field
+          [root]="root()"
+          [schema]="field.schema"
+          [value]="when()[field.key]"
+          [fieldKey]="field.key"
+          [label]="t('fields.' + field.key)"
+          [hint]="t('tips.' + field.key)"
+          [optional]="true"
+          [disabled]="disabled()"
+          [submitted]="submitted()"
+          (valueChange)="fieldChange.emit({ key: field.key, value: $event, condition: true })"
+        />
+      }
+    }
+  }
+</div>

@@ -53,6 +53,14 @@ export class EffectPicker {
   readonly searchLabel = input.required<string>();
   readonly emptyLabel = input.required<string>();
   readonly categoryLabels = input.required<Readonly<Record<string, string>>>();
+  readonly allLabel = input('');
+  readonly filterLabel = input('');
+  protected readonly category = signal('');
+  protected readonly categories = computed(() =>
+    Array.from(new Map(this.catalog().map(({ key, category }) => [key, category])).entries()).map(
+      ([value, label]) => ({ value, label }),
+    ),
+  );
   readonly disabled = input(false);
   readonly invalid = input(false);
   readonly restoreFocusOnPick = input(false);
@@ -88,6 +96,7 @@ export class EffectPicker {
       { key: string; label: string; items: Array<EffectPickerItem> }
     >();
     for (const { item, key, category, text } of this.catalog()) {
+      if (this.category() && this.category() !== key) continue;
       if (!tokens.every((token) => text.includes(token))) continue;
       const group = groups.get(key);
       if (group) group.items.push(item);
@@ -140,6 +149,7 @@ export class EffectPicker {
   private close(restoreFocus = true): void {
     this.open.set(false);
     this.query.set('');
+    this.category.set('');
     if (restoreFocus) this.trigger().nativeElement.focus();
   }
 }

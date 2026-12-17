@@ -2,6 +2,7 @@ import { EffectTrigger, type ProgramObject } from '../../domain/models/effect-pr
 import { programIssue } from '../../domain/policies/effect-program-validation.policy';
 import { definitionFixture, programFixture } from '../../testing/catalog.fixtures';
 import {
+  addParallelStep,
   appendTimelineStep,
   changeTimelineTrigger,
   editTimeline,
@@ -31,13 +32,52 @@ describe('Composable effect authoring', () => {
     expect(newTimelineNode(definition, EffectTrigger.Round, 'timer.shorten')).toEqual({
       op: 'timer.shorten',
       durationMs: 0,
-      params: { byMs: 0 },
+      params: { byMs: 2000 },
     });
     expect(newTimelineNode(definition, EffectTrigger.Assignment, 'timer.shorten')).toEqual({
       op: 'timer.shorten',
-      byMs: 0,
+      byMs: 2000,
     });
   });
+  it('creates usable defaults in every discovered variant without inventing a counter target', () => {
+    for (const trigger of Object.values(EffectTrigger)) {
+      for (const { id } of timelineChoices(definition, trigger, 'defense')) {
+        const node = newTimelineNode(definition, trigger, id);
+        const timeline =
+          id === 'defense.clearAssignment' ? { ...node, targetCode: 'opponent_item' } : node;
+        expect(
+          programIssue(
+            { ...programFixture(), category: 'defense', cues: [{ trigger, timeline }] },
+            definition,
+          ),
+          id,
+        ).toBeNull();
+      }
+    }
+  });
+
+  it('starts a new effect with the selected nested step and waits for the longest branch', () => {
+    const echo = newTimelineNode(definition, EffectTrigger.Round, 'audio.echo');
+    expect(echo).toMatchObject({
+      durationMs: 8000,
+      params: { feedback: 0.6, delayMs: 350, mix: 0.5 },
+    });
+    const original = { sequence: [{ waitMs: 250 }, filter, { waitMs: 500 }] };
+    const next = addParallelStep(original, [1], echo)!;
+    expect(next.path).toEqual([1, 1]);
+    expect(timelineEntryAt(next.timeline, next.path)).toEqual(echo);
+    expect(timelineLength(next.timeline)).toBe(8750);
+    const blur = newTimelineNode(definition, EffectTrigger.Round, 'poster.blur');
+    expect(blur).toMatchObject({ durationMs: 8000, params: { value: 0.85 } });
+    const third = addParallelStep(next.timeline, [1, 0], blur)!;
+    expect(third.timeline).toEqual({
+      sequence: [{ waitMs: 250 }, { parallel: [filter, echo, blur] }, { waitMs: 500 }],
+    });
+    expect(timelineLength(original)).toBe(3750);
+    expect(addParallelStep(original, [8], blur)).toBeUndefined();
+    expect(addParallelStep(filter, [], blur)?.path).toEqual([1]);
+  });
+
   it('edits and reorders nested groups without replacing siblings', () => {
     const original: ProgramObject = {
       sequence: [{ waitMs: 250 }, { parallel: [filter, { waitMs: 1600 }] }],

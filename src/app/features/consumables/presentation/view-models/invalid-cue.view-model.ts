@@ -5,6 +5,8 @@ import {
   type EffectProgram,
 } from '../../domain/models/effect-program.model';
 import { satisfiesSchema } from '../../domain/policies/effect-program-schema.policy';
+import { timelineNode, type TimelinePath } from '../forms/effect-timeline.form';
+import { effectTimelineView } from './effect-timeline.view-model';
 import { programIssue } from '../../domain/policies/effect-program-validation.policy';
 
 export function firstInvalidCue(program: EffectProgram, definition: EffectDefinition): number {
@@ -16,6 +18,18 @@ export function firstInvalidCue(program: EffectProgram, definition: EffectDefini
       ? !satisfiesSchema(definition.schema, definition.schema, single)
       : issue !== null;
   });
+}
+
+export function invalidClipPath(
+  program: EffectProgram,
+  definition: EffectDefinition,
+  index: number,
+): TimelinePath | undefined {
+  const cue = program.cues.at(index);
+  const schema = definition.schema.$defs?.['node'];
+  if (!cue || !schema || cue['trigger'] === EffectTrigger.Assignment) return;
+  const { clips } = effectTimelineView(timelineNode(cue['timeline']), 0);
+  return clips.find((clip) => !satisfiesSchema(definition.schema, schema, clip.node))?.path;
 }
 
 export function invalidTimelinePanel(

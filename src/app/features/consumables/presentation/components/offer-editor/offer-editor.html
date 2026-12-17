@@ -165,6 +165,7 @@
                 [root]="definitions().schema"
                 [schema]="draftProgramFields()['category']"
                 [label]="t('workflow.category')"
+                [hint]="t('workflow.categoryHelp')"
                 [value]="draft().program.category"
                 [disabled]="busy() || blocked()"
                 [submitted]="showTechnicalErrors()"
@@ -174,6 +175,7 @@
                 [root]="definitions().schema"
                 [schema]="draftProgramFields()['priority']"
                 [label]="t('workflow.priority')"
+                [hint]="t('workflow.priorityHelp')"
                 [value]="draft().program.priority"
                 [disabled]="busy() || blocked()"
                 [submitted]="showTechnicalErrors()"
@@ -260,6 +262,11 @@
       </div>
     </ng-template>
   </app-tabs>
+  @if (revisingProgram()) {
+    <p role="status" class="rounded-md bg-ember/10 p-(--layout-detail) text-sm leading-relaxed">
+      {{ t('workflow.revision', { version: item()?.version }) }}
+    </p>
+  }
   <div class="grid gap-3 border-t pt-5" [class.grid-cols-2]="!creating() || lastStep()">
     @if (creating() && stepIndex() > 0) {
       <app-button

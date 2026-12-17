@@ -23,6 +23,7 @@ describe('effect timeline preview', () => {
       400,
     );
     expect(view.rails).toHaveLength(2);
+    expect(view.concurrent).toBe(2);
     expect(view.rails.flat()).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ key: '0', start: 400, end: 650, kind: TimelineClipKind.Wait }),
@@ -44,6 +45,20 @@ describe('effect timeline preview', () => {
     expect(view.duration).toBeGreaterThanOrEqual(1650);
   });
 
+  it('distinguishes identical clips and counts actual overlap, not rails, waits or touching endpoints', () => {
+    const repeated = { op: 'poster.blur', durationMs: 50 };
+    const view = effectTimelineView(
+      { parallel: [{ waitMs: 7000 }, { sequence: [repeated, repeated] }] },
+      10,
+    );
+    expect(view.rails.length).toBeGreaterThan(1);
+    expect(view.concurrent).toBe(1);
+    expect(view.clips.map((c) => [c.number, c.start])).toEqual([
+      [1, 10],
+      [2, 10],
+      [3, 60],
+    ]);
+  });
   it('does not chart incomplete steps or negative draft timing', () => {
     expect(effectTimelineView({ sequence: [{}] }, -100).rails).toEqual([]);
     const view = effectTimelineView({ op: 'timer.shorten', durationMs: -10 }, NaN);

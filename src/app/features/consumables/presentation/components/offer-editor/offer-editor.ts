@@ -36,6 +36,7 @@ import { editableStatuses } from '../../../domain/models/catalog-status.model';
 import type { Consumable } from '../../../domain/models/consumable.model';
 import type { EffectDefinition } from '../../../domain/models/effect-definition.model';
 import type { EffectProgram, ProgramValue } from '../../../domain/models/effect-program.model';
+import { equalProgramValue } from '../../../domain/policies/effect-program-schema.policy';
 import { EffectProgramField } from '../effect-program-field/effect-program-field';
 import { EffectProgramEditor } from '../effect-program-editor/effect-program-editor';
 import { offerDraft, type OfferDraft } from '../../forms/offer-draft.form';
@@ -100,11 +101,21 @@ export class OfferEditor implements OnInit {
     return !!artwork && (artwork.invalid() || artwork.multiple());
   });
   protected readonly validationAttempt = signal(0);
-  protected readonly draft = signal(offerDraft(null));
-  protected readonly fields = form(this.draft);
+  private readonly initial = this.splitDraft(null);
+  private readonly offer = signal(this.initial.fields);
+  private readonly program = signal(this.initial.program);
+  protected readonly draft = computed<OfferDraft>(() => ({
+    ...this.offer(),
+    program: this.program(),
+  }));
+  protected readonly fields = form(this.offer);
   protected readonly submitted = signal(false);
   protected readonly limit = CATALOG_NUMBER_LIMIT;
   protected readonly timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  protected readonly revisingProgram = computed(() => {
+    const saved = this.item();
+    return !!saved && !equalProgramValue(saved.program, this.draft().program);
+  });
   protected readonly assessment = computed(() =>
     assessOffer(this.draft(), this.item(), this.definitions()),
   );
@@ -141,23 +152,31 @@ export class OfferEditor implements OnInit {
     if (section) this.section.set(section);
   }
   ngOnInit(): void {
-    this.draft.set(offerDraft(this.item()));
+    const { fields, program } = this.splitDraft(this.item());
+    this.offer.set(fields);
+    this.program.set(program);
     if (this.creating()) this.section.set(OfferEditorSection.Languages);
   }
+  private splitDraft(item: Consumable | null): {
+    fields: Omit<OfferDraft, 'program'>;
+    program: EffectProgram;
+  } {
+    const { program, ...fields } = offerDraft(item);
+    return { program, fields };
+  }
   protected setProgram(program: EffectProgram): void {
-    this.draft.update((draft) => ({ ...draft, program }));
+    this.program.set(program);
   }
   protected setCategory(value: ProgramValue | undefined): void {
-    this.draft.update((draft) => ({
-      ...draft,
-      program: { ...draft.program, category: typeof value === 'string' ? value : '' },
+    this.program.update((program) => ({
+      ...program,
+      category: typeof value === 'string' ? value : '',
     }));
   }
-
   protected setPriority(value: ProgramValue | undefined): void {
-    this.draft.update((draft) => ({
-      ...draft,
-      program: { ...draft.program, priority: typeof value === 'number' ? value : NaN },
+    this.program.update((program) => ({
+      ...program,
+      priority: typeof value === 'number' ? value : NaN,
     }));
   }
 

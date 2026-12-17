@@ -126,14 +126,15 @@ describe('Consumable editor workspace', () => {
     );
     expect(sequence).toBeDefined();
     await click(sequence!);
+    await click(root.querySelector<HTMLButtonElement>('[data-edit-block="1"] button')!);
 
     const fields = Array.from(root.querySelectorAll<HTMLLabelElement>('aside label')).filter(
-      (label) => label.textContent.trim() === 'Duration (ms)',
+      (label) => label.textContent.trim() === 'Duration (s)',
     );
     expect(fields).toHaveLength(1);
     const duration = fields[0].control as HTMLInputElement;
-    expect(duration.value).toBe('1000');
-    duration.value = '1500';
+    expect(duration.value).toBe('1');
+    duration.value = '1,5';
     duration.dispatchEvent(new Event('input', { bubbles: true }));
     await fixture.whenStable();
     await submit();
@@ -143,6 +144,58 @@ describe('Consumable editor workspace', () => {
     if (command?.kind !== CatalogChange.Edit) throw new Error('Expected a versioned edit');
     expect(command.revision.program?.cues[0]['timeline']).toEqual({
       sequence: [timeline.sequence[0], { ...timeline.sequence[1], durationMs: 1500 }],
+    });
+  });
+  it('retains the selected cue and focuses an invalid nested parameter rather than editing its twin', async () => {
+    TestBed.overrideProvider(BreakpointObserver, {
+      useValue: { isMatched: () => true, observe: () => of({ matches: true, breakpoints: {} }) },
+    });
+    const offer = consumableFixture();
+    const blur = Object.freeze({
+      op: 'poster.blur',
+      params: Object.freeze({ value: 0.85 }),
+      durationMs: 8000,
+    });
+    const second = Object.freeze({
+      trigger: 'hint.unlocked',
+      when: { hintType: 'year' },
+      timeline: Object.freeze({ parallel: [blur, { ...blur }] }),
+    });
+    const { fixture, root, fill, submit, saved } = await setup({
+      ...offer,
+      program: { ...offer.program, cues: [...offer.program.cues, second] },
+    });
+    const click = async (selector: string) => {
+      root.querySelector<HTMLButtonElement>(selector)!.click();
+      await fixture.whenStable();
+    };
+    await click('[data-timeline-stage="1"]');
+    await click('[data-timeline-clip="1"]');
+    expect(root.querySelector('aside')?.textContent).toContain('Block #2');
+    await fill('aside app-effect-program-field:last-child input', '120');
+    await click('[data-timeline-stage="0"]');
+    await submit();
+    expect(saved).not.toHaveBeenCalled();
+    expect(root.querySelector('[data-timeline-stage="1"]')?.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(root.querySelector('[data-timeline-clip="1"]')?.getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+    expect(root.querySelector('aside input[aria-invalid="true"]')).not.toBeNull();
+    await fill('aside app-effect-program-field:last-child input', '42');
+    await submit();
+    const revision = saved.mock.calls.at(0)?.[0];
+    expect(revision).toMatchObject({
+      revision: {
+        version: 4,
+        program: {
+          cues: [
+            offer.program.cues[0],
+            { ...second, timeline: { parallel: [blur, { ...blur, params: { value: 0.42 } }] } },
+          ],
+        },
+      },
     });
   });
   it('creates in presentation, technical settings and timeline order without saving intermediate steps', async () => {

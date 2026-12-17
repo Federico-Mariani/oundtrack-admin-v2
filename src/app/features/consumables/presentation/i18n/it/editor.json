@@ -58,8 +58,11 @@
     "imageHelp": "Facoltativa. Scegli come apparirà il consumabile ai giocatori. L’immagine verrà caricata quando salvi.",
     "discardImage": "Continua senza immagine",
     "rules": "Regole del consumabile",
-    "rulesHelp": "Il tipo distingue attacco e difesa. La priorità decide quale effetto prevale quando due effetti incompatibili si sovrappongono.",
+    "rulesHelp": "Queste regole valgono per tutti gli eventi della timeline.",
     "category": "Tipo",
-    "priority": "Priorità"
+    "priority": "Priorità",
+    "categoryHelp": "Attacco ostacola l’avversario. Difesa protegge chi usa il consumabile.",
+    "priorityHelp": "Se gli effetti sono in conflitto, prevale il valore più alto. Lascia 0 per la priorità normale.",
+    "revision": "Stai modificando la versione {{version}}. Il nuovo programma varrà per i prossimi acquisti. Le unità già acquistate e le partite già assegnate mantengono gli effetti originali."
   }
 }

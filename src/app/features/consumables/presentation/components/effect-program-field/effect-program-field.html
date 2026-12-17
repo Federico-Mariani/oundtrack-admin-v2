@@ -7,34 +7,66 @@
       [comfortable]="true"
       [disabled]="disabled()"
       [invalid]="invalid()"
-      [describedBy]="invalid() ? id + '-error' : undefined"
+      [describedBy]="id + '-help' + (invalid() ? ' ' + id + '-error' : '')"
       [value]="fieldValue()"
       (valueChange)="select($event)"
     />
   } @else {
     <label class="mb-2.5 block text-sm font-medium" [for]="id">{{ label() }}</label>
-    <input
-      hlmInput
-      [id]="id"
-      type="text"
-      [attr.inputmode]="numeric() ? 'decimal' : 'text'"
-      [forceInvalid]="invalid()"
-      [attr.aria-invalid]="invalid() || null"
-      [attr.aria-errormessage]="invalid() ? id + '-error' : null"
-      [attr.aria-describedby]="id + '-help' + (invalid() ? ' ' + id + '-error' : '')"
-      [disabled]="disabled()"
-      [value]="fieldValue()"
-      (input)="update($event)"
-      class="h-11 w-full"
-    />
-    <p [id]="id + '-help'" class="mt-1 text-xs text-muted-foreground">
-      @if (schema().type === 'array') {
-        {{ t('integerList') }}
-      } @else if (numeric() && readableRange()) {
-        {{ t('range', { min: schema().minimum ?? '−∞', max: schema().maximum ?? '∞' }) }}
+    <div class="flex min-w-0 items-center gap-(--layout-detail)">
+      @if (scale(); as slider) {
+        <hlm-slider
+          class="mx-1.5 min-w-0 flex-1"
+          [aria-label]="label()"
+          [min]="slider.min"
+          [max]="slider.max"
+          [step]="slider.step"
+          [value]="slider.value"
+          [disabled]="disabled()"
+          [valueText]="fieldValue() + ' %'"
+          (valueChange)="slide($event)"
+        />
       }
-    </p>
+      <div class="relative min-w-0" [class]="scale() ? 'w-24' : 'w-full'">
+        <input
+          hlmInput
+          [id]="id"
+          type="text"
+          [attr.inputmode]="numeric() ? 'decimal' : 'text'"
+          [forceInvalid]="invalid()"
+          [attr.aria-invalid]="invalid() || null"
+          [attr.aria-errormessage]="invalid() ? id + '-error' : null"
+          [attr.aria-describedby]="id + '-help' + (invalid() ? ' ' + id + '-error' : '')"
+          [disabled]="disabled()"
+          [value]="fieldValue()"
+          (input)="update($event)"
+          (blur)="editing.set(null)"
+          class="h-11 w-full tabular-nums"
+          [class.pe-8]="!!unit()"
+        />
+        @if (unit()) {
+          <span
+            class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground"
+            aria-hidden="true"
+            >{{ unit() }}</span
+          >
+        }
+      </div>
+    </div>
   }
+  <div
+    [id]="id + '-help'"
+    class="mt-1.5 space-y-1 text-xs leading-relaxed text-muted-foreground empty:hidden"
+  >
+    @if (hint()) {
+      <p>{{ hint() }}</p>
+    }
+    @if (schema().type === 'array') {
+      <p>{{ t('integerList') }}</p>
+    } @else if (range(); as limits) {
+      <p>{{ t('range', limits) }} {{ unit() }}</p>
+    }
+  </div>
   @if (invalid()) {
     <p [id]="id + '-error'" class="mt-1 text-xs text-destructive">{{ t('invalidField') }}</p>
   }

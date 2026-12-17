@@ -33,7 +33,25 @@
         (keydown.enter)="pickFromSearch($event)"
       />
     </div>
-    <div #results class="max-h-64 space-y-3 overflow-y-auto pe-1">
+    @if (allLabel() && categories().length > 1) {
+      <div class="flex flex-wrap gap-1.5" role="group" [attr.aria-label]="filterLabel()">
+        @for (option of [{ value: '', label: allLabel() }, ...categories()]; track option.value) {
+          <button
+            type="button"
+            hlmBtn
+            size="sm"
+            [variant]="category() === option.value ? 'secondary' : 'ghost'"
+            class="h-7 px-2 text-xs aria-pressed:border-ember/50 aria-pressed:bg-ember/10"
+            [disabled]="disabled()"
+            [attr.aria-pressed]="category() === option.value"
+            (click)="category.set(option.value)"
+          >
+            {{ option.label }}
+          </button>
+        }
+      </div>
+    }
+    <div #results class="space-y-3 pe-1" [class]="embedded() ? '' : 'max-h-64 overflow-y-auto'">
       @for (group of groups(); track group.key) {
         <div role="group" [attr.aria-label]="group.label" class="space-y-1">
           <p aria-hidden="true" class="px-2 text-xs font-medium text-muted-foreground">

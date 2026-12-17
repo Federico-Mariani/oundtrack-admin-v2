@@ -1,4 +1,4 @@
-<div *transloco="let t; prefix: 'consumables.timeline'" class="min-w-0 space-y-6">
+<div *transloco="let t; prefix: 'consumables.timeline'" class="min-w-0 space-y-(--layout-panel)">
   @let pickerCategories =
     {
       audio: t('values.audio'),
@@ -42,19 +42,18 @@
     }
   </div>
   <div
-    class="grid min-w-0 gap-(--layout-panel) lg:auto-rows-[min(28rem,62dvh)] lg:grid-cols-[minmax(0,1fr)_20rem]"
+    class="grid min-w-0 gap-(--layout-panel) lg:auto-rows-[clamp(28rem,65dvh,38rem)] lg:grid-cols-[minmax(0,1fr)_22rem]"
   >
     <div class="min-h-0 min-w-0">
       @if (active(); as cue) {
         @let index = workspace.activeCue();
         @let trigger = value(cue['trigger']);
-        @let root = node(cue['timeline']);
         <section
           [attr.data-timeline-cue]="index"
           [attr.aria-label]="t('workspace.canvasTitle')"
-          class="flex min-h-0 min-w-0 flex-col gap-5 rounded-md border bg-card p-(--layout-panel) shadow-sm lg:h-full"
+          class="flex min-h-0 min-w-0 flex-col gap-(--layout-detail) rounded-md border bg-card p-(--layout-panel) shadow-sm lg:h-full"
         >
-          <div class="shrink-0 space-y-3 border-b pb-5">
+          <div class="shrink-0 space-y-(--layout-gap)">
             <app-timeline-event-rail
               [label]="t('workspace.events')"
               [events]="eventEntries(t)"
@@ -71,8 +70,14 @@
                 (click)="addCue()"
               />
             </app-timeline-event-rail>
+            <p data-live-value class="text-sm leading-relaxed text-muted-foreground">
+              <strong class="font-medium text-foreground">{{
+                t('cue', { number: index + 1 })
+              }}</strong>
+              · {{ summary(cue, seconds, t) }}
+            </p>
           </div>
-          <div class="flex shrink-0 flex-wrap items-center justify-between gap-3">
+          <div class="flex shrink-0 flex-wrap items-center justify-between gap-(--layout-gap)">
             @if (trigger !== triggers.Assignment) {
               <div class="flex flex-wrap gap-2">
                 <app-inspector-action
@@ -136,20 +141,32 @@
             <div class="min-w-0 lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain">
               @if (trigger !== triggers.Assignment) {
                 <app-effect-timeline-preview
-                  [timeline]="root"
-                  [offset]="number(cue['atMs'])"
+                  [view]="view()"
+                  [parameters]="clipParameters()"
                   [selectedKey]="workspace.selectedKey(index)"
                   [durationLimits]="durationLimits()"
                   [disabled]="disabled()"
                   (clipRemoved)="removeClip(index, $event)"
                   (durationChanged)="changeClipDuration(index, $event)"
-                  (clipSelected)="selectBlock(index, $event)"
+                  (clipSelected)="
+                    wideInspector() ? selectBlock(index, $event) : editClip(index, $event)
+                  "
                   (clipEditRequested)="editClip(index, $event)"
                 />
               } @else {
-                <p class="rounded-md border border-dashed p-5 text-sm text-muted-foreground">
-                  {{ t('workspace.assignmentHelp') }}
-                </p>
+                <div class="grid min-w-0 gap-(--layout-gap)">
+                  <h4 class="text-sm font-semibold">{{ stepLabel(node(cue['timeline']), t) }}</h4>
+                  <p class="text-sm leading-relaxed text-muted-foreground">
+                    {{ operationHelp(node(cue['timeline']), t) }}
+                  </p>
+                  <app-inspector-action
+                    [text]="t('guide.changeRule')"
+                    [active]="panelActive(panels.Structure)"
+                    [controls]="workspace.inspectorId"
+                    [disabled]="disabled()"
+                    (click)="openPanel(panels.Structure)"
+                  />
+                </div>
               }
             </div>
           }
@@ -175,7 +192,7 @@
     @if (wideInspector()) {
       <aside
         [attr.aria-label]="t('workspace.inspectorLabel')"
-        class="min-h-0 min-w-0 overflow-y-auto overscroll-contain rounded-md border bg-card p-(--layout-panel) shadow-sm"
+        class="min-h-0 min-w-0 scroll-pt-28 overflow-y-auto overscroll-contain rounded-md border bg-card p-(--layout-panel) shadow-sm"
       >
         <ng-container [ngTemplateOutlet]="inspectorBody" />
       </aside>
@@ -195,9 +212,11 @@
     @let cue = active();
     @let trigger = value(cue?.['trigger']);
     @let root = node(cue?.['timeline']);
-    <div [id]="workspace.inspectorId" data-timeline-panel class="min-w-0 space-y-5">
+    <div [id]="workspace.inspectorId" data-timeline-panel class="min-w-0 space-y-(--layout-detail)">
       @if (current) {
-        <div class="flex items-start justify-between gap-2">
+        <div
+          class="sticky -top-(--layout-panel) z-30 -mx-(--layout-panel) -mt-(--layout-panel) flex items-start justify-between gap-2 bg-popover p-(--layout-panel)"
+        >
           <div class="min-w-0 space-y-1">
             <p class="text-xs font-medium text-muted-foreground">
               @switch (current) {
@@ -205,7 +224,9 @@
                   {{ t('workspace.scopeConsumable') }}
                 }
                 @case (panels.Clip) {
-                  {{ t('workspace.scopeClip') }}
+                  @if (cue && selectedClip(); as clip) {
+                    {{ eventLabel(cue, index, t) }} · {{ t('guide.clip', { number: clip.number }) }}
+                  }
                 }
                 @default {
                   @if (cue) {
@@ -220,7 +241,7 @@
                   {{ t('workspace.programSettings') }}
                 }
                 @case (panels.Trigger) {
-                  {{ t('workspace.cueSettings') }}
+                  {{ t('guide.question') }}
                 }
                 @case (panels.Structure) {
                   {{ t(trigger === triggers.Assignment ? 'rule' : 'workspace.structure') }}
@@ -270,8 +291,43 @@
         }
         @switch (current) {
           @case (panels.Picker) {
+            @if (selectedClip(); as anchor) {
+              <div role="group" [attr.aria-label]="t('guide.placement')" class="grid min-w-0 gap-2">
+                <p class="text-sm font-medium">{{ t('guide.placement') }}</p>
+                <div class="flex flex-wrap gap-2">
+                  <app-inspector-action
+                    [text]="t('guide.append')"
+                    [active]="!parallel()"
+                    [disabled]="disabled()"
+                    (click)="parallel.set(false)"
+                  />
+                  <app-inspector-action
+                    [text]="t('guide.together', { number: anchor.number })"
+                    [active]="parallel()"
+                    [disabled]="disabled()"
+                    (click)="parallel.set(true)"
+                  />
+                </div>
+                <p class="text-xs leading-relaxed text-muted-foreground">
+                  {{
+                    parallel()
+                      ? t('guide.parallelAt', {
+                          effect: stepLabel(anchor.node, t),
+                          start: seconds(anchor.start),
+                        })
+                      : t('guide.appendAt', { start: seconds(view().end) })
+                  }}
+                </p>
+              </div>
+            } @else {
+              <p class="text-sm text-muted-foreground">
+                {{ t('guide.appendAt', { start: seconds(view().end) }) }}
+              </p>
+            }
             <app-effect-picker
               [embedded]="true"
+              [allLabel]="t('guide.all')"
+              [filterLabel]="t('guide.family')"
               [items]="timelineActions(trigger, t)"
               [disabled]="disabled()"
               [addLabel]="t('workspace.addStep')"
@@ -285,16 +341,37 @@
           @case (panels.Clip) {
             @if (selectedNode(); as entry) {
               @if (workspace.selected()?.path; as path) {
-                @if (cue) {
-                  <p class="text-sm text-muted-foreground">{{ eventLabel(cue, index, t) }}</p>
+                @if (selectedClip(); as clip) {
+                  <div class="grid gap-2">
+                    <p class="text-xs font-medium tabular-nums text-ember" data-live-value>
+                      {{ t('timeRange', { start: seconds(clip.start), end: seconds(clip.end) }) }}
+                    </p>
+                    <p class="text-sm leading-relaxed text-muted-foreground">
+                      {{ operationHelp(entry, t) }}
+                    </p>
+                    @if (feedback(entry); as warning) {
+                      <p role="status" class="rounded-md bg-ember/10 p-3 text-sm">
+                        {{ t('warnings.' + warning) }}
+                      </p>
+                    }
+                  </div>
                 }
+                <app-effect-sample [entry]="entry" />
                 <ng-container
                   *ngTemplateOutlet="parameters; context: { entry, trigger, index, path }"
                 />
                 <app-button
-                  type="button"
                   variant="outline"
-                  buttonClass="text-destructive"
+                  icon="lucidePlus"
+                  buttonClass="h-11 w-full"
+                  [text]="t('guide.addParallel')"
+                  [disabled]="disabled()"
+                  (click)="openParallelPicker()"
+                />
+                <app-button
+                  type="button"
+                  variant="ghost"
+                  buttonClass="text-destructive h-11 w-full"
                   [text]="t('workspace.removeClip')"
                   [disabled]="disabled()"
                   (click)="removeClip(index, path)"
@@ -305,81 +382,31 @@
 
           @case (panels.Trigger) {
             @if (cue) {
-              <p class="text-sm leading-relaxed text-muted-foreground">
-                {{ t('workspace.triggerHelp') }}
-              </p>
-              <div class="grid gap-4">
-                <app-select
-                  [ariaLabel]="t('trigger')"
-                  [showLabel]="true"
-                  [comfortable]="true"
+              @for (cueIndex of [index]; track cueIndex + ':' + validationAttempt()) {
+                <app-cue-activation
+                  [root]="definition().schema"
+                  [cue]="cue"
+                  [pending]="pendingTrigger()"
                   [disabled]="disabled()"
-                  data-timeline-trigger
-                  [value]="pendingTrigger() ?? trigger"
-                  [items]="[
-                    { value: triggers.Round, label: t('round') },
-                    { value: triggers.Hint, label: t('hint') },
-                    { value: triggers.Assignment, label: t('assignment') },
-                  ]"
-                  (valueChange)="requestTrigger(index, cue, $event)"
+                  [submitted]="submitted()"
+                  (triggerChange)="requestTrigger(index, cue, $event)"
+                  (confirm)="confirmTrigger(index, cue)"
+                  (cancelled)="cancelTrigger()"
+                  (fieldChange)="setCueField(index, $event.key, $event.value, $event.condition)"
                 />
-                @if (trigger !== triggers.Assignment) {
-                  <app-effect-program-field
-                    [root]="definition().schema"
-                    [schema]="offsetSchema()"
-                    [value]="cue['atMs']"
-                    [label]="t('fields.atMs')"
-                    [optional]="true"
-                    [disabled]="disabled()"
-                    [submitted]="submitted()"
-                    (valueChange)="setCueField(index, 'atMs', $event)"
-                  />
-                }
-              </div>
-              @if (pendingTrigger()) {
-                <div
-                  data-timeline-trigger-confirmation
-                  class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-destructive/40 p-3"
-                >
-                  <p role="alert" class="text-sm">{{ t('workspace.triggerWarning') }}</p>
-                  <div class="flex flex-wrap gap-2">
-                    <app-button
-                      type="button"
-                      variant="outline"
-                      [text]="t('workspace.keepTrigger')"
-                      (click)="cancelTrigger()"
-                    />
-                    <app-button
-                      type="button"
-                      variant="destructive"
-                      [disabled]="disabled()"
-                      [text]="t('workspace.confirmTrigger')"
-                      (click)="confirmTrigger(index, cue)"
-                    />
-                  </div>
-                </div>
               }
-              @if (trigger !== triggers.Assignment) {
-                <div class="space-y-2">
-                  <p class="text-sm font-medium">{{ t('conditions') }}</p>
-                  <p class="text-sm text-muted-foreground">{{ t('workspace.conditionsHelp') }}</p>
-                  <div class="grid gap-4">
-                    @for (field of conditions(); track field.key) {
-                      @if (field.key !== 'hintType' || trigger === triggers.Hint) {
-                        <app-effect-program-field
-                          [root]="definition().schema"
-                          [schema]="field.schema"
-                          [value]="node(cue['when'])[field.key]"
-                          [label]="t('fields.' + field.key)"
-                          [optional]="true"
-                          [disabled]="disabled()"
-                          [submitted]="submitted()"
-                          (valueChange)="setCueField(index, field.key, $event, true)"
-                        />
-                      }
-                    }
-                  </div>
-                </div>
+              @if (
+                !pendingTrigger() &&
+                trigger !== triggers.Assignment &&
+                (!wideInspector() || !view().clips.length)
+              ) {
+                <app-button
+                  icon="lucidePlus"
+                  [text]="t('workspace.addStep')"
+                  buttonClass="w-full h-11"
+                  [disabled]="disabled()"
+                  (click)="openPanel(panels.Picker)"
+                />
               }
             }
           }
@@ -419,12 +446,47 @@
                   </div>
                 </div>
               }
-              <ng-container
-                *ngTemplateOutlet="
-                  timeline;
-                  context: { entry: root, trigger, index, path: [], start: number(cue['atMs']) }
-                "
-              />
+              @if (trigger === triggers.Assignment) {
+                <div class="grid gap-(--layout-gap)">
+                  <p class="font-medium">{{ stepLabel(root, t) }}</p>
+                  <p class="text-sm leading-relaxed text-muted-foreground">
+                    {{ operationHelp(root, t) }}
+                  </p>
+                  <app-effect-picker
+                    [items]="options(trigger, t)"
+                    [disabled]="disabled()"
+                    [restoreFocusOnPick]="true"
+                    [invalid]="submitted() && !selectable(trigger, kind(root))"
+                    [addLabel]="t('guide.changeRule')"
+                    [closeLabel]="t('picker.close')"
+                    [searchLabel]="t('picker.search')"
+                    [emptyLabel]="t('picker.empty')"
+                    [categoryLabels]="pickerCategories"
+                    (picked)="replaceNode(index, [], trigger, $event)"
+                  />
+                  <ng-container
+                    *ngTemplateOutlet="
+                      parameters;
+                      context: { entry: root, trigger, index, path: [] }
+                    "
+                  />
+                </div>
+              } @else {
+                <app-timeline-structure
+                  [root]="root"
+                  [clips]="blocks()"
+                  [selectedKey]="workspace.selectedKey(index)"
+                  [options]="options(trigger, t)"
+                  [categories]="pickerCategories"
+                  [disabled]="disabled()"
+                  [submitted]="submitted()"
+                  (edit)="editClip(index, $event)"
+                  (removed)="removeClip(index, $event)"
+                  (replace)="replaceNode(index, $event.path, trigger, $event.kind)"
+                  (reordered)="reorderChildren(index, $event)"
+                  (append)="appendChild(index, trigger, $event)"
+                />
+              }
             }
           }
           @case (panels.Program) {
@@ -486,118 +548,21 @@
     </div>
   </ng-template>
   <ng-template
-    #timeline
-    let-entry="entry"
-    let-trigger="trigger"
-    let-index="index"
-    let-path="path"
-    let-start="start"
-  >
-    @let nodeKind = kind(entry);
-    @let groupKind = group(entry);
-    @let entries = children(entry);
-    <div class="min-w-0 space-y-3">
-      <div class="space-y-2">
-        <p class="text-sm font-medium">
-          {{ trigger === triggers.Assignment ? t('rule') : t('step') }}
-        </p>
-        @if (nodeKind) {
-          <p class="text-sm text-muted-foreground">{{ stepLabel(entry, t) }}</p>
-        }
-        <app-effect-picker
-          [items]="options(trigger, t)"
-          [disabled]="disabled()"
-          [restoreFocusOnPick]="true"
-          [invalid]="submitted() && (!nodeKind || !selectable(trigger, nodeKind))"
-          [addLabel]="nodeKind ? t('picker.replace') : t('chooseStep')"
-          [closeLabel]="t('picker.close')"
-          [searchLabel]="t('picker.search')"
-          [emptyLabel]="t('picker.empty')"
-          [categoryLabels]="pickerCategories"
-          (picked)="replaceNode(index, path, trigger, $event)"
-        />
-        @if (submitted() && (!nodeKind || !selectable(trigger, nodeKind))) {
-          <p class="text-xs text-destructive">{{ t('invalidField') }}</p>
-        }
-      </div>
-      @if (trigger !== triggers.Assignment) {
-        <p class="font-mono text-xs tabular-nums text-muted-foreground">
-          {{ t('timeRange', { start: start, end: start + length(entry) }) }}
-        </p>
-      }
-      @if (groupKind) {
-        <ol class="min-w-0 space-y-6">
-          @for (child of entries; track $index; let childIndex = $index) {
-            <li class="min-w-0 space-y-2 border-s ps-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <p class="text-xs text-muted-foreground">
-                  {{ t('branch', { number: childIndex + 1 }) }}
-                </p>
-                <div class="flex flex-wrap gap-2">
-                  <app-button
-                    variant="ghost"
-                    type="button"
-                    [disabled]="disabled() || $first"
-                    [text]="t('up')"
-                    (click)="arrangeChild(index, path, groupKind, childIndex, -1)"
-                  />
-                  <app-button
-                    variant="ghost"
-                    type="button"
-                    [disabled]="disabled() || $last"
-                    [text]="t('down')"
-                    (click)="arrangeChild(index, path, groupKind, childIndex, 1)"
-                  />
-                  <app-button
-                    variant="ghost"
-                    type="button"
-                    [disabled]="disabled()"
-                    [text]="t('removeStep')"
-                    (click)="arrangeChild(index, path, groupKind, childIndex, 0)"
-                  />
-                </div>
-              </div>
-              <ng-container
-                *ngTemplateOutlet="
-                  timeline;
-                  context: {
-                    entry: child,
-                    trigger: trigger,
-                    index: index,
-                    path: childPath(path, childIndex),
-                    start: childTime(entry, entries, childIndex, start),
-                  }
-                "
-              />
-            </li>
-          }
-        </ol>
-        <app-button
-          variant="outline"
-          type="button"
-          [text]="t('addStep')"
-          [disabled]="disabled() || path.length >= 31 || entries.length >= 1024"
-          (click)="addChild(index, path, groupKind)"
-        />
-      } @else {
-        <ng-container *ngTemplateOutlet="parameters; context: { entry, trigger, index, path }" />
-      }
-    </div>
-  </ng-template>
-  <ng-template
     #parameters
     let-entry="entry"
     let-trigger="trigger"
     let-index="index"
     let-path="path"
   >
-    <div class="grid gap-5 @md:grid-cols-2">
+    <div class="grid min-w-0 gap-(--layout-detail)">
       @for (field of nodeFields(entry, trigger); track field.key) {
         <app-effect-program-field
           [root]="definition().schema"
           [schema]="field.schema"
-          [value]="field.inParams ? node(entry['params'])[field.key] : entry[field.key]"
-          [label]="fieldLabel(entry, field.key, t)"
+          [value]="field.value"
+          [label]="t(field.label)"
+          [fieldKey]="field.key"
+          [hint]="t(field.hint)"
           [disabled]="disabled()"
           [submitted]="submitted()"
           (valueChange)="setNodeField(index, path, field.key, $event, field.inParams)"

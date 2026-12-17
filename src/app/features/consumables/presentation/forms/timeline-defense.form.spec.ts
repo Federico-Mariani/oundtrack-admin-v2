@@ -18,12 +18,12 @@ describe('Defense authoring shortcuts', () => {
     expect(group).toEqual({
       parallel: ['audio', 'poster', 'hints', 'timer'].map((group) => ({
         op: DefenseOperation.Protect,
-        durationMs: 1000,
+        durationMs: 4000,
         params: { group },
       })),
     });
     const { timeline } = appendTimelineStep({ waitMs: 500 }, group);
-    expect(timelineLength(timeline)).toBe(1500);
+    expect(timelineLength(timeline)).toBe(4500);
     expect(programIssue({ ...defense, cues: [{ ...blank, timeline }] }, definition)).toBeNull();
     expect(
       timedGroupProtection(definition, EffectTrigger.Round, EffectCategory.Attack),

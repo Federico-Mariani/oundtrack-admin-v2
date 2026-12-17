@@ -10,7 +10,9 @@ export const TimelineClipKind = {
 } as const;
 export type TimelineClipKind = (typeof TimelineClipKind)[keyof typeof TimelineClipKind];
 
-interface TimelineClip {
+export interface TimelineClip {
+  readonly number: number;
+  readonly node: ProgramObject;
   readonly path: TimelinePath;
   readonly key: string;
   readonly label: string;
@@ -26,6 +28,8 @@ interface TimelineRailClip extends TimelineClip {
 }
 
 export interface EffectTimelineViewModel {
+  readonly clips: ReadonlyArray<TimelineClip>;
+  readonly concurrent: number;
   readonly duration: number;
   readonly end: number;
   readonly ticks: ReadonlyArray<number>;
@@ -62,6 +66,8 @@ export function effectTimelineView(node: ProgramObject, offset: number): EffectT
     const end = start + duration;
     const group = protectedGroup(entry);
     clips.push({
+      number: clips.length + 1,
+      node: entry,
       path,
       key: timelinePathKey(path),
       label: typeof label === 'string' ? label : '',
@@ -99,5 +105,24 @@ export function effectTimelineView(node: ProgramObject, offset: number): EffectT
     (rails[rail] ??= []).push(rendered);
     occupiedUntil[rail] = left + rendered.width;
   }
-  return { duration, end: extent, ticks: [0, step, step * 2, step * 3, duration], rails };
+  return {
+    clips: sorted,
+    concurrent: peakEffects(sorted),
+    duration,
+    end: extent,
+    ticks: [0, step, step * 2, step * 3, duration],
+    rails,
+  };
+}
+
+function peakEffects(clips: ReadonlyArray<TimelineClip>): number {
+  const effects = clips.filter((clip) => clip.kind === TimelineClipKind.Effect);
+  const ends = effects.map((clip) => clip.end).sort((a, b) => a - b);
+  let ended = 0;
+  let peak = 0;
+  for (const [index, clip] of effects.entries()) {
+    while (ends[ended] <= clip.start) ended++;
+    peak = Math.max(peak, index + 1 - ended);
+  }
+  return peak;
 }

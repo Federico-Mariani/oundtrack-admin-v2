@@ -1,0 +1,113 @@
+<ng-container *transloco="let t; prefix: 'consumables.timeline'">
+  <ng-container *ngTemplateOutlet="tree; context: { entry: root(), path: [] }" />
+  <ng-template #tree let-entry="entry" let-path="path">
+    @let groupKind = group(entry);
+    @let clip = clips().get(pathKey(path));
+    @let entries = children(entry);
+    @let invalid = submitted() && !groupKind && !clip;
+    <div class="grid min-w-0 gap-(--layout-gap)">
+      @if (groupKind) {
+        <div class="grid gap-2">
+          <p class="text-sm font-medium">{{ t('guide.groupTiming') }}</p>
+          <div class="flex flex-wrap gap-2" role="group" [attr.aria-label]="t('guide.groupTiming')">
+            <app-inspector-action
+              [text]="t('guide.oneAfter')"
+              [active]="groupKind === kinds.Sequence"
+              [disabled]="disabled()"
+              (click)="replace.emit({ path, kind: kinds.Sequence })"
+            />
+            <app-inspector-action
+              [text]="t('guide.sameTime')"
+              [active]="groupKind === kinds.Parallel"
+              [disabled]="disabled()"
+              (click)="replace.emit({ path, kind: kinds.Parallel })"
+            />
+          </div>
+          <p class="text-xs leading-relaxed text-muted-foreground">
+            {{ t(groupKind === kinds.Sequence ? 'picker.sequenceHelp' : 'picker.parallelHelp') }}
+          </p>
+        </div>
+        <ol class="grid min-w-0 gap-(--layout-detail) empty:hidden">
+          @for (child of entries; track $index; let childIndex = $index) {
+            @let childPath = [...path, childIndex];
+            @let childClip = clips().get(pathKey(childPath));
+            @let name =
+              childClip
+                ? t('guide.clip', { number: childClip.number })
+                : t('branch', { number: childIndex + 1 });
+            <li
+              class="grid min-w-0 gap-2 border-s"
+              [class.ps-2]="path.length < 3"
+              [class.border-ember]="selectedKey() === pathKey(childPath)"
+            >
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs font-medium text-muted-foreground">{{ name }}</p>
+                <div class="flex gap-1">
+                  <app-icon-button
+                    variant="ghost"
+                    size="icon-sm"
+                    icon="lucideArrowUp"
+                    [ariaLabel]="t('up') + ': ' + name"
+                    [title]="t('up')"
+                    [disabled]="disabled() || $first"
+                    (click)="reorder(entry, path, groupKind, childIndex, -1)"
+                  />
+                  <app-icon-button
+                    variant="ghost"
+                    size="icon-sm"
+                    icon="lucideArrowDown"
+                    [ariaLabel]="t('down') + ': ' + name"
+                    [title]="t('down')"
+                    [disabled]="disabled() || $last"
+                    (click)="reorder(entry, path, groupKind, childIndex, 1)"
+                  />
+                  <app-icon-button
+                    variant="ghost"
+                    size="icon-sm"
+                    icon="lucideTrash2"
+                    [ariaLabel]="t('removeStep') + ': ' + name"
+                    [title]="t('removeStep')"
+                    [disabled]="disabled()"
+                    (click)="removed.emit(childPath)"
+                  />
+                </div>
+              </div>
+              <ng-container *ngTemplateOutlet="tree; context: { entry: child, path: childPath }" />
+            </li>
+          }
+        </ol>
+      } @else if (clip) {
+        <p class="text-sm font-medium" [class.text-ember]="selectedKey() === clip.key">
+          #{{ clip.number }} · {{ label(clip.label, t, clip.group) }}
+        </p>
+        <app-button
+          size="sm"
+          variant="outline"
+          [attr.data-edit-block]="clip.key"
+          [text]="t('workspace.editParameters')"
+          [disabled]="disabled()"
+          (click)="edit.emit(path)"
+        />
+      }
+      <app-effect-picker
+        [items]="options()"
+        [disabled]="disabled() || (!!groupKind && (path.length >= 31 || entries.length >= 1024))"
+        [restoreFocusOnPick]="true"
+        [invalid]="invalid"
+        [addLabel]="t(groupKind ? 'addStep' : clip ? 'picker.replace' : 'chooseStep')"
+        [closeLabel]="t('picker.close')"
+        [searchLabel]="t('picker.search')"
+        [emptyLabel]="t('picker.empty')"
+        [categoryLabels]="categories()"
+        (picked)="
+          groupKind
+            ? append.emit({ path, group: groupKind, kind: $event })
+            : replace.emit({ path, kind: $event })
+        "
+      />
+      @if (invalid) {
+        <p class="text-xs text-destructive">{{ t('invalidField') }}</p>
+      }
+    </div>
+  </ng-template>
+</ng-container>

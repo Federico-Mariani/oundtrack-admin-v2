@@ -4,7 +4,9 @@
     @let cursorText = t('preview.cursor', { seconds: format.decimal(cursorMs() / 1000) });
     @let resize = gesture.preview();
     @let positionText =
-      resize ? t('workspace.durationPreview', { duration: resize.durationMs }) : cursorText;
+      resize
+        ? t('workspace.durationPreview', { duration: format.decimal(resize.durationMs / 1000) })
+        : cursorText;
     <div
       data-timeline-readouts
       data-live-value
@@ -69,8 +71,13 @@
               }
             </div>
             @for (clip of rail; track clip.key) {
-              @let label = clipLabel(clip.label, clip.group, t);
-              @let range = t('timeRange', { start: clip.start, end: clip.end });
+              @let label = clipLabel(clip.label, t, clip.group);
+              @let range =
+                t('timeRange', {
+                  start: format.decimal(clip.start / 1000),
+                  end: format.decimal(clip.end / 1000),
+                });
+              @let name = t('guide.clip', { number: clip.number }) + ' · ' + label;
               @let selected = selectedKey() === clip.key;
               @let active = cursorMs() >= clip.start && cursorMs() < clip.end;
               @let familyKey = family(clip.label);
@@ -89,11 +96,13 @@
                   [class]="tones[familyKey]"
                   [class.brightness-110]="active && !selected"
                   [class.saturate-150]="selected"
+                  [class.inset-ring-2]="selected"
+                  [class.inset-ring-foreground]="selected"
                   [class.font-semibold]="selected"
                   [attr.data-effect-family]="familyKey"
                   [attr.data-timeline-clip]="clip.key"
-                  [attr.aria-label]="label + ', ' + range"
-                  [attr.title]="label + ' · ' + range"
+                  [attr.aria-label]="name + ', ' + range"
+                  [attr.title]="name + ' · ' + range"
                   [attr.aria-pressed]="selected"
                   [disabled]="disabled()"
                   [attr.disabled]="disabled() ? '' : null"
@@ -106,14 +115,9 @@
                     [class.pe-5]="adjustable"
                     aria-hidden="true"
                   >
-                    {{ clip.kind === clipKinds.Instant ? '◆ ' : '' }}{{ label }}
+                    #{{ clip.number }} · {{ clip.kind === clipKinds.Instant ? '◆ ' : ''
+                    }}{{ label }}
                   </span>
-                  @if (selected) {
-                    <span
-                      class="pointer-events-none absolute start-2 bottom-1 h-0.5 w-3 max-w-1/4 rounded-xs bg-foreground/70"
-                      aria-hidden="true"
-                    ></span>
-                  }
                 </button>
                 @if (adjustable) {
                   <div
@@ -125,7 +129,7 @@
                     [attr.aria-valuemin]="limits.minimum"
                     [attr.aria-valuemax]="limits.maximum"
                     [attr.aria-valuenow]="durationMs"
-                    [attr.aria-valuetext]="durationMs + ' ms'"
+                    [attr.aria-valuetext]="format.decimal(durationMs / 1000) + ' s'"
                     (pointerdown)="
                       startResize($event, clip.key, durationMs, clip.start, railTrack, limits)
                     "
@@ -163,7 +167,62 @@
           </li>
         }
       </ul>
-      <p class="text-xs text-muted-foreground">{{ t('preview.help') }}</p>
+      <p class="text-xs leading-relaxed text-muted-foreground">{{ t('preview.help') }}</p>
+      <div class="grid gap-(--layout-gap)" data-live-value>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h4 class="text-sm font-medium">{{ t('guide.summary') }}</h4>
+          @if (view().concurrent > 1) {
+            <span class="text-xs font-medium text-ember">{{
+              t('guide.overlap', { count: view().concurrent })
+            }}</span>
+          }
+        </div>
+        <ol class="grid min-w-0 gap-1">
+          @for (clip of view().clips; track clip.key) {
+            @let selected = selectedKey() === clip.key;
+            <li class="min-w-0">
+              <button
+                type="button"
+                class="grid w-full min-w-0 cursor-pointer gap-1 rounded-md border border-transparent p-2 text-start hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed aria-pressed:border-ember/50 aria-pressed:bg-ember/10 motion-safe:transition-colors"
+                [attr.aria-pressed]="selected"
+                [disabled]="disabled()"
+                (click)="selectClip(clip.path, clip.start)"
+              >
+                <span class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
+                  <span class="font-medium"
+                    >#{{ clip.number }} · {{ clipLabel(clip.label, t, clip.group) }}</span
+                  >
+                  <span class="text-xs tabular-nums text-muted-foreground"
+                    >{{ format.decimal(clip.start / 1000) }}–{{
+                      format.decimal(clip.end / 1000)
+                    }}
+                    s</span
+                  >
+                </span>
+                @if (summary(parameters().get(clip.key) ?? [], decimal, t); as details) {
+                  <span class="text-xs leading-relaxed tabular-nums text-muted-foreground">{{
+                    details
+                  }}</span>
+                }
+                @if (feedback(clip.node); as warning) {
+                  <span class="text-xs text-ember">{{ t('warnings.' + warning) }}</span>
+                }
+              </button>
+            </li>
+          }
+        </ol>
+        <p class="text-xs leading-relaxed text-muted-foreground">
+          {{ t('guide.atCursor', { time: format.decimal(cursorMs() / 1000) }) }}
+          @for (clip of activeEffects(); track clip.key) {
+            <strong class="font-medium text-foreground"
+              >#{{ clip.number }} {{ clipLabel(clip.label, t, clip.group)
+              }}{{ $last ? '' : ', ' }}</strong
+            >
+          } @empty {
+            {{ t('guide.none') }}
+          }
+        </p>
+      </div>
     </div>
   } @else {
     <p class="rounded-md border border-dashed p-5 text-sm text-muted-foreground">

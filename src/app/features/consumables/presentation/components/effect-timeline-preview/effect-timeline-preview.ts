@@ -12,9 +12,16 @@ import { HlmContextMenuTrigger } from '@spartan-ng/helm/context-menu';
 import { ActionMenu } from '@shared/ui/action-menu/action-menu';
 import type { ActionMenuItem } from '@shared/ui/action-menu/action-menu-item';
 import { TranslocoDirective } from '@jsverse/transloco';
-import type { ProgramObject } from '../../../domain/models/effect-program.model';
+import {
+  parameterSummary,
+  type EffectParameter,
+} from '../../view-models/effect-parameters.view-model';
+import { effectWarning, translatedOperation } from '../../view-models/effect-feedback.view-model';
 import type { TimelinePath } from '../../forms/effect-timeline.form';
-import { effectTimelineView, TimelineClipKind } from '../../view-models/effect-timeline.view-model';
+import {
+  type EffectTimelineViewModel,
+  TimelineClipKind,
+} from '../../view-models/effect-timeline.view-model';
 import {
   fitTimelineDuration,
   type TimelineDurationBounds,
@@ -60,8 +67,8 @@ const clipTones: Readonly<Record<EffectFamily, string>> = {
   templateUrl: './effect-timeline-preview.html',
 })
 export class EffectTimelinePreview {
-  readonly timeline = input.required<ProgramObject>();
-  readonly offset = input(0);
+  readonly view = input.required<EffectTimelineViewModel>();
+  readonly parameters = input.required<ReadonlyMap<string, ReadonlyArray<EffectParameter>>>();
   readonly selectedKey = input<string | null>(null);
   readonly disabled = input(false);
   readonly clipSelected = output<TimelinePath>();
@@ -71,7 +78,19 @@ export class EffectTimelinePreview {
   readonly durationLimits = input<ReadonlyMap<string, TimelineDurationBounds>>(new Map());
   protected readonly gesture = inject(TimelineDurationGesture);
   protected readonly clipKinds = TimelineClipKind;
-  protected readonly view = computed(() => effectTimelineView(this.timeline(), this.offset()));
+  protected readonly summary = parameterSummary;
+  protected readonly decimal = (value: number): string => this.format.decimal(value);
+  protected readonly feedback = effectWarning;
+  protected readonly clipLabel = translatedOperation;
+  protected readonly activeEffects = computed(() =>
+    this.view().clips.filter(
+      (clip) =>
+        clip.kind !== TimelineClipKind.Wait &&
+        this.cursorMs() >= clip.start &&
+        (this.cursorMs() < clip.end ||
+          (clip.kind === TimelineClipKind.Instant && this.cursorMs() === clip.start)),
+    ),
+  );
   protected readonly format = inject(LocaleFormatService);
   private readonly playheadMs = signal(0);
   protected readonly cursorMs = computed(() => Math.min(this.playheadMs(), this.view().duration));
@@ -205,19 +224,5 @@ export class EffectTimelinePreview {
       default:
         return EffectFamily.Other;
     }
-  }
-
-  protected clipLabel(op: string, group: string | undefined, t: (key: string) => string): string {
-    if (group) {
-      const key = 'values.' + group;
-      const label = t(key);
-      return (
-        t('protectedGroup') + ' · ' + (label === key || label.endsWith('.' + key) ? group : label)
-      );
-    }
-    if (!op) return t('wait');
-    const key = 'operations.' + op.replace('.', '_');
-    const label = t(key);
-    return label === key || label.endsWith('.' + key) ? op : label;
   }
 }
