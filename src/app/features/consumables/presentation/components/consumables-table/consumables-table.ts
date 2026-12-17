@@ -1,8 +1,10 @@
 import {
+  afterNextRender,
   ChangeDetectionStrategy,
   Component,
   computed,
   inject,
+  Injector,
   input,
   output,
   signal,
@@ -35,6 +37,7 @@ export class ConsumablesTable {
   readonly retry = output();
   readonly manage = output<CatalogDialogParams>();
   private readonly language = inject(LanguageService);
+  private readonly injector = inject(Injector);
   private readonly labels = toSignal(
     inject(TranslocoService).selectTranslateObject<CatalogTableLabels>('table', {}, 'consumables'),
   );
@@ -65,7 +68,12 @@ export class ConsumablesTable {
     const labels = this.labels();
     return labels
       ? catalogColumns(labels, this.language.activeLocale(), (params) => {
-          this.manage.emit(params);
+          afterNextRender(
+            () => {
+              this.manage.emit(params);
+            },
+            { injector: this.injector },
+          );
         })
       : [];
   });

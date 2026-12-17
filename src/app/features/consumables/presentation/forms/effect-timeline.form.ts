@@ -9,10 +9,8 @@ import {
   type ProgramObject,
   type ProgramValue,
 } from '../../domain/models/effect-program.model';
-import {
-  defaultProgramValue,
-  programVariants,
-} from '../../domain/policies/effect-program-schema.policy';
+import { programVariants } from '../../domain/policies/effect-program-schema.policy';
+import { initialEffect } from './effect-defaults.form';
 
 export const TimelineKind = {
   Wait: 'waitMs',
@@ -23,9 +21,31 @@ export const TimelineKind = {
 export const TimelineGroups = [TimelineKind.Sequence, TimelineKind.Parallel] as const;
 export type TimelinePath = ReadonlyArray<number>;
 
+export function groupTiming(entry: ProgramObject): (typeof TimelineGroups)[number] | undefined {
+  return TimelineGroups.find((group) => Array.isArray(entry[group]));
+}
+
 export function timelineChildren(node: ProgramObject): ReadonlyArray<ProgramObject> {
   const values = node[TimelineKind.Sequence] ?? node[TimelineKind.Parallel];
   return Array.isArray(values) ? values.filter(isProgramObject) : [];
+}
+
+export function delayedStep(
+  entry: ProgramObject,
+): { delay: number; node: ProgramObject } | undefined {
+  if (!Array.isArray(entry[TimelineKind.Sequence])) return;
+  const children = timelineChildren(entry);
+  if (children.length !== 2) return;
+  const [delay, node] = children;
+  const ms = delay[TimelineKind.Wait];
+  if (
+    typeof ms !== 'number' ||
+    !Number.isSafeInteger(ms) ||
+    ms <= 0 ||
+    (!Object.hasOwn(node, 'op') && !Object.hasOwn(node, TimelineKind.Wait))
+  )
+    return;
+  return { delay: ms, node };
 }
 
 export function timelineNode(value: ProgramValue | undefined): ProgramObject {
@@ -49,7 +69,7 @@ export function editTimeline(
 ): ProgramObject {
   if (!path.length) return edit(node);
   const [index, ...tail] = path;
-  const group = TimelineGroups.find((key) => Array.isArray(node[key]));
+  const group = groupTiming(node);
   if (!group || !timelineChildren(node)[index]) return node;
   return {
     ...node,
@@ -83,12 +103,57 @@ export function appendTimelineStep(
   return { timeline: { sequence: [...prior, step] }, path: [prior.length] };
 }
 
+export function addParallelStep(
+  root: ProgramObject,
+  anchor: TimelinePath,
+  step: ProgramObject,
+): ReturnType<typeof appendTimelineStep> | undefined {
+  return insertTimelineStep(root, anchor, step, TimelineKind.Parallel);
+}
+
+export function insertTimelineStep(
+  root: ProgramObject,
+  anchor: TimelinePath,
+  step: ProgramObject,
+  timing: (typeof TimelineGroups)[number],
+): ReturnType<typeof appendTimelineStep> | undefined {
+  const selected = timelineEntryAt(root, anchor);
+  if (
+    !selected ||
+    (!Object.hasOwn(selected, 'op') &&
+      !Object.hasOwn(selected, TimelineKind.Wait) &&
+      !(timing === TimelineKind.Sequence && delayedStep(selected)))
+  )
+    return;
+  const parentPath = anchor.slice(0, -1);
+  const parent = anchor.length ? timelineEntryAt(root, parentPath) : undefined;
+  if (parent && Array.isArray(parent[timing])) {
+    const siblings = timelineChildren(parent);
+    const index =
+      timing === TimelineKind.Parallel ? siblings.length : anchor[anchor.length - 1] + 1;
+    return {
+      timeline: editTimeline(root, parentPath, () => ({
+        [timing]: [...siblings.slice(0, index), step, ...siblings.slice(index)],
+      })),
+      path: [...parentPath, index],
+    };
+  }
+  return {
+    timeline: editTimeline(root, anchor, () => ({ [timing]: [selected, step] })),
+    path: [...anchor, 1],
+  };
+}
+
 export function removeTimelineStep(root: ProgramObject, path: TimelinePath): ProgramObject {
   if (!timelineEntryAt(root, path)) return root;
   if (!path.length) return { sequence: [] };
   const last = path[path.length - 1];
-  return editTimeline(root, path.slice(0, -1), (parent) => {
-    const group = TimelineGroups.find((key) => Array.isArray(parent[key]));
+  const parentPath = path.slice(0, -1);
+  const container = timelineEntryAt(root, parentPath);
+  if (container && timelineChildren(container).length === 1)
+    return removeTimelineStep(root, parentPath);
+  return editTimeline(root, parentPath, (parent) => {
+    const group = groupTiming(parent);
     return group
       ? { ...parent, [group]: timelineChildren(parent).filter((_, index) => index !== last) }
       : parent;
@@ -136,10 +201,7 @@ export function newTimelineNode(
     }
   }
   const schema = programVariants(definition, trigger).find(({ id }) => id === kind)?.schema;
-  if (!schema) return {};
-  const initial = timelineNode(defaultProgramValue(definition.schema, schema));
-  const duration = schema.properties?.['durationMs'];
-  return duration && duration.const === undefined ? { ...initial, durationMs: 1000 } : initial;
+  return schema ? initialEffect(definition.schema, schema, kind) : {};
 }
 
 export function requiresTriggerConfirmation(cue: ProgramObject, trigger: string): boolean {

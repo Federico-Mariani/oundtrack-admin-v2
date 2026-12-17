@@ -9,6 +9,7 @@ import { HlmSheet, HlmSheetContent, HlmSheetPortal } from '@spartan-ng/helm/shee
   template: `
     <hlm-sheet
       side="right"
+      [id]="sheetId"
       [state]="open() ? 'open' : 'closed'"
       [aria-label]="label()"
       [aria-modal]="true"
@@ -19,7 +20,7 @@ import { HlmSheet, HlmSheetContent, HlmSheetPortal } from '@spartan-ng/helm/shee
       <ng-template hlmSheetPortal>
         <hlm-sheet-content
           [showCloseButton]="false"
-          class="w-[min(100vw,28rem)] overflow-y-auto overscroll-contain p-5 motion-reduce:animate-none sm:p-6"
+          class="overflow-y-auto overscroll-contain p-(--layout-panel) motion-reduce:animate-none data-[side=right]:w-full data-[side=right]:sm:max-w-md"
         >
           <ng-container [ngTemplateOutlet]="content()" />
         </hlm-sheet-content>
@@ -28,6 +29,8 @@ import { HlmSheet, HlmSheetContent, HlmSheetPortal } from '@spartan-ng/helm/shee
   `,
 })
 export class EditorInspectorSheet {
+  private static nextId = 0;
+  protected readonly sheetId = 'editor-inspector-sheet-' + String(EditorInspectorSheet.nextId++);
   readonly label = input.required<string>();
   readonly content = input.required<TemplateRef<unknown>>();
   readonly open = input(false);

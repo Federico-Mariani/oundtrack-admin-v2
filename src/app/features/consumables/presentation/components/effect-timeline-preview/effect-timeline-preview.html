@@ -1,170 +1,317 @@
-<div *transloco="let t; prefix: 'consumables.timeline'" class="min-w-0 space-y-3">
-  @if (view().rails.length) {
-    @let endText = t('preview.length', { seconds: format.decimal(view().end / 1000) });
-    @let cursorText = t('preview.cursor', { seconds: format.decimal(cursorMs() / 1000) });
-    @let resize = gesture.preview();
-    @let positionText =
-      resize ? t('workspace.durationPreview', { duration: resize.durationMs }) : cursorText;
-    <div
-      data-timeline-readouts
-      data-live-value
-      class="grid grid-cols-2 gap-2 font-mono text-xs leading-5 tabular-nums"
-    >
-      <p class="min-w-0 truncate rounded-md border bg-background px-2 py-1" [title]="endText">
-        {{ endText }}
-      </p>
-      <p class="min-w-0 truncate rounded-md border bg-background px-2 py-1" [title]="positionText">
-        {{ positionText }}
-      </p>
-    </div>
-  }
-  <ng-template #clipMenu let-path="path" let-start="start">
-    <app-action-menu [items]="clipActions(t)" (selected)="chooseClipAction($event, path, start)" />
+<div
+  *transloco="let t; prefix: 'consumables.timeline'"
+  class="@container grid min-w-0 gap-(--layout-gap)"
+>
+  @let selection = selected();
+  @let drag = dragging();
+  <ng-template #clipMenu let-clip="clip">
+    <app-action-menu
+      [items]="clipActions(t, clip)"
+      (selected)="clipCommand.emit({ action: $event, clip })"
+    />
   </ng-template>
+  @if (!selection && canPaste()) {
+    <app-icon-button
+      icon="lucideClipboardPaste"
+      [ariaLabel]="t('tools.paste')"
+      [title]="t('tools.paste')"
+      [disabled]="disabled()"
+      (click)="clipCommand.emit({ action: actions.Paste })"
+    />
+  }
   @if (view().rails.length) {
-    <div class="space-y-3">
-      <div class="relative">
-        <input
-          type="range"
-          min="0"
-          [max]="snapDivisions"
-          [disabled]="disabled()"
-          step="1"
-          [value]="cursor()"
-          [attr.aria-label]="t('preview.scrub')"
-          [attr.aria-valuetext]="
-            t('preview.cursor', { seconds: format.decimal(cursorMs() / 1000) })
-          "
-          class="peer absolute inset-0 z-10 m-0 h-full w-full cursor-ew-resize appearance-none opacity-0 [&::-moz-range-thumb]:size-px [&::-moz-range-thumb]:border-0 [&::-webkit-slider-thumb]:size-px [&::-webkit-slider-thumb]:appearance-none"
-          (input)="moveCursor($event)"
-        />
-        <div
-          aria-hidden="true"
-          class="pointer-events-none grid min-h-9 grid-cols-4 items-end rounded-t-md border-b bg-muted/25 pb-2 font-mono text-xs tabular-nums text-muted-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring"
-        >
-          @for (tick of view().ticks.slice(0, 4); track tick) {
-            <span class="truncate border-s ps-1">{{ format.decimal(tick / 1000) }} s</span>
-          }
+    <div data-timeline-readouts class="flex min-w-0 flex-wrap items-center justify-between gap-2">
+      <div class="flex min-w-0 items-center gap-2">
+        <ng-icon name="lucideClock" class="shrink-0 text-ember" aria-hidden="true" />
+        <div class="flex min-w-0 flex-wrap items-baseline gap-x-2">
+          <span class="text-xs font-medium text-muted-foreground">{{ t('preview.length') }}</span>
+          <strong data-live-value class="text-base font-semibold wrap-anywhere tabular-nums"
+            >{{ seconds(view().end) }} s</strong
+          >
         </div>
-        <div
-          aria-hidden="true"
-          class="pointer-events-none absolute inset-x-0 bottom-0 grid h-1.5 grid-cols-16"
-        >
-          @for (tick of minorTicks; track tick) {
-            <span class="border-s border-muted-foreground/35"></span>
-          }
-        </div>
-        <span
-          aria-hidden="true"
-          class="pointer-events-none absolute -bottom-1 z-20 h-3 w-2.5 -translate-x-1/2 bg-foreground [clip-path:polygon(0_0,100%_0,100%_65%,50%_100%,0_65%)]"
-          [style.left.%]="cursorPercent()"
-        ></span>
       </div>
-      <div class="relative space-y-1">
-        @for (rail of view().rails; track $index) {
-          <div #railTrack class="relative h-11 rounded-md bg-muted/60">
-            <div aria-hidden="true" class="pointer-events-none absolute inset-0 grid grid-cols-4">
-              @for (tick of view().ticks.slice(0, 4); track tick) {
-                <span class="border-s border-border/70"></span>
-              }
-            </div>
-            @for (clip of rail; track clip.key) {
-              @let label = clipLabel(clip.label, clip.group, t);
-              @let range = t('timeRange', { start: clip.start, end: clip.end });
-              @let selected = selectedKey() === clip.key;
-              @let active = cursorMs() >= clip.start && cursorMs() < clip.end;
-              @let familyKey = family(clip.label);
-              @let limits = durationLimits().get(clip.label);
-              @let adjustable = selected && limits && !disabled();
-              @let durationMs = durationAt(clip.key, clip.end - clip.start);
-              <div
-                class="absolute top-0 h-11 min-w-0 motion-safe:animate-appear"
-                [class.z-20]="gesture.preview()?.key === clip.key"
-                [style.left.%]="clip.left"
-                [style.width.%]="previewWidth(clip.key, durationMs, clip.left, clip.width)"
-              >
-                <button
-                  type="button"
-                  class="h-full w-full cursor-pointer overflow-hidden whitespace-nowrap rounded-md text-left text-xs font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed motion-safe:transition-[background-color,filter] motion-safe:duration-200"
-                  [class]="tones[familyKey]"
-                  [class.brightness-110]="active && !selected"
-                  [class.saturate-150]="selected"
-                  [class.font-semibold]="selected"
-                  [attr.data-effect-family]="familyKey"
-                  [attr.data-timeline-clip]="clip.key"
-                  [attr.aria-label]="label + ', ' + range"
-                  [attr.title]="label + ' · ' + range"
-                  [attr.aria-pressed]="selected"
-                  [disabled]="disabled()"
-                  [attr.disabled]="disabled() ? '' : null"
-                  [hlmContextMenuTrigger]="clipMenu"
-                  [hlmContextMenuTriggerData]="{ path: clip.path, start: clip.start }"
-                  (click)="selectClip(clip.path, clip.start)"
+      <div class="flex items-center gap-1" role="group" [attr.aria-label]="t('tools.zoom')">
+        <app-icon-button
+          size="icon-sm"
+          icon="lucideZoomOut"
+          [ariaLabel]="t('tools.out')"
+          [title]="t('tools.out')"
+          [disabled]="!viewport.canReduce() || !!drag"
+          (click)="viewport.change(-1)"
+        />
+        <app-icon-button
+          size="icon-sm"
+          icon="lucideZoomIn"
+          [ariaLabel]="t('tools.in')"
+          [title]="t('tools.in')"
+          [disabled]="!viewport.canEnlarge() || !!drag"
+          (click)="viewport.change(1)"
+        />
+        <app-icon-button
+          size="icon-sm"
+          icon="lucideScan"
+          [ariaLabel]="t('tools.fit')"
+          [title]="t('tools.fit')"
+          [pressed]="viewport.fitting()"
+          [disabled]="!!drag"
+          (click)="viewport.change(0)"
+        />
+      </div>
+    </div>
+    <div
+      #viewport="timelineViewport"
+      [appTimelineViewport]="view()"
+      data-timeline-scroll
+      class="min-w-0 max-w-full overflow-x-auto overscroll-x-contain rounded-md border bg-background/35 [scrollbar-width:thin] focus-visible:outline-2 focus-visible:outline-ring"
+      role="region"
+      [attr.aria-label]="t('workspace.canvasTitle')"
+      tabindex="0"
+    >
+      @let scale = viewport.scale();
+      @let unit = scale.pixelsPerMs;
+      @let layout = viewport.markers();
+      <div
+        class="relative isolate min-w-full select-none overflow-clip pb-1"
+        [style.width.px]="drag ? draftWidth(scale, drag) : scale.width"
+        data-timeline-track
+      >
+        <div
+          class="relative mb-1 h-10 overflow-clip border-b bg-muted/25"
+          aria-hidden="true"
+          data-live-value
+        >
+          @for (tick of viewport.ticks(); track tick.ms) {
+            <span
+              class="pointer-events-none absolute bottom-0 border-s"
+              [style.left.px]="tick.left"
+              [class]="
+                tick.major
+                  ? 'h-4 border-foreground/60'
+                  : tick.labeled
+                    ? 'h-2.5 border-muted-foreground/60'
+                    : 'h-1 border-muted-foreground/40'
+              "
+            >
+              @if (tick.labeled) {
+                <span
+                  class="absolute start-0 bottom-3 ps-1 whitespace-nowrap tabular-nums"
+                  [class]="
+                    tick.major
+                      ? 'text-xs font-semibold text-foreground'
+                      : 'text-[0.6875rem] text-muted-foreground'
+                  "
+                  >{{ seconds(tick.ms) }}{{ tick.major ? ' s' : '' }}</span
                 >
-                  <span
-                    class="block truncate ps-2 pe-2"
-                    [class.pe-5]="adjustable"
-                    aria-hidden="true"
-                  >
-                    {{ clip.kind === clipKinds.Instant ? '◆ ' : '' }}{{ label }}
-                  </span>
-                  @if (selected) {
-                    <span
-                      class="pointer-events-none absolute start-2 bottom-1 h-0.5 w-3 max-w-1/4 rounded-xs bg-foreground/70"
-                      aria-hidden="true"
-                    ></span>
-                  }
-                </button>
-                @if (adjustable) {
-                  <div
-                    role="slider"
-                    tabindex="0"
-                    class="absolute end-0 top-0 flex h-full w-4 touch-none cursor-ew-resize items-center justify-center rounded-e-md border-s border-foreground/25 bg-background/30 hover:bg-background/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
-                    [attr.aria-label]="t('workspace.resizeClip', { effect: label })"
-                    [attr.title]="t('workspace.resizeHelp')"
-                    [attr.aria-valuemin]="limits.minimum"
-                    [attr.aria-valuemax]="limits.maximum"
-                    [attr.aria-valuenow]="durationMs"
-                    [attr.aria-valuetext]="durationMs + ' ms'"
-                    (pointerdown)="
-                      startResize($event, clip.key, durationMs, clip.start, railTrack, limits)
+              }
+            </span>
+          }
+        </div>
+        <div class="relative">
+          @for (tick of viewport.ticks(); track tick.ms) {
+            @if (tick.labeled) {
+              <span
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-y-0 border-s"
+                [class]="tick.major ? 'border-foreground/20' : 'border-foreground/5'"
+                [style.left.px]="tick.left"
+              ></span>
+            }
+          }
+          @if (view().offset) {
+            <div
+              class="pointer-events-none absolute inset-y-0 flex items-center overflow-hidden bg-muted/40"
+              [style.width.px]="view().offset * unit"
+            >
+              <span class="truncate px-2 text-xs text-muted-foreground">{{
+                t('tools.delay', { time: seconds(view().offset) })
+              }}</span>
+            </div>
+          }
+          @if (drag && drag.rail >= view().rails.length) {
+            <div
+              [style.height.px]="layout.trackHeight"
+              class="pointer-events-none absolute inset-x-0 bottom-0 border-t border-dashed border-ember/60 bg-ember/5"
+            ></div>
+          }
+          @if (drag && drag.rail < 0) {
+            <div
+              class="pointer-events-none absolute inset-x-0 top-0 z-30 border-t-2 border-ember"
+            ></div>
+          }
+          @for (rail of view().rails; track $index) {
+            <div
+              #track
+              class="relative pb-1"
+              [style.height.px]="layout.trackHeight"
+              [attr.data-timeline-rail]="$index"
+            >
+              @for (clip of rail; track clip.key) {
+                @let name = label(clip.label, t, clip.group);
+                @let range = t('timeRange', { start: seconds(clip.start), end: seconds(clip.end) });
+                @let chosen = selection?.key === clip.key;
+                @let limits = durationLimits().get(clip.label);
+                @let current = drag?.key === clip.key ? drag : null;
+                @let startMs = current?.start ?? clip.start;
+                @let duration = current?.durationMs ?? clip.end - clip.start;
+                @let marker = layout.markerTops.get(clip.key);
+                @let width = marker !== undefined ? layout.markerSize : duration * unit;
+                @let adjustable =
+                  chosen && limits && !disabled() && (width >= 36 || current?.resizing);
+                @let familyKey = family(clip.label);
+                <div
+                  class="absolute top-0 h-15 min-w-0 pe-px motion-safe:animate-appear"
+                  [class.z-20]="!!current"
+                  [class.z-10]="chosen && !current"
+                  [class.opacity-85]="!!current"
+                  [style.left.px]="startMs * unit"
+                  [style.width.px]="width"
+                  [style.height.px]="marker !== undefined ? layout.markerSize - 4 : null"
+                  [style.top.px]="
+                    (marker ?? layout.timedTop) +
+                    (current
+                      ? ((current.rail < 0 ? 0 : current.rail) - clip.rail) * current.height
+                      : 0)
+                  "
+                >
+                  <button
+                    type="button"
+                    class="grid h-full w-full min-w-0 cursor-grab content-center gap-0.5 overflow-clip rounded-md text-start text-xs font-medium whitespace-nowrap select-none hover:brightness-110 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring active:cursor-grabbing disabled:cursor-not-allowed motion-safe:transition-[background-color,filter]"
+                    [class]="tones[familyKey]"
+                    [class.touch-none]="chosen"
+                    [class.saturate-150]="chosen"
+                    [class.inset-ring-2]="chosen"
+                    [class.inset-ring-foreground]="chosen"
+                    [attr.data-effect-family]="familyKey"
+                    [attr.data-timeline-clip]="clip.key"
+                    [attr.aria-label]="
+                      t('guide.clip', { number: clip.number }) + ' · ' + name + ', ' + range
                     "
+                    [attr.title]="name + ' · ' + range"
+                    [attr.aria-pressed]="chosen"
+                    [disabled]="disabled()"
+                    [attr.disabled]="disabled() ? '' : null"
+                    [hlmContextMenuTrigger]="clipMenu"
+                    [hlmContextMenuTriggerData]="{ clip }"
+                    (click)="select($event, clip)"
+                    (keydown)="nudge($event, clip, viewport)"
+                    (pointerdown)="start($event, clip, viewport, track)"
                     (pointermove)="gesture.update($event)"
-                    (pointerup)="finishResize($event, clip.path)"
+                    (pointerup)="finish($event, clip)"
                     (pointercancel)="gesture.cancel($event)"
                     (lostpointercapture)="gesture.cancel($event)"
-                    (keydown)="resizeFromKeyboard($event, clip.path, durationMs, limits)"
                   >
-                    <span class="h-4 w-1 border-x border-foreground/60" aria-hidden="true"></span>
-                  </div>
-                }
-              </div>
+                    <span
+                      class="pointer-events-none sticky start-0 grid w-fit min-w-0 max-w-full gap-1 px-2"
+                      [class]="
+                        marker !== undefined
+                          ? 'justify-self-center'
+                          : adjustable
+                            ? 'pe-5 pointer-coarse:pe-10'
+                            : ''
+                      "
+                      aria-hidden="true"
+                    >
+                      <span class="truncate font-semibold"
+                        >{{ duration === 0 ? '◆' : '#' + clip.number
+                        }}{{ width >= 92 ? ' · ' + name : '' }}</span
+                      >
+                      @if (width >= 58) {
+                        <span
+                          data-live-value
+                          class="truncate text-[0.6875rem] tabular-nums opacity-85"
+                          >{{ seconds(duration) }} s</span
+                        >
+                      }
+                    </span>
+                  </button>
+                  @if (adjustable && limits) {
+                    <div
+                      role="slider"
+                      tabindex="0"
+                      class="absolute end-0 top-0 flex h-full w-4 max-w-1/2 cursor-ew-resize touch-none items-center justify-center rounded-e-md border-s border-foreground/25 bg-background/25 hover:bg-background/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring pointer-coarse:w-9"
+                      [attr.aria-label]="t('workspace.resizeClip', { effect: name })"
+                      [attr.title]="t('workspace.resizeHelp')"
+                      [attr.aria-valuemin]="limits.minimum"
+                      [attr.aria-valuemax]="limits.maximum"
+                      [attr.aria-valuenow]="duration"
+                      [attr.aria-valuetext]="seconds(duration) + ' s'"
+                      (pointerdown)="start($event, clip, viewport, track, limits)"
+                      (pointermove)="gesture.update($event)"
+                      (pointerup)="finish($event, clip)"
+                      (pointercancel)="gesture.cancel($event)"
+                      (lostpointercapture)="gesture.cancel($event)"
+                      (keydown)="resizeFromKeyboard($event, clip.path, duration, limits)"
+                    >
+                      <span class="h-4 w-1 border-x border-foreground/60" aria-hidden="true"></span>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+          @if (drag && drag.rail >= view().rails.length) {
+            <div [style.height.px]="layout.trackHeight" aria-hidden="true"></div>
+          }
+        </div>
+      </div>
+    </div>
+    @if (selection || drag) {
+      <div class="flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <p data-live-value class="min-w-0 text-xs tabular-nums">
+          @if (drag) {
+            <strong class="font-medium text-ember"
+              >{{ seconds(drag.start) }}–{{ seconds(drag.start + drag.durationMs) }} s</strong
+            >
+            · {{ t('workspace.durationPreview', { duration: seconds(drag.durationMs) }) }}
+          } @else if (selection) {
+            <strong class="font-semibold text-ember">#{{ selection.number }}</strong>
+            · {{ seconds(selection.start) }}–{{ seconds(selection.end) }} s ·
+            {{ seconds(selection.end - selection.start) }} s
+          }
+        </p>
+        @if (selection) {
+          <div
+            class="grid grid-cols-4 items-center gap-1 @min-[18rem]:grid-cols-8"
+            role="group"
+            [attr.aria-label]="t('workspace.scopeClip')"
+          >
+            @for (tool of tools; track tool.action) {
+              <app-icon-button
+                size="icon-sm"
+                [icon]="tool.icon"
+                [attr.data-clip-action]="tool.action"
+                [ariaLabel]="t('tools.' + tool.action)"
+                [title]="t('tools.' + tool.action)"
+                [disabled]="unavailable(tool.action, selection)"
+                (click)="clipCommand.emit({ action: tool.action, clip: selection })"
+              />
             }
           </div>
         }
-        <span
-          aria-hidden="true"
-          class="pointer-events-none absolute -top-2 bottom-0 z-10 w-px bg-foreground/75"
-          [style.left.%]="cursorPercent()"
-        ></span>
       </div>
-      <ul
-        [attr.aria-label]="t('preview.legend')"
-        class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
-      >
-        @for (group of families(); track group) {
-          <li class="flex items-center gap-1.5">
-            <span
-              aria-hidden="true"
-              class="size-2.5 rounded-xs border"
-              [class]="tones[group]"
-            ></span>
-            {{ t('preview.families.' + group) }}
-          </li>
-        }
-      </ul>
-      <p class="text-xs text-muted-foreground">{{ t('preview.help') }}</p>
-    </div>
+    }
+    <ul
+      [attr.aria-label]="t('preview.legend')"
+      class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground"
+    >
+      @for (group of families(); track group) {
+        <li class="flex items-center gap-1.5">
+          <span aria-hidden="true" class="size-2.5 rounded-xs border" [class]="tones[group]"></span>
+          {{ t('preview.families.' + group) }}
+        </li>
+      }
+    </ul>
+    <p class="text-xs leading-relaxed text-muted-foreground">
+      <span class="pointer-coarse:hidden">{{ t('preview.help') }}</span>
+      <span class="hidden pointer-coarse:inline">{{ t('preview.touchHelp') }}</span>
+    </p>
+    <app-timeline-summary
+      [view]="view()"
+      [parameters]="parameters()"
+      [disabled]="disabled()"
+      [selectedKey]="selectedKey()"
+      (chosen)="clipSelected.emit($event)"
+    />
   } @else {
     <p class="rounded-md border border-dashed p-5 text-sm text-muted-foreground">
       {{ t('preview.empty') }}

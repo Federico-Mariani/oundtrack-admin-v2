@@ -1,0 +1,74 @@
+<div
+  *transloco="let t; prefix: 'consumables.timeline'"
+  class="grid min-w-0 gap-(--layout-gap)"
+  data-live-value
+>
+  @if (view()) {
+    <p class="text-xs leading-relaxed text-muted-foreground">{{ t('sample.eventHelp') }}</p>
+  }
+  @if (hasAudio()) {
+    <div
+      role="group"
+      [attr.aria-label]="t('sample.compare')"
+      class="grid grid-cols-2 gap-1 rounded-md bg-muted p-1"
+    >
+      @for (dry of [true, false]; track dry) {
+        <button
+          hlmBtn
+          type="button"
+          class="h-9 min-w-0 px-1 text-xs whitespace-normal"
+          [variant]="dry === original() ? 'default' : 'ghost'"
+          [attr.aria-pressed]="dry === original()"
+          [disabled]="!enabled()"
+          (click)="original.set(dry)"
+        >
+          {{ t(dry ? 'sample.original' : 'sample.processed') }}
+        </button>
+      }
+    </div>
+  }
+  @if (playable()) {
+    <div class="grid gap-2">
+      <app-button
+        buttonClass="w-full h-11"
+        [icon]="player.playing() ? 'lucideSquare' : hasAudio() ? 'lucideVolume2' : 'lucidePlay'"
+        [text]="t(player.playing() ? 'sample.stop' : hasAudio() ? 'sample.listen' : 'sample.play')"
+        [disabled]="!enabled()"
+        (click)="toggle()"
+      />
+      <div class="flex items-center gap-3 text-xs tabular-nums text-muted-foreground">
+        <span>{{ seconds(player.position()) }} s</span>
+        <hlm-slider
+          class="min-w-0 flex-1"
+          [aria-label]="t('sample.seek')"
+          [min]="0"
+          [max]="duration()"
+          [step]="1"
+          [value]="slider()"
+          [disabled]="!enabled()"
+          [valueText]="seconds(player.position()) + ' s'"
+          (valueChange)="seek($event)"
+        />
+        <span>{{ formatDuration(duration()) }} s</span>
+      </div>
+    </div>
+  }
+  @if (player.unavailable()) {
+    <p role="alert" class="text-sm text-destructive">{{ t('sample.unavailable') }}</p>
+  }
+  @if (hasAudio()) {
+    <p class="text-xs leading-relaxed text-muted-foreground">{{ t('sample.audioHelp') }}</p>
+  }
+  @if (view()) {
+    <ul class="grid min-w-0 gap-1 text-sm font-medium">
+      @for (clip of frame().active; track clip.key) {
+        <li>#{{ clip.number }} · {{ label(clip.label, t, clip.group) }}</li>
+      } @empty {
+        <li class="text-muted-foreground">{{ t('guide.none') }}</li>
+      }
+    </ul>
+  }
+  @if (withScene()) {
+    <app-effect-scene [frame]="frame()" />
+  }
+</div>

@@ -61,7 +61,12 @@ export class TimelineWorkspace {
   }
 
   focusTrigger(): void {
-    this.reveal('[data-timeline-trigger] button');
+    this.reveal('[data-timeline-trigger] button[aria-pressed="true"]');
+  }
+
+  resetInspectorScroll(): void {
+    const inspector = this.root.nativeElement.querySelector('aside');
+    if (inspector) inspector.scrollTop = 0;
   }
 
   focusPanel(): void {
@@ -115,7 +120,8 @@ export class TimelineWorkspace {
             );
         if (!control) return;
         if (!scroll) {
-          control.closest('aside, [data-slot="sheet-content"]')?.scrollTo({ top: 0 });
+          const inspector = control.closest('aside, [data-slot="sheet-content"]');
+          if (inspector) inspector.scrollTop = 0;
           control.focus({ preventScroll: true });
           return;
         }

@@ -1,0 +1,108 @@
+<div
+  *transloco="let t; prefix: 'consumables.timeline'"
+  class="grid min-w-0 gap-(--layout-gap) empty:hidden"
+  data-live-value
+>
+  @for (image of pictures(); track image.isHint) {
+    <figure class="grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+      <div class="grid gap-1">
+        <span>{{ t('sample.original') }}</span>
+        <canvas appSampleArtwork class="aspect-5/3 w-full rounded-md" aria-hidden="true"></canvas>
+      </div>
+      <div class="grid gap-1">
+        <span>{{ t(image.isHint ? 'sample.hintImage' : 'sample.posterImage') }}</span>
+        <div class="relative aspect-5/3 overflow-hidden rounded-md bg-muted" aria-hidden="true">
+          <div
+            class="absolute inset-0"
+            [style.clip-path]="'inset(0 ' + (100 - image.reveal * 100) + '% 0 0)'"
+          >
+            <canvas
+              appSampleArtwork
+              [columns]="image.columns"
+              class="h-full w-full [image-rendering:pixelated]"
+              [style.opacity]="image.opacity"
+              [style.transform]="image.transform"
+              [style.transform-origin]="image.origin"
+              [style.filter]="image.filter"
+            ></canvas>
+          </div>
+          @if (image.covered.length) {
+            <div class="absolute inset-0 grid" [style.grid-template-columns]="image.grid">
+              @for (covered of image.covered; track $index) {
+                <span [class.bg-muted]="covered"></span>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </figure>
+  }
+  @if (effects().has(op.IconOpacity)) {
+    <div class="flex items-center justify-between gap-2 rounded-md bg-muted p-3 text-sm">
+      <ng-icon
+        name="lucideLightbulb"
+        aria-hidden="true"
+        size="1.5rem"
+        [style.opacity]="iconVisibility()"
+      />
+      <span>{{ t('values.year') }} · 100</span>
+      <ng-icon name="lucideLock" aria-hidden="true" />
+    </div>
+  }
+  @if (effects().get(op.MaskWords); as words) {
+    @let example = t(maskType() === 'quote' ? 'sample.quote' : 'sample.plot');
+    <div class="grid gap-1 text-sm">
+      <p class="text-muted-foreground">{{ example }}</p>
+      <p>{{ mask(example, words) }}</p>
+    </div>
+  }
+  @if (
+    effects().has(op.HideDigits) ||
+    effects().has(op.HideProgress) ||
+    frame().cut ||
+    effects().has(op.Shorten)
+  ) {
+    <div class="space-y-2 rounded-md bg-muted p-3">
+      <div class="flex items-center justify-between gap-2 text-sm">
+        <span>{{ t('sample.clock') }}</span>
+        <strong class="tabular-nums" [class.invisible]="effects().has(op.HideDigits)"
+          >{{ roundedSeconds() }} s</strong
+        >
+      </div>
+      <div
+        class="h-1 overflow-hidden rounded-xs bg-foreground/10"
+        [class.invisible]="effects().has(op.HideProgress)"
+      >
+        <div class="h-full bg-ember" [style.width.%]="(seconds() / 30) * 100"></div>
+      </div>
+    </div>
+  }
+  @if (effects().has(op.Shuffle) || effects().has(op.Blackout)) {
+    <div class="grid gap-2 text-xs">
+      <p class="text-muted-foreground">{{ t('sample.answers') }}</p>
+      <div class="grid grid-cols-4 gap-2">
+        @for (choice of choices(); track choice) {
+          <span class="grid h-10 place-items-center rounded-md border bg-tile font-semibold">
+            @if ($index < unlocked()) {
+              {{ choice }}
+            } @else {
+              <ng-icon name="lucideLock" [attr.aria-label]="t('sample.locked')" />
+            }
+          </span>
+        }
+      </div>
+    </div>
+  }
+  @for (shield of defenses(); track shield.key) {
+    <div class="flex items-center gap-2 rounded-md bg-muted p-3 text-sm">
+      <ng-icon name="lucideShieldCheck" class="shrink-0 text-ember" aria-hidden="true" />
+      <span class="min-w-0 wrap-anywhere">{{
+        shield.scope
+          ? t('sample.protected', { target: t('values.' + shield.scope) })
+          : shield.next
+            ? t('sample.shield')
+            : t('sample.counter', { code: shield.code || '…' })
+      }}</span>
+    </div>
+  }
+</div>

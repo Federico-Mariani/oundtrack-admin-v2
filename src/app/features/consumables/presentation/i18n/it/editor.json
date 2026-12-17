@@ -5,7 +5,7 @@
   "codeHelp": "Da 2 a 64 caratteri. Inizia con una lettera minuscola; sono ammessi numeri e trattini bassi.",
   "codeExample": "es. filtro_passa_basso",
   "offer": "Offerta nel negozio",
-  "offerHelp": "Imposta quante monete costa e dove compare nel negozio: i numeri più bassi vengono mostrati prima. Usa Bozza per salvarlo senza renderlo acquistabile.",
+  "offerHelp": "Imposta prezzo e posizione. I numeri più bassi vengono prima. Le bozze non sono acquistabili.",
   "price": "Prezzo in monete",
   "order": "Posizione nel negozio",
   "rarity": "Rarità",
@@ -58,8 +58,11 @@
     "imageHelp": "Facoltativa. Scegli come apparirà il consumabile ai giocatori. L’immagine verrà caricata quando salvi.",
     "discardImage": "Continua senza immagine",
     "rules": "Regole del consumabile",
-    "rulesHelp": "Il tipo distingue attacco e difesa. La priorità decide quale effetto prevale quando due effetti incompatibili si sovrappongono.",
+    "rulesHelp": "Scegli il tipo di consumabile e la priorità in caso di conflitto tra effetti. Le regole valgono per tutta la timeline.",
     "category": "Tipo",
-    "priority": "Priorità"
+    "priority": "Priorità",
+    "categoryHelp": "Attacco ostacola l’avversario. Difesa protegge chi usa il consumabile.",
+    "priorityHelp": "Se gli effetti sono in conflitto, prevale il valore più alto. Lascia 0 per la priorità normale.",
+    "revision": "Stai modificando la versione {{version}}. Il nuovo programma varrà per i prossimi acquisti. Le unità già acquistate e le partite già assegnate mantengono gli effetti originali."
   }
 }

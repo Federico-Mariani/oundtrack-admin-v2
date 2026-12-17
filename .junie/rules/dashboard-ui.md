@@ -25,6 +25,11 @@ and branding unless the task changes them.
   `bg-tile` and `bg-control`. Keep popovers, scrolled dialog headers and pinned cells legible over content.
 - Support light and dark themes equally, including focus, selection, disabled states, charts and overlays.
   Honor the saved preference. Pair status colors with text or an accessible indicator.
+- Lead record summaries with the name and a readable secondary identifier. Group statuses, versions
+  and classifications in [MetadataTag](../../src/app/shared/ui/metadata-tag/metadata-tag.ts) when
+  they help scanning. Pair a short translated label with an icon and a restrained semantic tone.
+  Define each value's appearance once and reuse it across tables and dialogs. Keep technical values
+  neutral and let long names, codes and tag groups wrap without clipping.
 - Use existing branding and record media. Do not add decorative imagery or borrow assets from other
   Oundtrack projects without explicit approval. Provide a stable fallback for missing or failed media.
 
@@ -48,6 +53,11 @@ size; do not duplicate them in feature templates.
 - Align titles, descriptions, filters, actions and content to common edges. Match the heights of adjacent
   fields and buttons. Center icons inside their targets. Measure all relevant sides from the inside of
   the border, including the space before the next item. Recheck the bottom inset after expansion.
+- Give peer cards equal column widths and the same top and bottom edges in every grid row.
+  Align headings, corresponding inputs and actions inside them too. Use shared grid tracks for
+  corresponding rows (for example, paired `FormSection` groups in the offer editor), so wrapping
+  copy or a validation error moves the next row in both panels. Do not hardcode text heights, clip
+  descriptions or pad the shorter panel with empty placeholders. Stack before columns get crowded.
 - Separate sections with headings and whitespace. Prefer direct lists to cards inside cards or repeated
   dividers. Use `PanelHeading` for peer headings. Keep text start-aligned for scanning.
 - Use a responsive bento grid for overviews and record summaries. Give peer cards equal weight, reserve
@@ -149,7 +159,8 @@ changed shared component. A class name, static screenshot or passing build alone
 1. Compare with the reference at narrow mobile (include 320 px), intermediate and desktop widths.
    Check short viewports, long Italian and English text, both themes, the collapsed rail and mobile drawer
    where applicable. Keep scrolling local to the intended surface.
-2. Measure gaps and alignment. Compare actual corners and focus outlines. For shared geometry changes,
+2. Measure gaps and alignment, including peer card bounds and control baselines before and after
+   a validation error. Compare actual corners and focus outlines. For shared geometry changes,
    check Chromium and Firefox, including the native curve and fallback where available.
 3. Watch first entry, scrolling into view, delayed content, tab changes and reopening. Verify individual
    elements, smooth expansion, keyboard focus and reduced motion. Try fast and slow responses, refresh,
